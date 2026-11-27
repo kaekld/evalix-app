@@ -7,6 +7,7 @@ import { Button } from "@/components/ui";
 import { Evaluacion, Grupo, Pregunta, Opcion } from "./types";
 import ConfiguracionTab from "./ConfiguracionTab";
 import ExamenTab from "./ExamenTab";
+import ResultadosTab from "./ResultadosTab";
 import StatusBadge from "./StatusBadge";
 import ConfirmActionModal from "@/app/docente/components/modals/ConfirmActionModal";
 import ConfirmDeleteModal from "@/app/docente/components/modals/ConfirmDeleteModal";
@@ -287,11 +288,11 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
           )}
 
           {activeTab === "resultados" && (
-            <div className="text-center py-12">
-              <AlertCircle className="h-12 w-12 text-[#dedee8] mx-auto mb-4" />
-              <h3 className="font-semibold text-lg text-[#232334] mb-2">Resultados</h3>
-              <p className="text-[#747487]">Próximamente: lista de entregas, calificación automática y revisión manual.</p>
-            </div>
+            <ResultadosTab
+              evaluacionId={evaluacion.id}
+              preguntas={evaluacion.preguntas || []}
+              isLoading={isSaving}
+            />
           )}
         </div>
       </div>
