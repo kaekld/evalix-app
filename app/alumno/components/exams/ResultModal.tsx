@@ -1,8 +1,49 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Modal, ModalFooter } from "@/components/ui";
 import { Button } from "@/components/ui";
+import { CheckCircle, AlertCircle, Clock, Award, Star } from "lucide-react";
 import { EvaluacionWithIntento } from "./types";
+
+interface CalificacionResumen {
+  intento_id: string;
+  alumno_id: string;
+  evaluacion_id: string;
+  puntaje_total: number;
+  max_puntaje_total: number;
+  porcentaje: number;
+  preguntas_calificadas: number;
+  partes_calificadas: number;
+}
+
+interface CalificacionDetalle {
+  id: string;
+  pregunta_id: string;
+  pregunta_parte_id: string | null;
+  puntaje: number;
+  max_puntaje: number;
+  comentario: string | null;
+  creado_en: string;
+  pregunta: {
+    id: string;
+    enunciado: string;
+    tipo: string;
+    orden: number;
+  };
+  pregunta_parte: {
+    id: string;
+    tipo: string;
+    enunciado: string | null;
+    orden: number;
+  } | null;
+}
+
+interface CalificacionesResponse {
+  resumen: CalificacionResumen[];
+  detalle: CalificacionDetalle[] | null;
+  publicada: boolean;
+}
 
 interface ResultModalProps {
   isOpen: boolean;
@@ -16,6 +57,9 @@ export default function ResultModal({
   exam,
 }: ResultModalProps) {
   const { evaluacion, intento } = exam;
+  const [calificacionesPublicadas, setCalificacionesPublicadas] = useState(false);
+  const [calificaciones, setCalificaciones] = useState<CalificacionesResponse | null>(null);
+  const [loadingCalificaciones, setLoadingCalificaciones] = useState(false);
 
   const formatDateTime = (iso: string | null | undefined) => {
     if (!iso) return "—";
@@ -34,7 +78,48 @@ export default function ResultModal({
     return d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
   };
 
+  const getPorcentajeColor = (porcentaje: number) => {
+    if (porcentaje >= 70) return "text-green-600 bg-green-50";
+    if (porcentaje >= 50) return "text-amber-600 bg-amber-50";
+    return "text-red-600 bg-red-50";
+  };
+
+  const getEstadoColor = (puntaje: number, maxPuntaje: number) => {
+    const pct = maxPuntaje > 0 ? (puntaje / maxPuntaje) * 100 : 0;
+    if (pct >= 70) return "bg-green-100 text-green-700";
+    if (pct >= 50) return "bg-amber-100 text-amber-700";
+    return "bg-red-100 text-red-700";
+  };
+
+  // Fetch publication status and grades when modal opens
+  useEffect(() => {
+    if (!isOpen || !intento) return;
+
+    const fetchData = async () => {
+      setLoadingCalificaciones(true);
+      try {
+        // Check if grades are published for this evaluation
+        const pubRes = await fetch(`/api/alumno/calificaciones?evaluacion_id=${evaluacion.id}&intento_id=${intento.id}`);
+        const pubData: CalificacionesResponse = await pubRes.json();
+        setCalificacionesPublicadas(pubData.publicada || false);
+        if (pubData.publicada) {
+          setCalificaciones(pubData);
+        }
+      } catch (err) {
+        console.error(err);
+        setCalificacionesPublicadas(false);
+      } finally {
+        setLoadingCalificaciones(false);
+      }
+    };
+
+    fetchData();
+  }, [isOpen, evaluacion.id, intento?.id]);
+
   if (!isOpen) return null;
+
+  const resumen = calificaciones?.resumen?.[0];
+  const detalle = calificaciones?.detalle || [];
 
   return (
     <Modal
@@ -51,7 +136,7 @@ export default function ResultModal({
         </div>
       }
     >
-      <div className="px-6 pb-6 space-y-5 max-h-[60vh] overflow-y-auto">
+      <div className="px-6 pb-6 space-y-5 max-h-[70vh] overflow-y-auto">
         {evaluacion.descripcion && (
           <div className="bg-[var(--color-background)] rounded-lg p-4 border border-[#dedee8]">
             <p className="font-normal text-sm text-[#747487]">{evaluacion.descripcion}</p>
@@ -106,17 +191,113 @@ export default function ResultModal({
           </div>
         </div>
 
-        <div className="bg-[#e5f2e8] border border-[#336647] rounded-xl p-5">
-          <h4 className="font-semibold text-base text-[#336647] mb-3 flex items-center gap-2">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
+        {/* Calificación Section */}
+        <div className="bg-white border border-[#dedee8] rounded-xl p-5 space-y-4">
+          <h4 className="font-semibold text-base text-[#232334] flex items-center gap-2">
+            <Award className="w-5 h-5 text-[#6543ab]" />
             Calificación
           </h4>
-          <p className="text-sm text-[#336647]">
-            La calificación de esta evaluación estará disponible una vez que el docente complete la revisión manual de las preguntas abiertas.
-            Podrás consultar tu nota y el desglose por pregunta desde esta misma pantalla cuando esté lista.
-          </p>
+
+          {loadingCalificaciones && (
+            <div className="flex items-center justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#6543ab]" />
+              <span className="ml-3 text-[#747487]">Cargando calificación...</span>
+            </div>
+          )}
+
+          {!loadingCalificaciones && !calificacionesPublicadas && (
+            <div className="bg-[#fef3f2] border border-[#f5c6c6] rounded-xl p-5">
+              <div className="flex items-center gap-3">
+                <AlertCircle className="w-6 h-6 text-red-500 flex-shrink-0" />
+                <div>
+                  <p className="font-medium text-red-700">Calificación no publicada aún</p>
+                  <p className="text-sm text-red-600 mt-1">
+                    El docente aún no ha publicado las calificaciones de esta evaluación.
+                    Recibirás una notificación cuando estén disponibles.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!loadingCalificaciones && calificacionesPublicadas && resumen && (
+            <div className="space-y-5">
+              {/* Total Score Card */}
+              <div className={`rounded-xl p-6 border ${getPorcentajeColor(resumen.porcentaje)}`}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium opacity-80">Puntuación total</p>
+                    <p className="text-3xl font-bold mt-1">
+                      {resumen.puntaje_total.toFixed(1)} / {resumen.max_puntaje_total.toFixed(1)}
+                    </p>
+                    <p className="text-lg font-semibold mt-1">
+                      {resumen.porcentaje.toFixed(1)}%
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <Star className="w-10 h-10 opacity-50" fill="currentColor" />
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-4 text-center text-sm">
+                  <div>
+                    <p className="font-semibold opacity-90">{resumen.preguntas_calificadas}</p>
+                    <p className="opacity-70">Preguntas calificadas</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold opacity-90">{resumen.partes_calificadas}</p>
+                    <p className="opacity-70">Partes evaluadas</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold opacity-90">
+                      {resumen.max_puntaje_total > 0 
+                        ? ((resumen.puntaje_total / resumen.max_puntaje_total) * 10).toFixed(1)
+                        : "—"}
+                    </p>
+                    <p className="opacity-70">Nota sobre 10</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Breakdown by question */}
+              {detalle.length > 0 && (
+                <div>
+                  <h5 className="font-medium text-sm text-[#232334] mb-3 flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-[#6543ab]" />
+                    Desglose por pregunta
+                  </h5>
+                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                    {detalle.map((calif) => {
+                      const pct = calif.max_puntaje > 0 ? (calif.puntaje / calif.max_puntaje) * 100 : 0;
+                      const isParte = calif.pregunta_parte !== null;
+                      return (
+                        <div
+                          key={`${calif.pregunta_id}-${calif.pregunta_parte_id || 'total'}`}
+                          className="bg-[#fafafa] border border-[#dedee8] rounded-lg p-3"
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                              <span className="px-2 py-0.5 bg-[#6543ab] text-white text-xs font-medium rounded">
+                                P{calif.pregunta.orden}
+                              </span>
+                              <span className="font-medium text-sm text-[#232334]">
+                                {isParte ? `${calif.pregunta.enunciado} - ${calif.pregunta_parte?.enunciado || calif.pregunta_parte?.tipo || ""}` : calif.pregunta.enunciado}
+                              </span>
+                            </div>
+                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getEstadoColor(calif.puntaje, calif.max_puntaje)}`}>
+                              {calif.puntaje.toFixed(1)} / {calif.max_puntaje.toFixed(1)} ({pct.toFixed(0)}%)
+                            </span>
+                          </div>
+                          {calif.comentario && (
+                            <p className="text-xs text-[#747487] ml-8 italic">"{calif.comentario}"</p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </Modal>

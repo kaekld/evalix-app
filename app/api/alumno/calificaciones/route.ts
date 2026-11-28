@@ -38,6 +38,28 @@ export async function GET(req: Request) {
     const evaluacionId = url.searchParams.get('evaluacion_id');
     const intentoId = url.searchParams.get('intento_id');
 
+    // If specific evaluation, check if grades are published
+    if (evaluacionId) {
+      const { data: pubStatus, error: pubError } = await supabase
+        .from('evaluacion_calificacion')
+        .select('publicada')
+        .eq('evaluacion_id', evaluacionId)
+        .maybeSingle();
+
+      if (pubError) {
+        return NextResponse.json({ message: pubError.message }, { status: 400 });
+      }
+
+      // If not published, return empty (student can't see grades yet)
+      if (!pubStatus?.publicada) {
+        return NextResponse.json({ 
+          resumen: [], 
+          detalle: null,
+          publicada: false 
+        });
+      }
+    }
+
     let query = supabase
       .from('vista_calificacion_intento')
       .select('*')
@@ -80,7 +102,11 @@ export async function GET(req: Request) {
       }
     }
 
-    return NextResponse.json({ resumen: resumen || [], detalle });
+    return NextResponse.json({ 
+      resumen: resumen || [], 
+      detalle,
+      publicada: true 
+    });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Error interno';
     return NextResponse.json({ message }, { status: 500 });
