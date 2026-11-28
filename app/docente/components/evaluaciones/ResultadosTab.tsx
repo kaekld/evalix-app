@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Download, Search, Filter, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Download, Search, Filter, ChevronDown, ChevronUp, FileText } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { Pregunta } from "./types";
+import { RespuestaPreguntaCard } from "./RespuestaPreguntaCard";
+import type { RespuestaCalificada, TelemetriaEvento, TelemetriaResponse, EstadoRespuesta } from "./types";
 
 interface IntentoResumen {
   id: string;
@@ -390,8 +392,9 @@ interface TelemetryDetailModalProps {
 
 function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, preguntas }: TelemetryDetailModalProps) {
   const [telemetria, setTelemetria] = useState<TelemetriaResponse | null>(null);
-  const [activeTab, setActiveTab] = useState<"resumen" | "timeline" | "eventos">("resumen");
+  const [activeTab, setActiveTab] = useState<"resumen" | "timeline" | "eventos" | "respuestas">("resumen");
   const [filters, setFilters] = useState({ tipo: "all", severidad: "all", pregunta: "all" });
+  const [updatingEstado, setUpdatingEstado] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -409,6 +412,25 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
       console.error(err);
     } finally {
       // The parent component manages isLoading
+    }
+  };
+
+  const handleActualizarEstado = async (preguntaId: string, estado: EstadoRespuesta) => {
+    setUpdatingEstado(preguntaId);
+    try {
+      const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/respuestas/${preguntaId}/estado`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ intento_id: intento.id, estado }),
+      });
+      if (!res.ok) throw new Error("Error al actualizar estado");
+      // Refresh telemetria to get updated state
+      await fetchTelemetria();
+    } catch (err) {
+      console.error(err);
+      throw err;
+    } finally {
+      setUpdatingEstado(null);
     }
   };
 
@@ -468,6 +490,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
               { id: "resumen", label: "Resumen", icon: <AlertTriangle className="h-4 w-4" /> },
               { id: "timeline", label: "Timeline", icon: <Clock className="h-4 w-4" /> },
               { id: "eventos", label: "Eventos", icon: <Search className="h-4 w-4" /> },
+              { id: "respuestas", label: "Respuestas", icon: <FileText className="h-4 w-4" /> },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -669,44 +692,72 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
               </div>
             </div>
           )}
+
+          {telemetria && activeTab === "respuestas" && (
+            <div className="space-y-4">
+              {/* Respuestas summary */}
+              <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-[#fafafa] border border-[#dedee8] rounded-xl">
+                <div className="flex items-center gap-4">
+                  {[
+                    { estado: "correcta" as EstadoRespuesta, label: "Correctas", color: "bg-green-100 text-green-700" },
+                    { estado: "incorrecta" as EstadoRespuesta, label: "Incorrectas", color: "bg-red-100 text-red-700" },
+                    { estado: "pendiente" as EstadoRespuesta, label: "Pendientes", color: "bg-amber-100 text-amber-700" },
+                  ].map(({ estado, label, color }) => {
+                    const count = telemetria!.respuestas.filter(r => r.estado === estado).length;
+                    return (
+                      <span key={estado} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${color}`}>
+                        {label}: {count}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-[#747487]">
+                  Total: {telemetria.respuestas.length} preguntas
+                </div>
+              </div>
+
+              {/* Filtro por estado */}
+              <div className="flex flex-wrap gap-2 p-4 bg-[#fafafa] border border-[#dedee8] rounded-xl">
+                <label className="flex items-center gap-2 text-sm font-medium text-[#232334]">
+                  Filtrar:
+                  <select
+                    value={filters.pregunta}
+                    onChange={(e) => setFilters({ ...filters, pregunta: e.target.value })}
+                    className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-[#6543ab]"
+                  >
+                    <option value="all">Todas</option>
+                    <option value="correcta">Correctas</option>
+                    <option value="incorrecta">Incorrectas</option>
+                    <option value="pendiente">Pendientes</option>
+                  </select>
+                </label>
+              </div>
+
+              {/* Lista de respuestas */}
+              <div className="space-y-3">
+                {telemetria.respuestas
+                  .filter((r) => filters.pregunta === "all" || r.estado === filters.pregunta)
+                  .map((respuesta) => (
+                    <RespuestaPreguntaCard
+                      key={respuesta.pregunta_id}
+                      respuesta={respuesta}
+                      eventos={telemetria.eventos}
+                      onActualizarEstado={handleActualizarEstado}
+                      isUpdating={updatingEstado === respuesta.pregunta_id}
+                    />
+                  ))}
+                {telemetria.respuestas.filter((r) => filters.pregunta === "all" || r.estado === filters.pregunta).length === 0 && (
+                  <div className="text-center py-12 text-[#747487]">
+                    No hay respuestas que coincidan con el filtro.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
-}
-
-interface TelemetriaResponse {
-  intento: {
-    id: string;
-    alumno_id: string;
-    alumno_nombre: string;
-    alumno_correo: string;
-    estado: string;
-    iniciado_en: string;
-    finalizado_en: string | null;
-  };
-  resumen: {
-    total_eventos: number;
-    por_tipo: Record<string, number>;
-    por_severidad: Record<string, number>;
-    preguntas_con_alertas: string[];
-  };
-  eventos: Array<{
-    id: string;
-    evento_type: string;
-    severidad: string;
-    pregunta_id: string;
-    pregunta_orden: number | null;
-    pregunta_enunciado: string | null;
-    payload: Record<string, any>;
-    creado_en: string;
-  }>;
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    total_pages: number;
-  };
 }
 
 function SummaryCard({ label, value, color }: { label: string; value: number; color: string }) {

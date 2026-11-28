@@ -118,3 +118,77 @@ export const getSortedEvaluaciones = (evaluaciones: Evaluacion[]) => {
     return new Date(b.fecha).getTime() - new Date(a.fecha).getTime();
   });
 };
+
+// Telemetry & Grading types
+export type EstadoRespuesta = "correcta" | "incorrecta" | "pendiente";
+
+export interface TelemetriaEvento {
+  id: string;
+  evento_type: string;
+  severidad: "baja" | "media" | "alta";
+  pregunta_id: string;
+  pregunta_orden: number | null;
+  pregunta_enunciado: string | null;
+  payload: Record<string, any>;
+  creado_en: string;
+}
+
+export interface TelemetriaResumen {
+  total_eventos: number;
+  por_tipo: Record<string, number>;
+  por_severidad: Record<string, number>;
+  preguntas_con_alertas: string[];
+}
+
+export interface TelemetriaResponse {
+  intento: {
+    id: string;
+    alumno_id: string;
+    alumno_nombre: string;
+    alumno_correo: string;
+    estado: string;
+    iniciado_en: string;
+    finalizado_en: string | null;
+  };
+  respuestas: RespuestaCalificada[];
+  resumen: TelemetriaResumen;
+  eventos: TelemetriaEvento[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    total_pages: number;
+  };
+}
+
+export interface RespuestaCalificada {
+  pregunta_id: string;
+  pregunta_orden: number;
+  pregunta_enunciado: string;
+  pregunta_tipo: "cerrada" | "abierta";
+  respuesta_alumno: string | null;
+  opcion_seleccionada_id: string | null;
+  estado: EstadoRespuesta;
+  es_auto_calificada: boolean;
+  fue_modificada: boolean;
+  tiempo_segundos: number;
+  respondida_en: string | null;
+}
+
+export const ESTADO_LABELS: Record<EstadoRespuesta, string> = {
+  correcta: "Correcta",
+  incorrecta: "Incorrecta",
+  pendiente: "Pendiente",
+};
+
+export const ESTADO_COLORS: Record<EstadoRespuesta, string> = {
+  correcta: "bg-green-100 text-green-700 border-green-200",
+  incorrecta: "bg-red-100 text-red-700 border-red-200",
+  pendiente: "bg-amber-100 text-amber-700 border-amber-200",
+};
+
+export const ESTADO_ICONS: Record<EstadoRespuesta, string> = {
+  correcta: "✓",
+  incorrecta: "✗",
+  pendiente: "⏳",
+};

@@ -73,7 +73,7 @@ export async function GET(
     // Verify the attempt belongs to this evaluation
     const { data: intento, error: intentoError } = await supabase
       .from('examen_intento')
-      .select('id, alumno_id, estado, iniciado_en, finalizado_en, evaluacion_id')
+      .select('id, alumno_id, estado, iniciado_en, finalizado_en, evaluacion_id, respuestas')
       .eq('id', intentoId)
       .eq('evaluacion_id', evaluacionId)
       .maybeSingle();
@@ -95,6 +95,58 @@ export async function GET(
     }
 
     const alumnoTyped = alumno as AlumnoWithUsuario | null;
+
+    // Get all questions for this evaluation
+    const { data: todasPreguntas } = await supabase
+      .from('pregunta')
+      .select('id, tipo, enunciado, orden')
+      .eq('evaluacion_id', evaluacionId)
+      .order('orden', { ascending: true });
+
+    // Get manual grades for this attempt
+    const { data: calificacionesManuales } = await supabase
+      .from('calificacion_manual')
+      .select('pregunta_id, estado')
+      .eq('intento_id', intentoId);
+
+    const manualGradesMap = new Map(
+      (calificacionesManuales || []).map(c => [c.pregunta_id, c.estado])
+    );
+
+    // Build responses with resolved state (manual > auto)
+    const respuestas = (todasPreguntas || []).map(pregunta => {
+      const respuestaGuardada = intento.respuestas?.[pregunta.id];
+      const manualEstado = manualGradesMap.get(pregunta.id);
+
+      let estadoResuelto: 'correcta' | 'incorrecta' | 'pendiente' = 'pendiente';
+      let fueModificada = false;
+
+      if (manualEstado) {
+        estadoResuelto = manualEstado;
+        fueModificada = true;
+      } else if (respuestaGuardada) {
+        // Auto-grade for closed questions
+        if (pregunta.tipo === 'cerrada') {
+          estadoResuelto = respuestaGuardada.correcta ? 'correcta' : 'incorrecta';
+        } else {
+          estadoResuelto = 'pendiente';
+        }
+      }
+
+      return {
+        pregunta_id: pregunta.id,
+        pregunta_orden: pregunta.orden,
+        pregunta_enunciado: pregunta.enunciado,
+        pregunta_tipo: pregunta.tipo,
+        respuesta_alumno: respuestaGuardada?.respuesta ?? null,
+        opcion_seleccionada_id: respuestaGuardada?.opcion_seleccionada_id ?? null,
+        estado: estadoResuelto,
+        es_auto_calificada: pregunta.tipo === 'cerrada' && !manualEstado,
+        fue_modificada: fueModificada,
+        tiempo_segundos: respuestaGuardada?.tiempo_segundos ?? 0,
+        respondida_en: respuestaGuardada?.respondida_en ?? null,
+      };
+    });
 
     // Build query for telemetría
     let query = supabase
@@ -180,6 +232,7 @@ export async function GET(
         iniciado_en: intento.iniciado_en,
         finalizado_en: intento.finalizado_en,
       },
+      respuestas,
       resumen: {
         total_eventos: totalCount || eventosArray.length,
         por_tipo: porTipo,
