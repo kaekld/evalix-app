@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Loader2, AlertCircle, CheckCircle } from "lucide-react";
+import { Select } from "@/components/ui";
 
 interface Grupo {
   id: string;
@@ -32,6 +33,19 @@ interface GrupoConfiguracionProps {
   grupo: Grupo;
   configuracion: Configuracion | null;
 }
+
+const categoriaOptions = [
+  { value: "Programación", label: "Programación" },
+  { value: "Sistemas", label: "Sistemas" },
+  { value: "Estructuras de Datos", label: "Estructuras de Datos" },
+  { value: "Bases de Datos", label: "Bases de Datos" },
+  { value: "Redes", label: "Redes" },
+  { value: "Inteligencia Artificial", label: "Inteligencia Artificial" },
+  { value: "Matemáticas", label: "Matemáticas" },
+  { value: "Física", label: "Física" },
+  { value: "Química", label: "Química" },
+  { value: "Otros", label: "Otros" },
+];
 
 const defaultConfig: Configuracion = {
   id: "",
@@ -204,22 +218,17 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
 
           {/* Categoría */}
           <div className="py-3 border-b border-[#dedee8]">
-            <label htmlFor="categoria" className="block">
-              <p className="font-medium text-zinc-900">Categoría <span className="text-red-500">*</span></p>
-            </label>
-            <div className="mt-2">
-              <input
-                type="text"
-                id="categoria"
-                name="categoria"
-                value={formData.categoria}
-                onChange={handleChange}
-                required
-                maxLength={50}
-                className="w-full max-w-md px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors"
-                placeholder="Ej: Programación, Matemáticas, etc."
-              />
-            </div>
+            <Select
+              label="Categoría"
+              id="categoria"
+              name="categoria"
+              value={formData.categoria}
+              onChange={handleChange}
+              required
+              placeholder="Selecciona una categoría"
+              options={categoriaOptions}
+              className="w-full max-w-md"
+            />
           </div>
 
           {/* Descripción */}
