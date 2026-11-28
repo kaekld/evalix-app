@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Download, Search, Filter, ChevronDown, ChevronUp, FileText, Send, CheckCheck, MoreHorizontal, Eye, RotateCcw } from "lucide-react";
-import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, DropdownSeparator } from "@/components/ui";
+import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Search, ChevronDown, ChevronUp, FileText, Send, CheckCheck } from "lucide-react";
+import { Button } from "@/components/ui";
 import type { Pregunta } from "./types";
 import { RespuestaPreguntaCard } from "./RespuestaPreguntaCard";
 import type { RespuestaCalificada, TelemetriaEvento, TelemetriaResponse, EstadoRespuesta } from "./types";
@@ -62,14 +62,12 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
   const [intentos, setIntentos] = useState<IntentoResumen[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [estadoFilter, setEstadoFilter] = useState<string>("all");
-  const [sortField, setSortField] = useState<keyof IntentoResumen>("iniciado_en");
+    const [sortField, setSortField] = useState<keyof IntentoResumen>("iniciado_en");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [selectedIntento, setSelectedIntento] = useState<IntentoResumen | null>(null);
   const [calificacionesPublicadas, setCalificacionesPublicadas] = useState(false);
   const [publicandoCalificaciones, setPublicandoCalificaciones] = useState(false);
-  const [actionMenuOpen, setActionMenuOpen] = useState<string | null>(null);
-
+  
   const fetchIntentos = useCallback(async () => {
     setLoading(true);
     try {
@@ -158,7 +156,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
   // Filter and sort
   const filteredIntentos = enrichedIntentos
     .filter((i) => {
-      if (estadoFilter !== "all" && i.estado !== estadoFilter) return false;
       if (search) {
         const s = search.toLowerCase();
         return (
@@ -211,12 +208,10 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
 
   const handleViewTelemetria = (intento: IntentoResumen) => {
     setSelectedIntento(intento);
-    setActionMenuOpen(null);
     // El modal maneja su propio estado de carga internamente
   };
 
   const handleCancelarIntento = async (intentoId: string, alumnoNombre: string) => {
-    setActionMenuOpen(null);
     const motivo = prompt(`Cancelar intento de ${alumnoNombre}. Motivo (opcional):`);
     if (motivo === null) return; // User cancelled prompt
     try {
@@ -238,7 +233,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
   };
 
   const handleReabrirIntento = async (intentoId: string, alumnoNombre: string) => {
-    setActionMenuOpen(null);
     if (!confirm(`¿Reabrir intento de ${alumnoNombre}? El alumno podrá continuar el examen.`)) return;
     try {
       const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/intentos/${intentoId}/reabrir`, {
@@ -270,7 +264,7 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
 
   return (
     <div className="space-y-6">
-      {/* Header with filters */}
+      {/* Header with search and publish */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex-1 max-w-md">
           <label htmlFor="search-intentos" className="sr-only">Buscar alumno</label>
@@ -287,21 +281,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <select
-            value={estadoFilter}
-            onChange={(e) => setEstadoFilter(e.target.value)}
-            className="px-3 py-2 bg-white border border-[#dedee8] rounded-xl text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-[#6543ab] focus:border-transparent transition-shadow"
-            aria-label="Filtrar por estado"
-          >
-            <option value="all">Todos los estados</option>
-            <option value="completado">Completados</option>
-            <option value="incidencia">Con incidencias</option>
-            <option value="en_curso">En curso</option>
-            <option value="cancelado">Cancelados</option>
-          </select>
-          <Button variant="ghost" size="sm" icon={<Download className="h-4 w-4" />}>
-            Exportar CSV
-          </Button>
           {!calificacionesPublicadas && enrichedIntentos.filter(i => i.estado === "completado").length > 0 && (
             <Button 
               variant="primary" 
@@ -322,44 +301,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
         </div>
       </div>
 
-      {/* Stats summary */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <StatCard label="Total intentos" value={enrichedIntentos.length} icon={<Clock className="h-5 w-5" />} color="blue" />
-        <StatCard
-          label="Completados"
-          value={enrichedIntentos.filter(i => i.estado === "completado").length}
-          icon={<CheckCircle className="h-5 w-5" />}
-          color="green"
-        />
-        <StatCard
-          label="Con incidencias"
-          value={enrichedIntentos.filter(i => i.estado === "incidencia").length}
-          icon={<AlertTriangle className="h-5 w-5" />}
-          color="amber"
-        />
-        <StatCard
-          label="En curso"
-          value={enrichedIntentos.filter(i => i.estado === "en_curso").length}
-          icon={<Clock className="h-5 w-5" />}
-          color="blue"
-        />
-        <StatCard
-          label="Prom. auto-calif."
-          value={
-            enrichedIntentos.filter(i => i.estado === "completado").length > 0
-              ? (
-                  enrichedIntentos
-                    .filter(i => i.estado === "completado")
-                    .reduce((sum, i) => sum + (i.puntaje || 0), 0) /
-                  enrichedIntentos.filter(i => i.estado === "completado").length
-                ).toFixed(1)
-              : "—"
-          }
-          icon={<CheckCircle className="h-5 w-5" />}
-          color="purple"
-        />
-      </div>
-
       {/* Table */}
       <div className="bg-white border border-[#dedee8] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
@@ -373,14 +314,13 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
                   { key: "iniciado_en", label: "Inicio", sortable: true },
                   { key: "finalizado_en", label: "Fin", sortable: true },
                   { key: "tiempo_total_segundos", label: "Duración", sortable: true },
-                  { key: "actions", label: "Acciones", sortable: false },
                 ].map((col) => (
                   <th
                     key={col.key}
                     scope="col"
                     className={`px-4 py-3 text-left text-xs font-semibold text-[#747487] uppercase tracking-wider ${col.sortable ? "cursor-pointer hover:text-[#6543ab] select-none" : ""}`}
                     onClick={() => col.sortable && handleSort(col.key as keyof IntentoResumen)}
-                    style={{ width: col.key === "alumno_nombre" ? "280px" : col.key === "actions" ? "140px" : undefined }}
+                    style={{ width: col.key === "alumno_nombre" ? "280px" : undefined }}
                   >
                     <div className="flex items-center gap-1">
                       {col.label}
@@ -395,13 +335,17 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
             <tbody className="divide-y divide-[#dedee8]">
               {filteredIntentos.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-[#747487]">
+                  <td colSpan={6} className="px-4 py-12 text-center text-[#747487]">
                     No hay intentos que coincidan con los filtros.
                   </td>
                 </tr>
               ) : (
                 filteredIntentos.map((intento) => (
-                  <tr key={intento.id} className="hover:bg-[#fafafa] transition-colors">
+                  <tr key={intento.id} className="hover:bg-[#fafafa] transition-colors cursor-pointer" onClick={(e) => {
+                    // Don't open modal if clicking on dropdown or its children
+                    if ((e.target as HTMLElement).closest('[role="menu"], button')) return;
+                    handleViewTelemetria(intento);
+                  }}>
                     <td className="px-4 py-3">
                       <div>
                         <p className="font-medium text-sm text-[#232334]">{intento.alumno_nombre}</p>
@@ -422,37 +366,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
                     <td className="px-4 py-3 text-sm text-[#232334]">{formatDateTime(intento.iniciado_en)}</td>
                     <td className="px-4 py-3 text-sm text-[#232334]">{formatDateTime(intento.finalizado_en)}</td>
                     <td className="px-4 py-3 text-sm text-[#232334]">{formatDuration(intento.tiempo_total_segundos)}</td>
-                    <td className="px-4 py-3">
-                      <Dropdown
-                        open={actionMenuOpen === intento.id}
-                        onOpenChange={(open) => setActionMenuOpen(open ? intento.id : null)}
-                        trigger={
-                          <DropdownTrigger className="p-1.5 rounded-lg hover:bg-[#f0f0f0] transition-colors">
-                            <Button variant="ghost" size="sm" className="p-2">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownTrigger>
-                        }
-                        items={
-                          <DropdownMenu>
-                            <DropdownItem onClick={() => handleViewTelemetria(intento)}>
-                              <Eye className="h-3.5 w-3.5 mr-2" /> Ver detalle
-                            </DropdownItem>
-                            {intento.estado === "incidencia" || intento.estado === "cancelado" ? (
-                              <DropdownItem onClick={() => handleReabrirIntento(intento.id, intento.alumno_nombre)}>
-                                <RotateCcw className="h-3.5 w-3.5 mr-2" /> Devolver acceso
-                              </DropdownItem>
-                            ) : (
-                              <DropdownItem onClick={() => handleCancelarIntento(intento.id, intento.alumno_nombre)} danger>
-                                <XCircle className="h-3.5 w-3.5 mr-2" /> Cancelar intento
-                              </DropdownItem>
-                            )}
-                          </DropdownMenu>
-                        }
-                        align="right"
-                        width={180}
-                      />
-                    </td>
                   </tr>
                 ))
               )}
@@ -460,11 +373,7 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
           </table>
         </div>
 
-        {filteredIntentos.length > 0 && (
-          <div className="px-4 py-3 border-t border-[#dedee8] flex items-center justify-between text-sm text-[#747487]">
-            <span>Mostrando {filteredIntentos.length} de {enrichedIntentos.length} intentos</span>
-          </div>
-        )}
+
       </div>
 
       {/* Telemetry Detail Modal */}
