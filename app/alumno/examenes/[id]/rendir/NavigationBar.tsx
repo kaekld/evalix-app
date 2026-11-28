@@ -6,15 +6,12 @@ import type { Pregunta } from "./types";
 function getQuestionStatus(pregunta: Pregunta, respuesta: any): "pending" | "answered" | "visited" {
   if (!respuesta) return "pending";
   
-  if (pregunta.tipo === "multi_parte" && pregunta.partes) {
-    const partes = respuesta.partes || {};
-    const requeridasRespondidas = pregunta.partes
-      .filter(p => p.requerido)
-      .every(p => partes[p.id]?.respuesta && partes[p.id].respuesta.trim() !== "");
-    if (requeridasRespondidas) return "answered";
-    // Verificar si al menos una parte fue visitada
-    const algunaVisitada = pregunta.partes.some(p => partes[p.id]?.respuesta !== undefined);
-    return algunaVisitada ? "visited" : "pending";
+  // Para preguntas con código editable, verificar tanto respuesta como código
+  if (pregunta.editor_editable) {
+    const tieneRespuesta = respuesta.respuesta && respuesta.respuesta.trim() !== "";
+    const tieneCodigo = respuesta.codigo_respuesta && respuesta.codigo_respuesta.trim() !== "";
+    if (tieneRespuesta || tieneCodigo) return "answered";
+    return "visited";
   }
   
   if (respuesta.respuesta && respuesta.respuesta.trim() !== "") return "answered";

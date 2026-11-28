@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui";
-import { Search, Filter, ChevronLeft, ChevronRight, Clock, AlertCircle, CheckCircle, XCircle, Loader2, MessageSquare } from "lucide-react";
+import { Search, Filter, ChevronLeft, ChevronRight, Clock, AlertCircle, CheckCircle, XCircle, Loader2, MessageSquare, Eye, Terminal } from "lucide-react";
 
 interface SolicitudRevision {
   id: string;
@@ -25,6 +25,8 @@ interface SolicitudRevision {
     enunciado: string;
     tipo: string;
     orden: number;
+    codigo_inicial?: string | null;
+    editor_editable?: boolean;
   };
   pregunta_parte: {
     id: string;
@@ -32,6 +34,8 @@ interface SolicitudRevision {
     enunciado: string | null;
     orden: number;
   } | null;
+  respuesta_alumno?: string | null;
+  codigo_respuesta?: string | null;
 }
 
 interface Pagination {
@@ -87,6 +91,7 @@ export default function RevisionesTab({ evaluacionId, isLoading = false }: Revis
     estado: "all",
     search: "",
   });
+  const [selectedRevision, setSelectedRevision] = useState<SolicitudRevision | null>(null);
 
   const fetchRevisiones = useCallback(async () => {
     setLoading(true);
@@ -174,7 +179,8 @@ export default function RevisionesTab({ evaluacionId, isLoading = false }: Revis
   }
 
   return (
-    <div className="space-y-6">
+    <>
+      <div className="space-y-6">
       {/* Header with filters */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex-1 max-w-md">
@@ -335,6 +341,18 @@ export default function RevisionesTab({ evaluacionId, isLoading = false }: Revis
                             >
                               <MessageSquare className="h-4 w-4" />
                             </Button>
+                            {/* View response button */}
+                            {(revision.respuesta_alumno || revision.codigo_respuesta) && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setSelectedRevision(revision)}
+                                className="text-[#6543ab] hover:text-[#533a92] hover:bg-[#f0eafb]"
+                                aria-label="Ver respuesta"
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                            )}
                             {/* Estado transitions */}
                             {getNextEstados(revision.estado).length > 0 && (
                               <div className="flex items-center gap-1">
@@ -395,6 +413,83 @@ export default function RevisionesTab({ evaluacionId, isLoading = false }: Revis
         )}
       </div>
     </div>
+
+    {/* Response Detail Modal */}
+    {selectedRevision && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="revision-detail-title">
+        <div className="w-full max-w-3xl max-h-[80vh] bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between p-4 border-b border-[#dedee8] bg-[#fafafa] sticky top-0">
+            <div>
+              <h2 id="revision-detail-title" className="font-semibold text-lg text-[#232334]">
+                Respuesta: {selectedRevision.alumno.usuario.nombre_completo}
+              </h2>
+              <p className="text-sm text-[#747487]">P{selectedRevision.pregunta.orden} · {selectedRevision.pregunta.tipo === "cerrada" ? "Opción única" : "Respuesta abierta"}</p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setSelectedRevision(null)} aria-label="Cerrar">
+              <XCircle className="h-5 w-5" />
+            </Button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {/* Pregunta */}
+            <div className="bg-[#f6f6fa] border border-[#dedee8] rounded-xl p-4">
+              <p className="font-medium text-sm text-[#232334] mb-1">Enunciado:</p>
+              <p className="text-sm text-[#232334] whitespace-pre-wrap">{selectedRevision.pregunta.enunciado}</p>
+              {selectedRevision.pregunta.codigo_inicial && (
+                <div className="mt-3 space-y-1">
+                  <div className="flex items-center gap-2 text-xs">
+                    <Terminal className="h-3 w-3 text-[#747487]" />
+                    <span className="font-medium text-[#747487]">Código inicial del docente:</span>
+                    {selectedRevision.pregunta.editor_editable && (
+                      <span className="px-1.5 py-0.5 text-[10px] bg-[#fef3c7] text-[#b45309] rounded">Editable por alumno</span>
+                    )}
+                  </div>
+                  <pre className="p-3 bg-[#1e1e1e] text-[#d4d4d4] rounded-lg text-sm overflow-x-auto font-mono whitespace-pre-wrap max-h-48">
+                    {selectedRevision.pregunta.codigo_inicial}
+                  </pre>
+                </div>
+              )}
+            </div>
+
+            {/* Respuesta del alumno */}
+            {selectedRevision.respuesta_alumno && (
+              <div className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4">
+                <div className="flex items-center gap-2 text-xs mb-2">
+                  <CheckCircle className="h-3 w-3 text-green-600" />
+                  <span className="font-medium text-green-700">Respuesta de texto</span>
+                </div>
+                <pre className="text-sm whitespace-pre-wrap font-sans text-[#166534]">{selectedRevision.respuesta_alumno}</pre>
+              </div>
+            )}
+
+            {/* Código del alumno */}
+            {selectedRevision.codigo_respuesta && (
+              <div className="bg-[#fef3c7] border border-[#fde68a] rounded-xl p-4">
+                <div className="flex items-center gap-2 text-xs mb-2">
+                  <Terminal className="h-3 w-3 text-[#b45309]" />
+                  <span className="font-medium text-[#b45309]">Código enviado por el alumno</span>
+                </div>
+                <pre className="p-3 bg-[#1e1e1e] text-[#d4d4d4] rounded-lg text-sm overflow-x-auto font-mono whitespace-pre-wrap max-h-80">
+                  {selectedRevision.codigo_respuesta}
+                </pre>
+              </div>
+            )}
+
+            {(!selectedRevision.respuesta_alumno && !selectedRevision.codigo_respuesta) && (
+              <div className="bg-[#fef2f2] border border-[#fecaca] rounded-xl p-4 text-center">
+                <p className="text-sm text-red-700">El alumno no ha respondido a esta pregunta.</p>
+              </div>
+            )}
+
+            {/* Mensaje de la solicitud */}
+            <div className="bg-[#fafafa] border border-[#dedee8] rounded-xl p-4">
+              <p className="font-medium text-sm text-[#232334] mb-1">Mensaje del alumno:</p>
+              <p className="text-sm text-[#747487] whitespace-pre-wrap">{selectedRevision.mensaje}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }
 

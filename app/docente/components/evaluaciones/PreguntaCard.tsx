@@ -13,16 +13,8 @@ interface PreguntaCardProps {
 }
 
 const TIPO_LABELS: Record<Pregunta["tipo"], { label: string; bg: string; text: string; icon: React.ReactNode }> = {
-  cerrada: { label: "Cerrada", bg: "bg-[#f0eafb]", text: "text-[#6543ab]", icon: <List className="h-3 w-3 mr-1" /> },
-  abierta: { label: "Abierta", bg: "bg-[#e0f2fe]", text: "text-[#0369a1]", icon: <FileText className="h-3 w-3 mr-1" /> },
-  multi_parte: { label: "Multi-parte", bg: "bg-[#fef3c7]", text: "text-[#b45309]", icon: <Code className="h-3 w-3 mr-1" /> },
-};
-
-const PARTE_TIPO_LABELS: Record<string, string> = {
-  codigo: "Código",
-  explicacion: "Explicación",
-  texto: "Texto",
-  opcion_unica: "Opción única",
+  cerrada: { label: "Opción Única", bg: "bg-[#f0eafb]", text: "text-[#6543ab]", icon: <List className="h-3 w-3 mr-1" /> },
+  abierta: { label: "Respuesta Abierta", bg: "bg-[#e0f2fe]", text: "text-[#0369a1]", icon: <FileText className="h-3 w-3 mr-1" /> },
 };
 
 export default function PreguntaCard({
@@ -33,6 +25,8 @@ export default function PreguntaCard({
   onReorder,
 }: PreguntaCardProps) {
   const tipoInfo = TIPO_LABELS[pregunta.tipo] || TIPO_LABELS.cerrada;
+  const tieneEditor = !!pregunta.codigoInicial;
+  const esEditable = pregunta.editorEditable;
 
   return (
     <div className="bg-white border border-[#dedee8] rounded-xl p-4 transition-shadow hover:shadow-md">
@@ -73,6 +67,12 @@ export default function PreguntaCard({
                 <Image className="h-3 w-3 mr-1" aria-hidden="true" /> Imagen
               </span>
             )}
+            {tieneEditor && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#fef3c7] text-[#b45309]">
+                <Code className="h-3 w-3 mr-1" />
+                Editor de código {esEditable ? "(editable)" : "(solo lectura)"}
+              </span>
+            )}
             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#f6f6fa] text-[#747487]">
               <Clock className="h-3 w-3 mr-1" /> {pregunta.tiempoSegundos}s
             </span>
@@ -106,28 +106,8 @@ export default function PreguntaCard({
             </div>
           )}
 
-          {pregunta.tipo === "multi_parte" && pregunta.partes && pregunta.partes.length > 0 && (
-            <div className="mt-3 ml-2 border-l-2 border-[#fde68a] pl-3 space-y-1">
-              <p className="text-xs font-medium text-[#b45309]">Partes:</p>
-              {pregunta.partes.map((parte, i) => (
-                <div key={parte.id || i} className="flex items-center gap-2 text-xs text-[#747487]">
-                  <span className="px-1.5 py-0.5 bg-[#fef3c7] text-[#b45309] rounded text-[10px] font-mono">{i + 1}</span>
-                  <span className="px-1.5 py-0.5 bg-[#fef3c7] text-[#b45309] rounded">{PARTE_TIPO_LABELS[parte.tipo] || parte.tipo}</span>
-                  {parte.enunciado && <span className="truncate max-w-[200px]">{parte.enunciado}</span>}
-                  <span className="px-1.5 py-0.5 bg-[#fef3c7] text-[#b45309] rounded text-[10px]">{parte.requerido ? "Requerida" : "Opcional"}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {pregunta.tipo === "abierta" && !pregunta.codigoInicial && !pregunta.partes && (
+          {pregunta.tipo === "abierta" && !tieneEditor && (
             <p className="text-xs text-[#747487] ml-2">Respuesta de texto libre</p>
-          )}
-
-          {pregunta.tipo === "abierta" && pregunta.codigoInicial && (
-            <p className="text-xs text-[#747487] ml-2 flex items-center gap-1">
-              <Code className="h-3 w-3" /> Con editor de código
-            </p>
           )}
         </div>
 

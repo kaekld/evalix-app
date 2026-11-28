@@ -7,12 +7,11 @@ import type { Pregunta } from "./types";
 function estaRespondida(pregunta: Pregunta, respuestaGuardada: any): boolean {
   if (!respuestaGuardada) return false;
   
-  // Pregunta multi-parte: todas las partes requeridas deben tener respuesta
-  if (pregunta.tipo === "multi_parte" && pregunta.partes) {
-    const partes = respuestaGuardada.partes || {};
-    return pregunta.partes
-      .filter(p => p.requerido)
-      .every(p => partes[p.id]?.respuesta && partes[p.id].respuesta.trim() !== "");
+  // Pregunta con editor editable: respuesta O código
+  if (pregunta.editor_editable) {
+    const tieneRespuesta = respuestaGuardada.respuesta && respuestaGuardada.respuesta.trim() !== "";
+    const tieneCodigo = respuestaGuardada.codigo_respuesta && respuestaGuardada.codigo_respuesta.trim() !== "";
+    return tieneRespuesta || tieneCodigo;
   }
   
   // Pregunta simple

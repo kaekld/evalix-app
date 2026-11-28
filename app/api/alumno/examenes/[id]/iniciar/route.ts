@@ -60,17 +60,12 @@ export async function POST(
           imagen_url,
           tiempo_segundos,
           orden,
+          codigo_inicial,
+          editor_editable,
           opcion:opcion (
             id,
             texto,
             orden
-          ),
-          pregunta_parte:pregunta_parte (
-            id,
-            tipo,
-            orden,
-            enunciado,
-            requerido
           )
         )
       `)
@@ -148,9 +143,12 @@ export async function POST(
     const preguntas = (evaluacion.pregunta || [])
       .sort((a, b) => a.orden - b.orden)
       .map((p: any) => {
-        const basePregunta = {
+        const tieneEditor = !!p.codigo_inicial;
+        const esEditable = p.editor_editable && tieneEditor;
+
+        return {
           id: p.id,
-          tipo: p.tipo,
+          tipo: p.tipo, // "cerrada" | "abierta"
           enunciado: p.enunciado,
           imagen_url: p.imagen_url,
           tiempo_segundos: p.tiempo_segundos,
@@ -162,26 +160,11 @@ export async function POST(
               texto: o.texto,
               orden: o.orden,
             })),
+          // Campos para editor de código compartido
+          codigo_inicial: p.codigo_inicial || null,
+          editor_editable: esEditable,
+          has_code_editor: tieneEditor,
         };
-
-        // Si tiene partes (multi_parte), incluirlas
-        if (p.pregunta_parte && p.pregunta_parte.length > 0) {
-          return {
-            ...basePregunta,
-            tipo: "multi_parte",
-            partes: p.pregunta_parte
-              .sort((a: any, b: any) => a.orden - b.orden)
-              .map((parte: any) => ({
-                id: parte.id,
-                tipo: parte.tipo,
-                orden: parte.orden,
-                enunciado: parte.enunciado,
-                requerido: parte.requerido,
-              })),
-          };
-        }
-
-        return basePregunta;
       });
 
     // Si orden_aleatorio, mezclar (pero mantener orden determinístico por sesión)

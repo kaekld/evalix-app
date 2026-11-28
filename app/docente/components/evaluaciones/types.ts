@@ -30,14 +30,14 @@ export interface PreguntaParte {
 export interface Pregunta {
   id: string;
   evaluacionId: string;
-  tipo: "cerrada" | "abierta" | "multi_parte";
+  tipo: "cerrada" | "abierta";
   enunciado: string;
   imagenUrl?: string;
   tiempoSegundos: number;
   orden: number;
   opciones?: Opcion[];
   codigoInicial?: string; // Código inicial para editor (opcional)
-  partes?: PreguntaParte[]; // Partes de pregunta multi-respuesta (solo para tipo "abierta" o "multi_parte")
+  editorEditable?: boolean; // Si el alumno puede editar el código y enviarlo junto a la respuesta
 }
 
 export interface Opcion {
@@ -55,21 +55,15 @@ export interface OpcionInput {
   es_correcta: boolean;
 }
 
-export interface PreguntaParteInput {
-  tipo: "codigo" | "explicacion" | "texto" | "opcion_unica";
-  orden: number;
-  enunciado?: string | null;
-  requerido?: boolean;
-}
-
 export interface PreguntaInput {
-  tipo: "cerrada" | "abierta" | "multi_parte";
+  tipo: "cerrada" | "abierta";
   enunciado: string;
   imagen_url?: string;
   tiempo_segundos: number;
   orden: number;
   opciones: OpcionInput[];
   codigo_inicial?: string; // Código inicial para editor (opcional)
+  editor_editable?: boolean; // Si el alumno puede editar el código y enviarlo junto a la respuesta
 }
 
 export const statuses = [
@@ -167,6 +161,7 @@ export interface RespuestaCalificada {
   pregunta_enunciado: string;
   pregunta_tipo: "cerrada" | "abierta";
   respuesta_alumno: string | null;
+  codigo_respuesta: string | null;
   opcion_seleccionada_id: string | null;
   estado: EstadoRespuesta;
   es_auto_calificada: boolean;

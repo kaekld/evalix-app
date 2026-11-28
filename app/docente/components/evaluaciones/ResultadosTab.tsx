@@ -29,6 +29,7 @@ interface RespuestaGuardada {
   tiempo_segundos: number;
   auto_calificada?: boolean;
   correcta?: boolean;
+  codigo_respuesta?: string | null;
 }
 
 interface ResultadosTabProps {

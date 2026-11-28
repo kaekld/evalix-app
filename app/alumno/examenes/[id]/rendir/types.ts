@@ -1,21 +1,15 @@
-export interface PreguntaParte {
-  id: string;
-  tipo: "codigo" | "explicacion" | "texto" | "opcion_unica";
-  orden: number;
-  enunciado?: string;
-  requerido: boolean;
-  opciones?: Opcion[]; // solo para tipo "opcion_unica"
-}
-
 export interface Pregunta {
   id: string;
-  tipo: "cerrada" | "abierta_texto" | "abierta_codigo" | "multi_parte";
+  tipo: "cerrada" | "abierta";
   enunciado: string;
   imagen_url: string | null;
   tiempo_segundos: number;
   orden: number;
   opciones: Opcion[];
-  partes?: PreguntaParte[]; // solo para tipo "multi_parte"
+  // Campos para editor de código compartido
+  codigo_inicial?: string | null;
+  editor_editable?: boolean;
+  has_code_editor?: boolean;
 }
 
 export interface Opcion {
@@ -32,18 +26,11 @@ export interface Intento {
   iniciado_en: string;
 }
 
-export interface RespuestaParte {
-  respuesta: string;
+export interface RespuestaGuardada {
+  respuesta?: string; // para preguntas simples (cerrada, abierta)
+  codigo_respuesta?: string; // código editado por el alumno (si editor_editable)
   tiempo_segundos: number;
   eventos: TelemetryEvent[];
-  respondida_en: string;
-}
-
-export interface RespuestaGuardada {
-  respuesta?: string; // para preguntas simples (cerrada, abierta_texto, abierta_codigo)
-  partes?: Record<string, RespuestaParte>; // para multi_parte, key = parteId
-  tiempo_segundos: number; // tiempo total de la pregunta
-  eventos: TelemetryEvent[]; // eventos agregados de todas las partes
   respondida_en: string;
   auto_calificada?: boolean;
   correcta?: boolean;

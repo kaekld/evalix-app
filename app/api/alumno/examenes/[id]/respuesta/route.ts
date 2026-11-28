@@ -39,7 +39,7 @@ export async function PUT(
 
     const { id: evaluacionId } = await params;
     const body = await req.json();
-    const { pregunta_id, respuesta, tiempo_segundos, eventos, partes } = body;
+    const { pregunta_id, respuesta, codigo_respuesta, tiempo_segundos, eventos, partes } = body;
 
     if (!pregunta_id) {
       return NextResponse.json({ message: 'pregunta_id es requerido' }, { status: 400 });
@@ -70,7 +70,7 @@ export async function PUT(
     const respuestaExistente = respuestasActuales[pregunta_id] || {};
 
     if (partes && typeof partes === 'object') {
-      // Multi-parte: guardar cada parte
+      // Multi-parte: guardar cada parte (legacy)
       const partesActuales = respuestaExistente.partes || {};
       let tiempoTotal = 0;
       const eventosAgregados: any[] = [];
@@ -94,9 +94,10 @@ export async function PUT(
         respondida_en: new Date().toISOString(),
       };
     } else {
-      // Pregunta simple (compatibilidad hacia atrás)
+      // Pregunta simple (incluye código editable si aplica)
       respuestasActuales[pregunta_id] = {
         respuesta: respuesta ?? "",
+        codigo_respuesta: codigo_respuesta ?? undefined,
         tiempo_segundos: tiempo_segundos || 0,
         eventos: eventos || [],
         respondida_en: new Date().toISOString(),

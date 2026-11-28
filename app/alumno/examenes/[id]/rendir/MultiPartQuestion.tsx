@@ -7,16 +7,49 @@ import { MonacoEditorQuestion } from "./MonacoEditorQuestion";
 import { TextareaQuestion } from "./TextareaQuestion";
 import { RadioQuestion } from "./RadioQuestion";
 import { formatTime } from "./QuestionTimer";
-import type { Pregunta, PreguntaParte, Intento, TelemetryEvent } from "./types";
+import type { Intento, TelemetryEvent, RespuestaGuardada } from "./types";
+
+// Legacy response structure with partes
+interface RespuestaGuardadaLegacy extends RespuestaGuardada {
+  partes?: Record<string, RespuestaParteLegacy>;
+}
+
+// Legacy types for backward compatibility with existing multi_parte questions
+interface PreguntaParteLegacy {
+  id: string;
+  tipo: "codigo" | "explicacion" | "texto" | "opcion_unica";
+  orden: number;
+  enunciado?: string;
+  requerido: boolean;
+  opciones?: { id: string; texto: string; orden: number }[];
+}
+
+interface PreguntaLegacy {
+  id: string;
+  tipo: "multi_parte";
+  enunciado: string;
+  imagen_url: string | null;
+  tiempo_segundos: number;
+  orden: number;
+  opciones: { id: string; texto: string; orden: number }[];
+  partes?: PreguntaParteLegacy[];
+}
+
+interface RespuestaParteLegacy {
+  respuesta: string;
+  tiempo_segundos: number;
+  eventos: TelemetryEvent[];
+  respondida_en: string;
+}
 
 interface MultiPartQuestionProps {
-  pregunta: Pregunta;
+  pregunta: PreguntaLegacy;
   respuestaActual: string;
   partesRespondidas?: Record<string, { respuesta: string; tiempo_segundos: number; eventos: TelemetryEvent[] }>;
 }
 
 interface ParteRendererProps {
-  parte: PreguntaParte;
+  parte: PreguntaParteLegacy;
   preguntaId: string;
   respuestaActual: string;
   tiempoInicial: number;
@@ -108,17 +141,19 @@ export function MultiPartQuestion({ pregunta, respuestaActual, partesRespondidas
   const calculateTotalTime = useCallback(() => {
     let total = 0;
     for (const parte of partes) {
-      const saved = partesRespondidas[parte.id] || intento.respuestas[pregunta.id]?.partes?.[parte.id];
+      const respuestaGuardada = intento.respuestas[pregunta.id] as RespuestaGuardadaLegacy | undefined;
+      const saved = partesRespondidas[parte.id] || respuestaGuardada?.partes?.[parte.id];
       total += saved?.tiempo_segundos || 0;
     }
     setTiempoTotal(total);
-  }, [partesRespondidas, intento.respuestas[pregunta.id]?.partes, partes]);
+  }, [partesRespondidas, intento.respuestas[pregunta.id], partes]);
 
   calculateTotalTime();
 
   const handleSaveParte = useCallback((parteId: string, respuesta: string, tiempoSegundos: number, eventos: TelemetryEvent[]) => {
     const newRespuestas = { ...intento.respuestas };
-    const preguntaRespuesta = newRespuestas[pregunta.id] || { 
+    const respuestaGuardada = newRespuestas[pregunta.id] as RespuestaGuardadaLegacy | undefined;
+    const preguntaRespuesta = respuestaGuardada || { 
       partes: {}, 
       tiempo_segundos: 0, 
       eventos: [], 
@@ -144,7 +179,8 @@ export function MultiPartQuestion({ pregunta, respuestaActual, partesRespondidas
   }, [addEvent, pregunta.id]);
 
   const yaRespondida = partes.every(p => {
-    const saved = partesRespondidas[p.id] || intento.respuestas[pregunta.id]?.partes?.[p.id];
+    const respuestaGuardada = intento.respuestas[pregunta.id] as RespuestaGuardadaLegacy | undefined;
+    const saved = partesRespondidas[p.id] || respuestaGuardada?.partes?.[p.id];
     return saved?.respuesta && saved.respuesta.trim() !== "";
   });
 
@@ -153,7 +189,8 @@ export function MultiPartQuestion({ pregunta, respuestaActual, partesRespondidas
       {/* Tabs de partes */}
       <div className="flex gap-1 border-b border-[var(--color-border)]" role="tablist">
         {partes.map((parte, idx) => {
-          const saved = partesRespondidas[parte.id] || intento.respuestas[pregunta.id]?.partes?.[parte.id];
+          const respuestaGuardada = intento.respuestas[pregunta.id] as RespuestaGuardadaLegacy | undefined;
+          const saved = partesRespondidas[parte.id] || respuestaGuardada?.partes?.[parte.id];
           const respondida = saved?.respuesta && saved.respuesta.trim() !== "";
           const label = parte.enunciado || (parte.tipo === "codigo" ? "Código" : parte.tipo === "explicacion" ? "Explicación" : "Respuesta");
           
@@ -180,19 +217,22 @@ export function MultiPartQuestion({ pregunta, respuestaActual, partesRespondidas
 
       {/* Contenido de la parte activa */}
       <div className="p-4 bg-[var(--color-background)] rounded-b-lg" role="tabpanel">
-        {partes.map((parte, idx) => (
-          <ParteRenderer
-            key={parte.id}
-            parte={parte}
-            preguntaId={pregunta.id}
-            respuestaActual={partesRespondidas[parte.id]?.respuesta || intento.respuestas[pregunta.id]?.partes?.[parte.id]?.respuesta || ""}
-            tiempoInicial={partesRespondidas[parte.id]?.tiempo_segundos || intento.respuestas[pregunta.id]?.partes?.[parte.id]?.tiempo_segundos || 0}
-            onSave={handleSaveParte}
-            onTelemetryEvent={handleTelemetryEvent}
-            activeTab={activeTab}
-            parteIndex={idx}
-          />
-        ))}
+        {partes.map((parte, idx) => {
+            const respuestaGuardada = intento.respuestas[pregunta.id] as RespuestaGuardadaLegacy | undefined;
+            return (
+              <ParteRenderer
+                key={parte.id}
+                parte={parte}
+                preguntaId={pregunta.id}
+                respuestaActual={partesRespondidas[parte.id]?.respuesta || respuestaGuardada?.partes?.[parte.id]?.respuesta || ""}
+                tiempoInicial={partesRespondidas[parte.id]?.tiempo_segundos || respuestaGuardada?.partes?.[parte.id]?.tiempo_segundos || 0}
+                onSave={handleSaveParte}
+                onTelemetryEvent={handleTelemetryEvent}
+                activeTab={activeTab}
+                parteIndex={idx}
+              />
+            );
+          })}
       </div>
 
       {/* Indicador de tiempo total */}

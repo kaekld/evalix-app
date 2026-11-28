@@ -19,6 +19,7 @@ interface MonacoEditorQuestionProps {
   onSave?: (parteId: string, respuesta: string, tiempoSegundos: number, eventos: TelemetryEvent[]) => void;
   onTelemetryEvent?: (event: TelemetryEvent) => void;
   tiempoInicial?: number;
+  readOnly?: boolean;
 }
 
 export function MonacoEditorQuestion({ 
@@ -27,7 +28,8 @@ export function MonacoEditorQuestion({
   parteId,
   onSave,
   onTelemetryEvent,
-  tiempoInicial = 0
+  tiempoInicial = 0,
+  readOnly = false
 }: MonacoEditorQuestionProps) {
   const { setIntento, intento } = useExamContext();
   const { monacoHandlers, addEvent } = useTelemetryContext();
@@ -144,7 +146,7 @@ export function MonacoEditorQuestion({
         language={language}
         theme="vs-dark"
         value={code}
-        onChange={handleChange}
+        onChange={readOnly ? undefined : handleChange}
         onMount={handleEditorMount}
         options={{
           minimap: { enabled: false },
@@ -156,7 +158,7 @@ export function MonacoEditorQuestion({
           insertSpaces: true,
           wordWrap: "on",
           contextmenu: false,
-          readOnly: false,
+          readOnly,
         }}
       />
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Code, FileText, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Code, FileText, RefreshCw, Terminal } from "lucide-react";
 import { Button } from "@/components/ui";
 import { ESTADO_COLORS, ESTADO_ICONS, ESTADO_LABELS } from "./types";
 import type { RespuestaCalificada, TelemetriaEvento, EstadoRespuesta } from "./types";
@@ -181,21 +181,47 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
         </div>
 
         {respuesta.pregunta_tipo === "cerrada" ? (
-          <div className={`p-3 ${theme.answerBg} border ${theme.answerBorder} rounded-lg`}>
-            {respuesta.opcion_seleccionada_id ? (
-              <p className="text-sm text-[#232334] font-mono">
-                Opción seleccionada: <span className="font-normal">{respuesta.opcion_seleccionada_id}</span>
-              </p>
-            ) : (
-              <p className="text-sm text-[#747487] italic">No respondida</p>
+          <div className="space-y-3">
+            <div className={`p-3 ${theme.answerBg} border ${theme.answerBorder} rounded-lg`}>
+              {respuesta.opcion_seleccionada_id ? (
+                <p className="text-sm text-[#232334] font-mono">
+                  Opción seleccionada: <span className="font-normal">{respuesta.opcion_seleccionada_id}</span>
+                </p>
+              ) : (
+                <p className="text-sm text-[#747487] italic">No respondida</p>
+              )}
+            </div>
+            {respuesta.codigo_respuesta && (
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs">
+                  <Terminal className="h-3 w-3 text-[#747487]" />
+                  <span className="font-medium text-[#747487]">Código enviado por el alumno:</span>
+                </div>
+                <pre className={`p-3 bg-[#1e1e1e] text-[#d4d4d4] rounded-lg text-sm overflow-x-auto font-mono whitespace-pre-wrap max-h-64`}>
+                  {respuesta.codigo_respuesta}
+                </pre>
+              </div>
             )}
           </div>
         ) : (
-          <div className={`p-3 ${theme.answerBg} border ${theme.answerBorder} rounded-lg min-h-[60px]`}>
-            {respuesta.respuesta_alumno ? (
-              <pre className={`text-sm whitespace-pre-wrap font-sans ${theme.textPrimary}`}>{respuesta.respuesta_alumno}</pre>
-            ) : (
-              <p className={`text-sm italic ${theme.textSecondary}`}>No respondida</p>
+          <div className="space-y-3">
+            <div className={`p-3 ${theme.answerBg} border ${theme.answerBorder} rounded-lg min-h-[60px]`}>
+              {respuesta.respuesta_alumno ? (
+                <pre className={`text-sm whitespace-pre-wrap font-sans ${theme.textPrimary}`}>{respuesta.respuesta_alumno}</pre>
+              ) : (
+                <p className={`text-sm italic ${theme.textSecondary}`}>No respondida</p>
+              )}
+            </div>
+            {respuesta.codigo_respuesta && (
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs">
+                  <Terminal className="h-3 w-3 text-[#747487]" />
+                  <span className="font-medium text-[#747487]">Código enviado por el alumno:</span>
+                </div>
+                <pre className={`p-3 bg-[#1e1e1e] text-[#d4d4d4] rounded-lg text-sm overflow-x-auto font-mono whitespace-pre-wrap max-h-64`}>
+                  {respuesta.codigo_respuesta}
+                </pre>
+              </div>
             )}
           </div>
         )}

@@ -139,6 +139,7 @@ export async function GET(
         pregunta_enunciado: pregunta.enunciado,
         pregunta_tipo: pregunta.tipo,
         respuesta_alumno: respuestaGuardada?.respuesta ?? null,
+        codigo_respuesta: respuestaGuardada?.codigo_respuesta ?? null,
         opcion_seleccionada_id: respuestaGuardada?.opcion_seleccionada_id ?? null,
         estado: estadoResuelto,
         es_auto_calificada: pregunta.tipo === 'cerrada' && !manualEstado,

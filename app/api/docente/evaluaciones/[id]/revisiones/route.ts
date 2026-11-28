@@ -61,10 +61,10 @@ export async function GET(
     const limit = Math.min(parseInt(url.searchParams.get('limit') || '20', 10), 100);
     const offset = (page - 1) * limit;
 
-    // Get all attempts for this evaluation
+    // Get all attempts for this evaluation with their responses
     const { data: intentos } = await supabase
       .from('examen_intento')
-      .select('id, alumno_id, estado')
+      .select('id, alumno_id, estado, respuestas')
       .eq('evaluacion_id', evaluacionId);
 
     if (!intentos || intentos.length === 0) {
@@ -72,6 +72,7 @@ export async function GET(
     }
 
     const intentoIds = intentos.map(i => i.id);
+    const intentoRespuestasMap = new Map(intentos.map(i => [i.id, i.respuestas || {}]));
 
     let query = supabase
       .from('solicitud_revision')
@@ -85,7 +86,7 @@ export async function GET(
         creado_en,
         resuelto_en,
         alumno:alumno_id (id, usuario!inner(nombre_completo, correo)),
-        pregunta:pregunta_id (id, enunciado, tipo, orden),
+        pregunta:pregunta_id (id, enunciado, tipo, orden, codigo_inicial, editor_editable),
         pregunta_parte:pregunta_parte_id (id, tipo, enunciado, orden)
       `, { count: 'exact' })
       .in('intento_id', intentoIds)
@@ -101,8 +102,32 @@ export async function GET(
       return NextResponse.json({ message: error.message }, { status: 400 });
     }
 
+    // Enhance revisiones with student response and code
+    const revisionesConRespuesta = (revisiones || []).map((rev: any) => {
+      const intentoRespuestas = intentoRespuestasMap.get(rev.intento_id) || {};
+      const respuestaGuardada = intentoRespuestas[rev.pregunta_id];
+      let codigoRespuesta = null;
+      let respuestaTexto = null;
+
+      if (rev.pregunta_parte_id && respuestaGuardada?.partes) {
+        // Multi-parte legacy
+        const parteRespuesta = respuestaGuardada.partes[rev.pregunta_parte_id];
+        respuestaTexto = parteRespuesta?.respuesta || null;
+      } else if (respuestaGuardada) {
+        // Pregunta simple
+        respuestaTexto = respuestaGuardada?.respuesta || null;
+        codigoRespuesta = respuestaGuardada?.codigo_respuesta || null;
+      }
+
+      return {
+        ...rev,
+        respuesta_alumno: respuestaTexto,
+        codigo_respuesta: codigoRespuesta,
+      };
+    });
+
     return NextResponse.json({
-      revisiones: revisiones || [],
+      revisiones: revisionesConRespuesta,
       pagination: {
         page,
         limit,
