@@ -18,6 +18,15 @@ export interface Evaluacion {
   preguntas?: Pregunta[];
 }
 
+export interface PreguntaParte {
+  id: string;
+  preguntaId: string;
+  tipo: "codigo" | "explicacion" | "texto" | "opcion_unica";
+  orden: number;
+  enunciado: string | null;
+  requerido: boolean;
+}
+
 export interface Pregunta {
   id: string;
   evaluacionId: string;
@@ -28,6 +37,7 @@ export interface Pregunta {
   orden: number;
   opciones?: Opcion[];
   codigoInicial?: string; // Código inicial para editor (opcional)
+  partes?: PreguntaParte[]; // Partes de pregunta multi-respuesta (solo para tipo "abierta")
 }
 
 export interface Opcion {
@@ -43,6 +53,13 @@ export interface OpcionInput {
   pregunta_id: string;
   texto: string;
   es_correcta: boolean;
+}
+
+export interface PreguntaParteInput {
+  tipo: "codigo" | "explicacion" | "texto" | "opcion_unica";
+  orden: number;
+  enunciado?: string | null;
+  requerido?: boolean;
 }
 
 export interface PreguntaInput {
