@@ -64,7 +64,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
   const [sortField, setSortField] = useState<keyof IntentoResumen>("iniciado_en");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [selectedIntento, setSelectedIntento] = useState<IntentoResumen | null>(null);
-  const [telemetryLoading, setTelemetryLoading] = useState(false);
 
   const fetchIntentos = useCallback(async () => {
     setLoading(true);
@@ -168,10 +167,9 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
     </span>
   );
 
-  const handleViewTelemetria = async (intento: IntentoResumen) => {
+  const handleViewTelemetria = (intento: IntentoResumen) => {
     setSelectedIntento(intento);
-    setTelemetryLoading(true);
-    // The telemetry detail will be fetched in the modal component
+    // El modal maneja su propio estado de carga internamente
   };
 
   if (loading || isLoading) {
@@ -328,7 +326,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
                         variant="ghost"
                         size="sm"
                         onClick={() => handleViewTelemetria(intento)}
-                        disabled={telemetryLoading}
                         aria-label={`Ver telemetría de ${intento.alumno_nombre}`}
                       >
                         Ver detalle
@@ -356,7 +353,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
           evaluacionId={evaluacionId}
           intento={selectedIntento}
           preguntas={preguntas}
-          isLoading={telemetryLoading}
         />
       )}
     </div>
@@ -390,10 +386,9 @@ interface TelemetryDetailModalProps {
   evaluacionId: string;
   intento: IntentoResumen;
   preguntas: Pregunta[];
-  isLoading: boolean;
 }
 
-function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, preguntas, isLoading }: TelemetryDetailModalProps) {
+function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, preguntas }: TelemetryDetailModalProps) {
   const [telemetria, setTelemetria] = useState<TelemetriaResponse | null>(null);
   const [activeTab, setActiveTab] = useState<"resumen" | "timeline" | "eventos">("resumen");
   const [filters, setFilters] = useState({ tipo: "all", severidad: "all", pregunta: "all" });
@@ -491,7 +486,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {isLoading && !telemetria && (
+          {!telemetria && (
             <div className="animate-pulse space-y-4">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-8 bg-[#dedee8] rounded" />
@@ -499,7 +494,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
             </div>
           )}
 
-          {!isLoading && telemetria && activeTab === "resumen" && (
+          {telemetria && activeTab === "resumen" && (
             <div className="space-y-4">
               {/* Summary cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -545,7 +540,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
             </div>
           )}
 
-          {!isLoading && telemetria && activeTab === "timeline" && (
+          {telemetria && activeTab === "timeline" && (
             <div className="space-y-4">
               {preguntas.map((pregunta) => {
                 const eventosPregunta = filteredEventos.filter((e) => e.pregunta_id === pregunta.id);
@@ -592,7 +587,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
             </div>
           )}
 
-          {!isLoading && telemetria && activeTab === "eventos" && (
+          {telemetria && activeTab === "eventos" && (
             <div className="space-y-4">
               {/* Filters */}
               <div className="flex flex-wrap gap-3 p-4 bg-[#fafafa] border border-[#dedee8] rounded-xl">
