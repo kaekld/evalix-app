@@ -25,7 +25,7 @@ export default function PreguntaCard({
   onReorder,
 }: PreguntaCardProps) {
   const tipoInfo = TIPO_LABELS[pregunta.tipo] || TIPO_LABELS.cerrada;
-  const tieneEditor = !!pregunta.codigoInicial;
+  const tieneEditor = !!pregunta.codigoInicial || !!pregunta.editorEditable;
   const esEditable = pregunta.editorEditable;
 
   return (

@@ -67,6 +67,7 @@ async function getEvaluacion(id: string, docenteId: string) {
       tiempo_segundos: number;
       orden: number;
       codigo_inicial: string | null;
+      editor_editable: boolean | null;
       opciones?: Array<{ id: string; pregunta_id: string; texto: string; es_correcta: boolean }>;
     }) => ({
       id: p.id,
@@ -77,6 +78,7 @@ async function getEvaluacion(id: string, docenteId: string) {
       tiempoSegundos: p.tiempo_segundos,
       orden: p.orden,
       codigoInicial: p.codigo_inicial,
+      editorEditable: p.editor_editable,
       opciones: p.opciones?.map((o) => ({
         id: o.id,
         preguntaId: o.pregunta_id,

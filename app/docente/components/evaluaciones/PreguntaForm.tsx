@@ -54,13 +54,14 @@ export default function PreguntaForm({
   useEffect(() => {
     if (!isOpen) return;
     if (initialData) {
+      const hasEditor = !!initialData.codigoInicial || !!initialData.editorEditable;
       setTipo(initialData.tipo);
       setEnunciado(initialData.enunciado);
-      setTiempoSegundos(initialData.tiempoSegundos);
+      setTiempoSegundos(initialData.tiempoSegundos ?? 60);
       setImagenUrl(initialData.imagenUrl || "");
       setCodigoInicial(initialData.codigoInicial || "");
-      setConEditor(!!initialData.codigoInicial);
-      setEditorEditable(!!initialData.editorEditable);
+      setConEditor(hasEditor);
+      setEditorEditable(hasEditor && !!initialData.editorEditable);
       setOpciones(getInitialOpciones(initialData));
     } else {
       setTipo("cerrada");
@@ -77,12 +78,13 @@ export default function PreguntaForm({
   }, [isOpen, initialData]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Disable editorEditable when conEditor is false
-  useEffect(() => {
-    if (!conEditor) {
+  // Disable editorEditable when conEditor is unchecked by user
+  const handleConEditorChange = useCallback((checked: boolean) => {
+    setConEditor(checked);
+    if (!checked) {
       setEditorEditable(false);
     }
-  }, [conEditor]);
+  }, []);
 
   const clearError = useCallback((field: string) => {
     setErrors((prev) => {
@@ -247,7 +249,7 @@ export default function PreguntaForm({
             <input
               type="checkbox"
               checked={conEditor}
-              onChange={(e) => setConEditor(e.target.checked)}
+              onChange={(e) => handleConEditorChange(e.target.checked)}
               disabled={isLoading}
               className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
             />
