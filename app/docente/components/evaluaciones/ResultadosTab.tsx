@@ -695,27 +695,6 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
 
           {telemetria && activeTab === "respuestas" && (
             <div className="space-y-4">
-              {/* Respuestas summary */}
-              <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-[#fafafa] border border-[#dedee8] rounded-xl">
-                <div className="flex items-center gap-4">
-                  {[
-                    { estado: "correcta" as EstadoRespuesta, label: "Correctas", color: "bg-green-100 text-green-700" },
-                    { estado: "incorrecta" as EstadoRespuesta, label: "Incorrectas", color: "bg-red-100 text-red-700" },
-                    { estado: "pendiente" as EstadoRespuesta, label: "Pendientes", color: "bg-amber-100 text-amber-700" },
-                  ].map(({ estado, label, color }) => {
-                    const count = telemetria!.respuestas.filter(r => r.estado === estado).length;
-                    return (
-                      <span key={estado} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${color}`}>
-                        {label}: {count}
-                      </span>
-                    );
-                  })}
-                </div>
-                <div className="flex items-center gap-2 text-xs text-[#747487]">
-                  Total: {telemetria.respuestas.length} preguntas
-                </div>
-              </div>
-
               {/* Filtro por estado */}
               <div className="flex flex-wrap gap-2 p-4 bg-[#fafafa] border border-[#dedee8] rounded-xl">
                 <label className="flex items-center gap-2 text-sm font-medium text-[#232334]">

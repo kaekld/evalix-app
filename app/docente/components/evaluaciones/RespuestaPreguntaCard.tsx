@@ -39,6 +39,58 @@ const ESTADO_OPCIONES: { value: EstadoRespuesta; label: string }[] = [
   { value: "pendiente", label: "Pendiente" },
 ];
 
+const ESTADO_BG: Record<EstadoRespuesta, string> = {
+  correcta: "bg-green-50 border-green-200",
+  incorrecta: "bg-red-50 border-red-200",
+  pendiente: "bg-amber-50 border-amber-200",
+};
+
+const ESTADO_THEME: Record<EstadoRespuesta, {
+  headerBg: string;
+  headerBorder: string;
+  answerBg: string;
+  answerBorder: string;
+  expandBg: string;
+  expandHover: string;
+  expandBorder: string;
+  textPrimary: string;
+  textSecondary: string;
+}> = {
+  correcta: {
+    headerBg: "bg-green-50",
+    headerBorder: "border-green-200",
+    answerBg: "bg-green-25",
+    answerBorder: "border-green-100",
+    expandBg: "bg-green-50",
+    expandHover: "hover:bg-green-100",
+    expandBorder: "border-green-200",
+    textPrimary: "text-green-800",
+    textSecondary: "text-green-600",
+  },
+  incorrecta: {
+    headerBg: "bg-red-50",
+    headerBorder: "border-red-200",
+    answerBg: "bg-red-25",
+    answerBorder: "border-red-100",
+    expandBg: "bg-red-50",
+    expandHover: "hover:bg-red-100",
+    expandBorder: "border-red-200",
+    textPrimary: "text-red-800",
+    textSecondary: "text-red-600",
+  },
+  pendiente: {
+    headerBg: "bg-amber-50",
+    headerBorder: "border-amber-200",
+    answerBg: "bg-amber-25",
+    answerBorder: "border-amber-100",
+    expandBg: "bg-amber-50",
+    expandHover: "hover:bg-amber-100",
+    expandBorder: "border-amber-200",
+    textPrimary: "text-amber-800",
+    textSecondary: "text-amber-600",
+  },
+};
+
 export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, isUpdating }: RespuestaPreguntaCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [localEstado, setLocalEstado] = useState<EstadoRespuesta>(respuesta.estado);
@@ -66,11 +118,12 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
   const alertasBajas = eventosPregunta.filter(e => e.severidad === "baja").length;
 
   const maxSeveridad = alertasAltas > 0 ? "alta" : alertasMedias > 0 ? "media" : "baja";
+  const theme = ESTADO_THEME[localEstado];
 
   return (
-    <div className="bg-white border border-[#dedee8] rounded-xl overflow-hidden">
+    <div className={`rounded-xl overflow-hidden border ${ESTADO_BG[localEstado]}`}>
       {/* Header de la pregunta */}
-      <div className="p-4 bg-[#fafafa] border-b border-[#dedee8]">
+      <div className={`p-4 ${theme.headerBg} border-b ${theme.headerBorder}`}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-[200px]">
             <div className="flex items-center gap-3 flex-wrap mb-2">
@@ -120,15 +173,15 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
 
       {/* Respuesta del alumno */}
       <div className="p-4 space-y-3">
-        <div className="flex items-center gap-2 text-xs text-[#747487]">
-          <span className="font-medium text-[#232334]">Respuesta:</span>
+        <div className="flex items-center gap-2 text-xs">
+          <span className={`font-medium ${theme.textPrimary}`}>Respuesta:</span>
           {respuesta.respondida_en && (
-            <span>{new Date(respuesta.respondida_en).toLocaleString("es-ES")}</span>
+            <span className={theme.textSecondary}>{new Date(respuesta.respondida_en).toLocaleString("es-ES")}</span>
           )}
         </div>
 
         {respuesta.pregunta_tipo === "cerrada" ? (
-          <div className="p-3 bg-[#f6f6fa] border border-[#dedee8] rounded-lg">
+          <div className={`p-3 ${theme.answerBg} border ${theme.answerBorder} rounded-lg`}>
             {respuesta.opcion_seleccionada_id ? (
               <p className="text-sm text-[#232334] font-mono">
                 Opción seleccionada: <span className="font-normal">{respuesta.opcion_seleccionada_id}</span>
@@ -138,30 +191,22 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
             )}
           </div>
         ) : (
-          <div className="p-3 bg-[#f6f6fa] border border-[#dedee8] rounded-lg min-h-[60px]">
+          <div className={`p-3 ${theme.answerBg} border ${theme.answerBorder} rounded-lg min-h-[60px]`}>
             {respuesta.respuesta_alumno ? (
-              <pre className="text-sm text-[#232334] whitespace-pre-wrap font-sans">{respuesta.respuesta_alumno}</pre>
+              <pre className={`text-sm whitespace-pre-wrap font-sans ${theme.textPrimary}`}>{respuesta.respuesta_alumno}</pre>
             ) : (
-              <p className="text-sm text-[#747487] italic">No respondida</p>
+              <p className={`text-sm italic ${theme.textSecondary}`}>No respondida</p>
             )}
           </div>
         )}
-
-        {/* Badge de estado resuelto */}
-        <div className="flex items-center gap-2 pt-2 border-t border-[#dedee8]">
-          <span className="text-xs font-medium text-[#747487]">Estado final:</span>
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${ESTADO_COLORS[localEstado]}`}>
-            {ESTADO_ICONS[localEstado]} {ESTADO_LABELS[localEstado]}
-          </span>
-        </div>
       </div>
 
       {/* Telemetría expandible */}
       {eventosPregunta.length > 0 && (
-        <div className="border-t border-[#dedee8]">
+        <div className={`border-t ${theme.expandBorder}`}>
           <button
             onClick={() => setExpanded(!expanded)}
-            className="w-full px-4 py-3 bg-[#fafafa] hover:bg-[#f6f6fa] flex items-center justify-between text-sm font-medium text-[#232334] transition-colors"
+            className={`w-full px-4 py-3 ${theme.expandBg} ${theme.expandHover} flex items-center justify-between text-sm font-medium transition-colors ${theme.textPrimary}`}
             aria-expanded={expanded}
           >
             <span className="flex items-center gap-2">
