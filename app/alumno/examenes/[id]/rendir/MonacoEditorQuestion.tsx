@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useExamContext } from "./ExamRendirClient";
 import { useTelemetryContext } from "./TelemetryProvider";
-import type { Pregunta } from "./types";
+import type { Pregunta, TelemetryEvent } from "./types";
 
 const Editor = dynamic(
   () => import("@monaco-editor/react").then((mod) => mod.Editor),
@@ -14,45 +14,41 @@ const Editor = dynamic(
 interface MonacoEditorQuestionProps {
   pregunta: Pregunta;
   respuestaActual: string;
+  // Optional props for multi-part integration
+  parteId?: string;
+  onSave?: (parteId: string, respuesta: string, tiempoSegundos: number, eventos: TelemetryEvent[]) => void;
+  onTelemetryEvent?: (event: TelemetryEvent) => void;
+  tiempoInicial?: number;
 }
 
-export function MonacoEditorQuestion({ pregunta, respuestaActual }: MonacoEditorQuestionProps) {
+export function MonacoEditorQuestion({ 
+  pregunta, 
+  respuestaActual, 
+  parteId,
+  onSave,
+  onTelemetryEvent,
+  tiempoInicial = 0
+}: MonacoEditorQuestionProps) {
   const { setIntento, intento } = useExamContext();
   const { monacoHandlers, addEvent } = useTelemetryContext();
   const [code, setCode] = useState(respuestaActual);
-  const [tiempoSegundos, setTiempoSegundos] = useState(0);
+  const [tiempoSegundos, setTiempoSegundos] = useState(tiempoInicial);
   const [language, setLanguage] = useState("plaintext");
   const editorRef = useRef<any>(null);
   const lastContentRef = useRef(respuestaActual);
 
+  // Determine preguntaId for telemetry (parteId or pregunta.id)
+  const telemetryPreguntaId = parteId || pregunta.id;
+
   useEffect(() => {
-    const ext = pregunta.enunciado.match(/\.(py|js|ts|java|cpp|c|cs|go|rs|rb|php|sql|html|css|json|xml|yaml|yml|sh|bash|ps1|bat|md|txt)$/i);
+    const ext = pregunta.enunciado?.match(/\.(py|js|ts|java|cpp|c|cs|go|rs|rb|php|sql|html|css|json|xml|yaml|yml|sh|bash|ps1|bat|md|txt)$/i);
     if (ext) {
       const langMap: Record<string, string> = {
-        py: "python",
-        js: "javascript",
-        ts: "typescript",
-        java: "java",
-        cpp: "cpp",
-        c: "c",
-        cs: "csharp",
-        go: "go",
-        rs: "rust",
-        rb: "ruby",
-        php: "php",
-        sql: "sql",
-        html: "html",
-        css: "css",
-        json: "json",
-        xml: "xml",
-        yaml: "yaml",
-        yml: "yaml",
-        sh: "shell",
-        bash: "shell",
-        ps1: "powershell",
-        bat: "bat",
-        md: "markdown",
-        txt: "plaintext",
+        py: "python", js: "javascript", ts: "typescript", java: "java", cpp: "cpp",
+        c: "c", cs: "csharp", go: "go", rs: "rust", rb: "ruby", php: "php",
+        sql: "sql", html: "html", css: "css", json: "json", xml: "xml",
+        yaml: "yaml", yml: "yaml", sh: "shell", bash: "shell", ps1: "powershell",
+        bat: "bat", md: "markdown", txt: "plaintext",
       };
       setLanguage(langMap[ext[1].toLowerCase()] || "plaintext");
     }
@@ -63,10 +59,27 @@ export function MonacoEditorQuestion({ pregunta, respuestaActual }: MonacoEditor
     lastContentRef.current = respuestaActual;
   }, [respuestaActual]);
 
+  // Timer
   useEffect(() => {
     const interval = setInterval(() => setTiempoSegundos((t) => t + 1), 1000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleBlur = useCallback(() => {
+    // Save via multi-part callback if provided, otherwise use exam context
+    if (parteId && onSave) {
+      onSave(parteId, code, tiempoSegundos, []);
+    } else {
+      const newRespuestas = { ...intento.respuestas };
+      newRespuestas[pregunta.id] = {
+        respuesta: code,
+        tiempo_segundos: tiempoSegundos,
+        eventos: [],
+        respondida_en: new Date().toISOString(),
+      };
+      setIntento((prev) => ({ ...prev, respuestas: newRespuestas }));
+    }
+  }, [parteId, onSave, pregunta.id, code, tiempoSegundos, setIntento, intento]);
 
   const handleEditorMount = useCallback((editor: any) => {
     editorRef.current = editor;
@@ -92,31 +105,27 @@ export function MonacoEditorQuestion({ pregunta, respuestaActual }: MonacoEditor
 
     editor.onKeyDown((e: any) => {
       if ((e.ctrlKey || e.metaKey) && e.keyCode === 67) {
-        addEvent({
-          type: "copy_attempt",
+        const event = {
+          type: "copy_attempt" as const,
           timestamp: new Date().toISOString(),
-          pregunta_id: pregunta.id,
-        });
+          pregunta_id: telemetryPreguntaId,
+        };
+        addEvent(event);
+        onTelemetryEvent?.(event);
       }
     });
-  }, [pregunta.id, monacoHandlers]);
+
+    // Handle blur via editor's onBlur
+    editor.onDidBlurEditorWidget(() => {
+      handleBlur();
+    });
+  }, [telemetryPreguntaId, monacoHandlers, addEvent, onTelemetryEvent, handleBlur]);
 
   const handleChange = useCallback((value: string | undefined) => {
     if (value !== undefined) {
       setCode(value);
     }
   }, []);
-
-  const handleBlur = useCallback(() => {
-    const newRespuestas = { ...intento.respuestas };
-    newRespuestas[pregunta.id] = {
-      respuesta: code,
-      tiempo_segundos: tiempoSegundos,
-      eventos: [],
-      respondida_en: new Date().toISOString(),
-    };
-    setIntento((prev) => ({ ...prev, respuestas: newRespuestas }));
-  }, [pregunta.id, code, tiempoSegundos, setIntento, intento]);
 
   return (
     <div className="space-y-3">
@@ -131,7 +140,7 @@ export function MonacoEditorQuestion({ pregunta, respuestaActual }: MonacoEditor
         </p>
       </div>
       <Editor
-        height="350px"
+        height="300px"
         language={language}
         theme="vs-dark"
         value={code}

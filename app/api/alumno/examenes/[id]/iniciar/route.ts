@@ -64,6 +64,13 @@ export async function POST(
             id,
             texto,
             orden
+          ),
+          pregunta_parte:pregunta_parte (
+            id,
+            tipo,
+            orden,
+            enunciado,
+            requerido
           )
         )
       `)
@@ -140,21 +147,42 @@ export async function POST(
     // Preparar preguntas para el frontend
     const preguntas = (evaluacion.pregunta || [])
       .sort((a, b) => a.orden - b.orden)
-      .map((p: any) => ({
-        id: p.id,
-        tipo: p.tipo,
-        enunciado: p.enunciado,
-        imagen_url: p.imagen_url,
-        tiempo_segundos: p.tiempo_segundos,
-        orden: p.orden,
-        opciones: (p.opcion || [])
-          .sort((a: any, b: any) => a.orden - b.orden)
-          .map((o: any) => ({
-            id: o.id,
-            texto: o.texto,
-            orden: o.orden,
-          })),
-      }));
+      .map((p: any) => {
+        const basePregunta = {
+          id: p.id,
+          tipo: p.tipo,
+          enunciado: p.enunciado,
+          imagen_url: p.imagen_url,
+          tiempo_segundos: p.tiempo_segundos,
+          orden: p.orden,
+          opciones: (p.opcion || [])
+            .sort((a: any, b: any) => a.orden - b.orden)
+            .map((o: any) => ({
+              id: o.id,
+              texto: o.texto,
+              orden: o.orden,
+            })),
+        };
+
+        // Si tiene partes (multi_parte), incluirlas
+        if (p.pregunta_parte && p.pregunta_parte.length > 0) {
+          return {
+            ...basePregunta,
+            tipo: "multi_parte",
+            partes: p.pregunta_parte
+              .sort((a: any, b: any) => a.orden - b.orden)
+              .map((parte: any) => ({
+                id: parte.id,
+                tipo: parte.tipo,
+                orden: parte.orden,
+                enunciado: parte.enunciado,
+                requerido: parte.requerido,
+              })),
+          };
+        }
+
+        return basePregunta;
+      });
 
     // Si orden_aleatorio, mezclar (pero mantener orden determinístico por sesión)
     let preguntasFinales = preguntas;

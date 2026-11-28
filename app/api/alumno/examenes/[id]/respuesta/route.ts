@@ -39,10 +39,10 @@ export async function PUT(
 
     const { id: evaluacionId } = await params;
     const body = await req.json();
-    const { pregunta_id, respuesta, tiempo_segundos, eventos } = body;
+    const { pregunta_id, respuesta, tiempo_segundos, eventos, partes } = body;
 
-    if (!pregunta_id || respuesta === undefined) {
-      return NextResponse.json({ message: 'pregunta_id y respuesta son requeridos' }, { status: 400 });
+    if (!pregunta_id) {
+      return NextResponse.json({ message: 'pregunta_id es requerido' }, { status: 400 });
     }
 
     // Verificar que el intento existe y pertenece al alumno
@@ -67,12 +67,41 @@ export async function PUT(
 
     // Actualizar respuesta en el JSONB
     const respuestasActuales = intento.respuestas || {};
-    respuestasActuales[pregunta_id] = {
-      respuesta,
-      tiempo_segundos: tiempo_segundos || 0,
-      eventos: eventos || [],
-      respondida_en: new Date().toISOString(),
-    };
+    const respuestaExistente = respuestasActuales[pregunta_id] || {};
+
+    if (partes && typeof partes === 'object') {
+      // Multi-parte: guardar cada parte
+      const partesActuales = respuestaExistente.partes || {};
+      let tiempoTotal = 0;
+      const eventosAgregados: any[] = [];
+
+      for (const [parteId, parteData] of Object.entries(partes)) {
+        const parte = parteData as { respuesta: string; tiempo_segundos: number; eventos: any[] };
+        partesActuales[parteId] = {
+          respuesta: parte.respuesta || "",
+          tiempo_segundos: parte.tiempo_segundos || 0,
+          eventos: parte.eventos || [],
+          respondida_en: new Date().toISOString(),
+        };
+        tiempoTotal += parte.tiempo_segundos || 0;
+        eventosAgregados.push(...(parte.eventos || []));
+      }
+
+      respuestasActuales[pregunta_id] = {
+        partes: partesActuales,
+        tiempo_segundos: tiempoTotal,
+        eventos: eventosAgregados,
+        respondida_en: new Date().toISOString(),
+      };
+    } else {
+      // Pregunta simple (compatibilidad hacia atrás)
+      respuestasActuales[pregunta_id] = {
+        respuesta: respuesta ?? "",
+        tiempo_segundos: tiempo_segundos || 0,
+        eventos: eventos || [],
+        respondida_en: new Date().toISOString(),
+      };
+    }
 
     const { error: updateError } = await supabase
       .from('examen_intento')

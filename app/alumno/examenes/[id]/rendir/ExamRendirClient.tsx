@@ -93,14 +93,34 @@ function ExamProvider({
     setIsFinalizing(true);
 
     try {
-      const respuestasFinales: Record<string, { respuesta: string; tiempo_segundos: number; eventos: TelemetryEvent[] }> = {};
+      const respuestasFinales: Record<string, { respuesta?: string; partes?: Record<string, { respuesta: string; tiempo_segundos: number; eventos: TelemetryEvent[] }>; tiempo_segundos: number; eventos: TelemetryEvent[] }> = {};
       for (const [pid, r] of Object.entries(intento.respuestas)) {
-        if (r && typeof r === "object" && "respuesta" in r) {
-          respuestasFinales[pid] = {
-            respuesta: r.respuesta,
-            tiempo_segundos: r.tiempo_segundos,
-            eventos: r.eventos,
-          };
+        if (r && typeof r === "object") {
+          if ("partes" in r && r.partes) {
+            // Multi-parte
+            const partes: Record<string, { respuesta: string; tiempo_segundos: number; eventos: TelemetryEvent[] }> = {};
+            for (const [parteId, parteData] of Object.entries(r.partes)) {
+              if (parteData && typeof parteData === "object" && "respuesta" in parteData) {
+                partes[parteId] = {
+                  respuesta: (parteData as any).respuesta || "",
+                  tiempo_segundos: (parteData as any).tiempo_segundos || 0,
+                  eventos: (parteData as any).eventos || [],
+                };
+              }
+            }
+            respuestasFinales[pid] = {
+              partes,
+              tiempo_segundos: r.tiempo_segundos || 0,
+              eventos: r.eventos || [],
+            };
+          } else if ("respuesta" in r) {
+            // Pregunta simple
+            respuestasFinales[pid] = {
+              respuesta: (r as any).respuesta || "",
+              tiempo_segundos: (r as any).tiempo_segundos || 0,
+              eventos: (r as any).eventos || [],
+            };
+          }
         }
       }
 

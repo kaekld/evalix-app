@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, AlertCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui";
-import { Evaluacion, Grupo, Pregunta, Opcion } from "./types";
+import { Evaluacion, Grupo, Pregunta, Opcion, PreguntaInput, PreguntaParteInput } from "./types";
 import ConfiguracionTab from "./ConfiguracionTab";
 import ExamenTab from "./ExamenTab";
 import ResultadosTab from "./ResultadosTab";
@@ -89,7 +89,7 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
   );
 
   const handleAddPregunta = useCallback(
-    async (pregunta: Omit<Pregunta, "id" | "evaluacionId"> & { opciones: Omit<Opcion, "id" | "preguntaId">[] }) => {
+    async (pregunta: PreguntaInput) => {
       setIsSaving(true);
       try {
         const res = await fetch(`${apiBase}/preguntas`, {
@@ -111,6 +111,65 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
       } finally {
         setIsSaving(false);
       }
+    },
+    [apiBase]
+  );
+
+  const handleAddPreguntaWithPartes = useCallback(
+    (
+      pregunta: PreguntaInput,
+      partes: PreguntaParteInput[]
+    ) => {
+      setIsSaving(true);
+      // Use async IIFE to handle the promise
+      (async () => {
+        try {
+          // 1. Create the question
+          const res = await fetch(`${apiBase}/preguntas`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(pregunta),
+          });
+          if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.message || "Error al crear pregunta");
+          }
+          const newPregunta = await res.json();
+
+          // 2. Create each parte
+          for (const parte of partes) {
+            const parteRes = await fetch(`${apiBase}/preguntas/${newPregunta.id}/partes`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(parte),
+            });
+            if (!parteRes.ok) {
+              const err = await parteRes.json();
+              throw new Error(err.message || `Error al crear parte ${parte.tipo}`);
+            }
+          }
+
+          // 3. Fetch the complete question with partes to update state
+          const fetchRes = await fetch(`${apiBase}/preguntas/${newPregunta.id}`);
+          if (fetchRes.ok) {
+            const preguntaConPartes = await fetchRes.json();
+            setEvaluacion((prev) => ({
+              ...prev,
+              preguntas: [...(prev.preguntas || []), preguntaConPartes],
+            }));
+          } else {
+            // Fallback: add without partes
+            setEvaluacion((prev) => ({
+              ...prev,
+              preguntas: [...(prev.preguntas || []), newPregunta],
+            }));
+          }
+        } catch {
+          throw new Error("Error al crear pregunta multi-parte");
+        } finally {
+          setIsSaving(false);
+        }
+      })();
     },
     [apiBase]
   );
@@ -283,6 +342,7 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
               onUpdatePregunta={handleUpdatePregunta}
               onDeletePregunta={handleDeletePregunta}
               onReorderPregunta={handleReorderPregunta}
+              onAddPreguntaWithPartes={handleAddPreguntaWithPartes}
               isLoading={isSaving}
             />
           )}

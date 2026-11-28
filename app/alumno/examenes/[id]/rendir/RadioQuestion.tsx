@@ -2,26 +2,44 @@
 
 import { useExamContext } from "./ExamRendirClient";
 import { useTelemetryContext } from "./TelemetryProvider";
-import type { Pregunta, Intento } from "./types";
+import type { Pregunta, Intento, TelemetryEvent } from "./types";
 
 interface RadioQuestionProps {
   pregunta: Pregunta;
   respuestaActual: string;
+  // Optional props for multi-part integration
+  parteId?: string;
+  onSave?: (parteId: string, respuesta: string, tiempoSegundos: number, eventos: TelemetryEvent[]) => void;
+  onTelemetryEvent?: (event: TelemetryEvent) => void;
+  namePrefix?: string; // For unique radio group names in multi-part
 }
 
-export function RadioQuestion({ pregunta, respuestaActual }: RadioQuestionProps) {
+export function RadioQuestion({ 
+  pregunta, 
+  respuestaActual, 
+  parteId,
+  onSave,
+  onTelemetryEvent,
+  namePrefix = "pregunta"
+}: RadioQuestionProps) {
   const { setIntento, intento } = useExamContext();
   const { monacoHandlers } = useTelemetryContext();
 
+  const telemetryPreguntaId = parteId || pregunta.id;
+
   const handleChange = (opcionId: string) => {
-    const newRespuestas = { ...intento.respuestas };
-    newRespuestas[pregunta.id] = {
-      respuesta: opcionId,
-      tiempo_segundos: 0,
-      eventos: [],
-      respondida_en: new Date().toISOString(),
-    };
-    setIntento((prev: Intento) => ({ ...prev, respuestas: newRespuestas }));
+    if (parteId && onSave) {
+      onSave(parteId, opcionId, 0, []);
+    } else {
+      const newRespuestas = { ...intento.respuestas };
+      newRespuestas[pregunta.id] = {
+        respuesta: opcionId,
+        tiempo_segundos: 0,
+        eventos: [],
+        respondida_en: new Date().toISOString(),
+      };
+      setIntento((prev: Intento) => ({ ...prev, respuestas: newRespuestas }));
+    }
   };
 
   return (
@@ -39,7 +57,7 @@ export function RadioQuestion({ pregunta, respuestaActual }: RadioQuestionProps)
           >
             <input
               type="radio"
-              name={`pregunta-${pregunta.id}`}
+              name={`${namePrefix}-${parteId || pregunta.id}`}
               value={opcion.id}
               checked={respuestaActual === opcion.id}
               onChange={() => handleChange(opcion.id)}

@@ -9,6 +9,7 @@ interface PreguntaFormProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (pregunta: PreguntaInput) => void;
+  onSaveMultiParte?: (pregunta: PreguntaInput, partes: PreguntaParteInput[]) => void;
   initialData?: Pregunta | null;
   isLoading?: boolean;
 }
@@ -36,10 +37,11 @@ export default function PreguntaForm({
   isOpen,
   onClose,
   onSave,
+  onSaveMultiParte,
   initialData,
   isLoading = false,
 }: PreguntaFormProps) {
-  const [tipo, setTipo] = useState<"cerrada" | "abierta">("cerrada");
+  const [tipo, setTipo] = useState<"cerrada" | "abierta" | "multi_parte">("cerrada");
   const [enunciado, setEnunciado] = useState("");
   const [tiempoSegundos, setTiempoSegundos] = useState(60);
   const [imagenUrl, setImagenUrl] = useState("");
@@ -290,9 +292,20 @@ export default function PreguntaForm({
       newErrors.codigoInicial = "El código inicial no puede exceder 50,000 caracteres";
     }
 
+    if (tipo === "multi_parte" && partes.length === 0) {
+      newErrors.partes = "Debe añadir al menos una parte para preguntas multi-parte";
+    }
+
+    if (tipo === "multi_parte") {
+      const requiredPartes = partes.filter(p => p.requerido).length;
+      if (requiredPartes === 0) {
+        newErrors.partes = "Debe haber al menos una parte requerida";
+      }
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [enunciado, tiempoSegundos, opciones, tipo, conEditor, codigoInicial]);
+  }, [enunciado, tiempoSegundos, opciones, tipo, conEditor, codigoInicial, partes]);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -302,27 +315,48 @@ export default function PreguntaForm({
       const currentInitialData = initialDataRef.current;
       setApiError("");
       try {
-        await onSave({
-          tipo,
-          enunciado: enunciado.trim(),
-          imagen_url: imagenUrl.trim() || undefined,
-          tiempo_segundos: tiempoSegundos,
-          orden: currentInitialData?.orden || 0,
-          opciones: tipo === "cerrada"
-            ? opciones.map((o, i) => ({
-                id: currentInitialData?.opciones?.[i]?.id || `opt-${Date.now()}-${i}`,
-                pregunta_id: currentInitialData?.id || "",
-                texto: o.texto.trim(),
-                es_correcta: o.es_correcta,
-              }))
-            : [],
-          codigo_inicial: tipo === "abierta" && conEditor ? codigoInicial.trim() : undefined,
-        });
+        if (tipo === "multi_parte" && onSaveMultiParte) {
+          // For multi-parte, save question first then partes
+          await onSaveMultiParte(
+            {
+              tipo: "abierta", // Store as "abierta" in DB, will be transformed to "multi_parte" when fetching
+              enunciado: enunciado.trim(),
+              imagen_url: imagenUrl.trim() || undefined,
+              tiempo_segundos: tiempoSegundos,
+              orden: currentInitialData?.orden || 0,
+              opciones: [],
+              codigo_inicial: undefined,
+            },
+            partes.map(p => ({
+              tipo: p.tipo,
+              orden: p.orden,
+              enunciado: p.enunciado || null,
+              requerido: p.requerido,
+            }))
+          );
+        } else {
+          await onSave({
+            tipo,
+            enunciado: enunciado.trim(),
+            imagen_url: imagenUrl.trim() || undefined,
+            tiempo_segundos: tiempoSegundos,
+            orden: currentInitialData?.orden || 0,
+            opciones: tipo === "cerrada"
+              ? opciones.map((o, i) => ({
+                  id: currentInitialData?.opciones?.[i]?.id || `opt-${Date.now()}-${i}`,
+                  pregunta_id: currentInitialData?.id || "",
+                  texto: o.texto.trim(),
+                  es_correcta: o.es_correcta,
+                }))
+              : [],
+            codigo_inicial: tipo === "abierta" && conEditor ? codigoInicial.trim() : undefined,
+          });
+        }
       } catch {
         setApiError("Error al guardar la pregunta. Intenta de nuevo.");
       }
     },
-    [enunciado, tiempoSegundos, imagenUrl, opciones, tipo, conEditor, codigoInicial, onSave, validate]
+    [enunciado, tiempoSegundos, imagenUrl, opciones, tipo, conEditor, codigoInicial, onSave, onSaveMultiParte, validate, partes]
   );
 
   const handleClose = useCallback(() => {
@@ -330,7 +364,7 @@ export default function PreguntaForm({
   }, [onClose]);
 
   const isEditing = !!initialData;
-  const canManagePartes = isEditing && tipo === "abierta";
+  const canManagePartes = (isEditing || tipo === "multi_parte") && (tipo === "abierta" || tipo === "multi_parte");
 
   return (
     <Modal
@@ -386,11 +420,12 @@ export default function PreguntaForm({
             label="Tipo de pregunta"
             id="tipo"
             value={tipo}
-            onChange={(e) => setTipo(e.target.value as "cerrada" | "abierta")}
+            onChange={(e) => setTipo(e.target.value as "cerrada" | "abierta" | "multi_parte")}
             disabled={isLoading}
             options={[
               { value: "cerrada", label: "Opción única (calificación automática)" },
               { value: "abierta", label: "Respuesta abierta (revisión manual)" },
+              { value: "multi_parte", label: "Multi-parte (código + explicación/opción/texto)" },
             ]}
           />
         </div>
@@ -429,7 +464,31 @@ export default function PreguntaForm({
               />
             )}
 
-            {/* Partes management section */}
+            {isEditing && (
+              <div className="border-t border-[#dedee8] pt-4 mt-4">
+                <p className="text-xs text-[#747487] text-center py-4">
+                  Las partes se pueden gestionar después de guardar la pregunta.
+                </p>
+              </div>
+            )}
+
+            {!isEditing && (
+              <div className="border-t border-[#dedee8] pt-4 mt-4">
+                <p className="text-xs text-[#747487] text-center py-4">
+                  Las partes se pueden añadir después de crear la pregunta.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tipo === "multi_parte" && (
+          <div className="space-y-3">
+            <p className="text-sm text-[#747487]">
+              Las preguntas multi-parte permiten combinar código, explicación, texto libre y opción única en una sola pregunta.
+              El alumno ve cada parte en pestañas y no puede volver a partes anteriores.
+            </p>
+
             {canManagePartes && (
               <div className="border-t border-[#dedee8] pt-4 mt-4">
                 <div className="flex items-center justify-between mb-3">
@@ -451,7 +510,7 @@ export default function PreguntaForm({
                   </div>
                 ) : partes.length === 0 ? (
                   <div className="bg-[#fafafa] border border-[#dedee8] rounded-lg p-6 text-center">
-                    <p className="text-sm text-[#747487] mb-3">No hay partes configuradas.</p>
+                    <p className="text-sm text-[#747487] mb-3">No hay partes configuradas. Añade al menos una parte.</p>
                     <Button type="button" variant="primary" size="sm" onClick={openAddParte} disabled={isLoading}>
                       <Plus className="h-4 w-4 mr-1" />
                       Crear primera parte
@@ -529,22 +588,6 @@ export default function PreguntaForm({
                     ))}
                   </div>
                 )}
-              </div>
-            )}
-
-            {!canManagePartes && isEditing && (
-              <div className="border-t border-[#dedee8] pt-4 mt-4">
-                <p className="text-xs text-[#747487] text-center py-4">
-                  Las partes se pueden gestionar después de guardar la pregunta.
-                </p>
-              </div>
-            )}
-
-            {!isEditing && tipo === "abierta" && (
-              <div className="border-t border-[#dedee8] pt-4 mt-4">
-                <p className="text-xs text-[#747487] text-center py-4">
-                  Las partes se pueden añadir después de crear la pregunta.
-                </p>
               </div>
             )}
           </div>

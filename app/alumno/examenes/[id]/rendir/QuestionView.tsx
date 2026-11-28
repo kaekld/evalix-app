@@ -2,6 +2,22 @@
 
 import { useExamContext } from "./ExamRendirClient";
 import { QuestionRenderer } from "./QuestionRenderer";
+import type { Pregunta } from "./types";
+
+function estaRespondida(pregunta: Pregunta, respuestaGuardada: any): boolean {
+  if (!respuestaGuardada) return false;
+  
+  // Pregunta multi-parte: todas las partes requeridas deben tener respuesta
+  if (pregunta.tipo === "multi_parte" && pregunta.partes) {
+    const partes = respuestaGuardada.partes || {};
+    return pregunta.partes
+      .filter(p => p.requerido)
+      .every(p => partes[p.id]?.respuesta && partes[p.id].respuesta.trim() !== "");
+  }
+  
+  // Pregunta simple
+  return respuestaGuardada.respuesta && respuestaGuardada.respuesta.trim() !== "";
+}
 
 export function QuestionView() {
   const { preguntas, currentIndex, intento } = useExamContext();
@@ -16,7 +32,7 @@ export function QuestionView() {
   }
 
   const respuestaGuardada = intento.respuestas[pregunta.id];
-  const yaRespondida = respuestaGuardada?.respuesta && respuestaGuardada.respuesta.trim() !== "";
+  const yaRespondida = estaRespondida(pregunta, respuestaGuardada);
 
   return (
     <div className="bg-white border border-[var(--color-border)] rounded-xl overflow-hidden">

@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Pregunta, Opcion } from "./types";
+import { Pregunta, Opcion, PreguntaParteInput, PreguntaInput } from "./types";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui";
 import PreguntaCard from "./PreguntaCard";
 import PreguntaForm from "./PreguntaForm";
 
 type OpcionInput = Omit<Opcion, "id" | "preguntaId">;
-type PreguntaInput = Omit<Pregunta, "id" | "evaluacionId"> & { opciones: OpcionInput[] };
 
 interface ExamenTabProps {
   preguntas: Pregunta[];
@@ -16,6 +15,8 @@ interface ExamenTabProps {
   onUpdatePregunta: (pregunta: Pregunta) => void;
   onDeletePregunta: (id: string) => void;
   onReorderPregunta: (id: string, direction: "up" | "down") => void;
+  // For multi-parte: create question then partes
+  onAddPreguntaWithPartes?: (pregunta: PreguntaInput, partes: PreguntaParteInput[]) => void;
   isLoading?: boolean;
 }
 
@@ -25,6 +26,7 @@ export default function ExamenTab({
   onUpdatePregunta,
   onDeletePregunta,
   onReorderPregunta,
+  onAddPreguntaWithPartes,
   isLoading = false,
 }: ExamenTabProps) {
   const [showForm, setShowForm] = useState(false);
@@ -46,6 +48,17 @@ export default function ExamenTab({
       setEditingPregunta(null);
     },
     [onUpdatePregunta]
+  );
+
+  const handleAddPreguntaWithPartes = useCallback(
+    (pregunta: PreguntaInput, partes: PreguntaParteInput[]) => {
+      if (onAddPreguntaWithPartes) {
+        onAddPreguntaWithPartes(pregunta, partes);
+      }
+      setShowForm(false);
+      setEditingPregunta(null);
+    },
+    [onAddPreguntaWithPartes]
   );
 
   const handleOpenAdd = useCallback(() => {
@@ -123,6 +136,7 @@ export default function ExamenTab({
         }}
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onSave={(editingPregunta ? handleUpdatePregunta : handleAddPregunta) as any}
+        onSaveMultiParte={editingPregunta ? undefined : handleAddPreguntaWithPartes}
         initialData={editingPregunta}
         isLoading={isLoading}
       />

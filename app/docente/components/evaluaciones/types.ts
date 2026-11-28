@@ -30,14 +30,14 @@ export interface PreguntaParte {
 export interface Pregunta {
   id: string;
   evaluacionId: string;
-  tipo: "cerrada" | "abierta";
+  tipo: "cerrada" | "abierta" | "multi_parte";
   enunciado: string;
   imagenUrl?: string;
   tiempoSegundos: number;
   orden: number;
   opciones?: Opcion[];
   codigoInicial?: string; // Código inicial para editor (opcional)
-  partes?: PreguntaParte[]; // Partes de pregunta multi-respuesta (solo para tipo "abierta")
+  partes?: PreguntaParte[]; // Partes de pregunta multi-respuesta (solo para tipo "abierta" o "multi_parte")
 }
 
 export interface Opcion {
@@ -63,7 +63,7 @@ export interface PreguntaParteInput {
 }
 
 export interface PreguntaInput {
-  tipo: "cerrada" | "abierta";
+  tipo: "cerrada" | "abierta" | "multi_parte";
   enunciado: string;
   imagen_url?: string;
   tiempo_segundos: number;

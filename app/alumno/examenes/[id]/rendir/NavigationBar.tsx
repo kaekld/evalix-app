@@ -1,6 +1,25 @@
 "use client";
 
 import { useExamContext } from "./ExamRendirClient";
+import type { Pregunta } from "./types";
+
+function getQuestionStatus(pregunta: Pregunta, respuesta: any): "pending" | "answered" | "visited" {
+  if (!respuesta) return "pending";
+  
+  if (pregunta.tipo === "multi_parte" && pregunta.partes) {
+    const partes = respuesta.partes || {};
+    const requeridasRespondidas = pregunta.partes
+      .filter(p => p.requerido)
+      .every(p => partes[p.id]?.respuesta && partes[p.id].respuesta.trim() !== "");
+    if (requeridasRespondidas) return "answered";
+    // Verificar si al menos una parte fue visitada
+    const algunaVisitada = pregunta.partes.some(p => partes[p.id]?.respuesta !== undefined);
+    return algunaVisitada ? "visited" : "pending";
+  }
+  
+  if (respuesta.respuesta && respuesta.respuesta.trim() !== "") return "answered";
+  return "visited";
+}
 
 export function NavigationBar() {
   const { preguntas, currentIndex, setCurrentIndex, intento, isFinalizing } = useExamContext();
@@ -17,21 +36,14 @@ export function NavigationBar() {
     }
   };
 
-  const getQuestionStatus = (idx: number) => {
-    const respuesta = intento.respuestas[preguntas[idx]?.id];
-    if (!respuesta) return "pending";
-    if (respuesta.respuesta && respuesta.respuesta.trim() !== "") return "answered";
-    return "visited";
-  };
-
   return (
     <nav className="bg-white border border-[var(--color-border)] rounded-xl p-4 mt-6 sticky bottom-4 z-10" aria-label="Navegación de preguntas">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-medium text-sm text-[var(--color-text-secondary)]">Preguntas:</span>
           <div className="flex items-center gap-1 flex-wrap" role="group" aria-label="Números de pregunta">
-            {preguntas.map((_, idx) => {
-              const status = getQuestionStatus(idx);
+            {preguntas.map((pregunta, idx) => {
+              const status = getQuestionStatus(pregunta, intento.respuestas[pregunta.id]);
               return (
                 <button
                   key={idx}

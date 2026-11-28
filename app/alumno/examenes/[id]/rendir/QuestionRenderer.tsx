@@ -3,6 +3,8 @@
 import { RadioQuestion } from "./RadioQuestion";
 import { TextareaQuestion } from "./TextareaQuestion";
 import { MonacoEditorQuestion } from "./MonacoEditorQuestion";
+import { MultiPartQuestion } from "./MultiPartQuestion";
+import { useExamContext } from "./ExamRendirClient";
 import type { Pregunta } from "./types";
 
 interface QuestionRendererProps {
@@ -11,6 +13,15 @@ interface QuestionRendererProps {
 }
 
 export function QuestionRenderer({ pregunta, respuestaActual }: QuestionRendererProps) {
+  const { intento } = useExamContext();
+  const partesRespondidas = intento.respuestas[pregunta.id]?.partes || {};
+
+  // Pregunta multi-parte (código + explicación, etc.)
+  if (pregunta.tipo === "multi_parte" && pregunta.partes && pregunta.partes.length > 0) {
+    return <MultiPartQuestion pregunta={pregunta} respuestaActual={respuestaActual} partesRespondidas={partesRespondidas} />;
+  }
+
+  // Preguntas simples (compatibilidad hacia atrás)
   switch (pregunta.tipo) {
     case "cerrada":
       return <RadioQuestion pregunta={pregunta} respuestaActual={respuestaActual} />;
