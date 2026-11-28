@@ -137,6 +137,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       .from('pregunta')
       .select(`
         id,
+        evaluacion_id,
         tipo,
         enunciado,
         imagen_url,
@@ -144,7 +145,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         orden,
         codigo_inicial,
         editor_editable,
-        opcion:opcion (
+        opciones:opcion (
           id,
           texto,
           es_correcta,

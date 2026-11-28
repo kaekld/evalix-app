@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Modal, Input, Textarea, Button, Select } from "@/components/ui";
 import { Trash2, Plus, Code } from "lucide-react";
-import { Pregunta, Opcion, OpcionInput, PreguntaInput } from "./types";
+import { Pregunta, OpcionInput, PreguntaInput } from "./types";
 
 interface PreguntaFormProps {
   isOpen: boolean;
@@ -154,7 +154,7 @@ export default function PreguntaForm({
         await onSave({
           tipo,
           enunciado: enunciado.trim(),
-          imagen_url: imagenUrl.trim() || undefined,
+          imagen_url: imagenUrl.trim(),
           tiempo_segundos: tiempoSegundos,
           orden: currentInitialData?.orden || 0,
           opciones: tipo === "cerrada"
@@ -165,11 +165,12 @@ export default function PreguntaForm({
                 es_correcta: o.es_correcta,
               }))
             : [],
-          codigo_inicial: conEditor ? codigoInicial.trim() : undefined,
+          codigo_inicial: conEditor ? codigoInicial.trim() : "",
           editor_editable: conEditor && editorEditable,
         });
-      } catch {
-        setApiError("Error al guardar la pregunta. Intenta de nuevo.");
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Error al guardar la pregunta. Intenta de nuevo.";
+        setApiError(message);
       }
     },
     [enunciado, tiempoSegundos, imagenUrl, opciones, tipo, conEditor, editorEditable, codigoInicial, onSave, validate]

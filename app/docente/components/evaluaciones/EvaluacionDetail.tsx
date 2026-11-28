@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, AlertCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui";
-import { Evaluacion, Grupo, Pregunta, Opcion, PreguntaInput } from "./types";
+import { Evaluacion, Grupo, Pregunta, PreguntaInput } from "./types";
 import ConfiguracionTab from "./ConfiguracionTab";
 import ExamenTab from "./ExamenTab";
 import ResultadosTab from "./ResultadosTab";
@@ -15,6 +15,13 @@ import ConfirmDeleteModal from "@/app/docente/components/modals/ConfirmDeleteMod
 interface EvaluacionDetailProps {
   initialEvaluacion: Evaluacion;
   grupos: Grupo[];
+}
+
+interface OpcionApi {
+  id: string;
+  pregunta_id: string;
+  texto: string;
+  es_correcta: boolean;
 }
 
 export default function EvaluacionDetail({ initialEvaluacion, grupos }: EvaluacionDetailProps) {
@@ -102,12 +109,31 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
           throw new Error(err.message || "Error al crear pregunta");
         }
         const newPregunta = await res.json();
+        // Convert API response (snake_case) to frontend type (camelCase)
+        const formatted = {
+          id: newPregunta.id,
+          evaluacionId: newPregunta.evaluacion_id,
+          tipo: newPregunta.tipo,
+          enunciado: newPregunta.enunciado,
+          imagenUrl: newPregunta.imagen_url,
+          tiempoSegundos: newPregunta.tiempo_segundos,
+          orden: newPregunta.orden,
+          codigoInicial: newPregunta.codigo_inicial,
+          editorEditable: newPregunta.editor_editable,
+          opciones: (newPregunta.opciones || []).map((o: OpcionApi) => ({
+            id: o.id,
+            preguntaId: o.pregunta_id,
+            texto: o.texto,
+            esCorrecta: o.es_correcta,
+          })),
+        };
         setEvaluacion((prev) => ({
           ...prev,
-          preguntas: [...(prev.preguntas || []), newPregunta],
+          preguntas: [...(prev.preguntas || []), formatted],
         }));
-      } catch {
-        throw new Error("Error al crear pregunta");
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Error al crear pregunta";
+        throw new Error(message);
       } finally {
         setIsSaving(false);
       }
@@ -119,22 +145,57 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
     async (pregunta: Pregunta) => {
       setIsSaving(true);
       try {
+        // Convert camelCase to snake_case for API
+        const payload = {
+          tipo: pregunta.tipo,
+          enunciado: pregunta.enunciado,
+          imagen_url: pregunta.imagenUrl,
+          tiempo_segundos: pregunta.tiempoSegundos,
+          orden: pregunta.orden,
+          opciones: pregunta.opciones?.map((o) => ({
+            id: o.id,
+            pregunta_id: "",
+            texto: o.texto,
+            es_correcta: o.esCorrecta,
+          })) || [],
+          codigo_inicial: pregunta.codigoInicial,
+          editor_editable: pregunta.editorEditable,
+        };
         const res = await fetch(`${apiBase}/preguntas/${pregunta.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(pregunta),
+          body: JSON.stringify(payload),
         });
         if (!res.ok) {
           const err = await res.json();
           throw new Error(err.message || "Error al actualizar pregunta");
         }
         const updated = await res.json();
+        // Convert API response (snake_case) to frontend type (camelCase)
+        const formatted = {
+          id: updated.id,
+          evaluacionId: updated.evaluacion_id,
+          tipo: updated.tipo,
+          enunciado: updated.enunciado,
+          imagenUrl: updated.imagen_url,
+          tiempoSegundos: updated.tiempo_segundos,
+          orden: updated.orden,
+          codigoInicial: updated.codigo_inicial,
+          editorEditable: updated.editor_editable,
+          opciones: (updated.opciones || []).map((o: OpcionApi) => ({
+            id: o.id,
+            preguntaId: o.pregunta_id,
+            texto: o.texto,
+            esCorrecta: o.es_correcta,
+          })),
+        };
         setEvaluacion((prev) => ({
           ...prev,
-          preguntas: prev.preguntas?.map((p) => (p.id === pregunta.id ? updated : p)) || [],
+          preguntas: prev.preguntas?.map((p) => (p.id === pregunta.id ? formatted : p)) || [],
         }));
-      } catch {
-        throw new Error("Error al actualizar pregunta");
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Error al actualizar pregunta";
+        throw new Error(message);
       } finally {
         setIsSaving(false);
       }
