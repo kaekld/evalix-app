@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Download, Search, Filter, ChevronDown, ChevronUp, FileText, Send, CheckCheck } from "lucide-react";
-import { Button } from "@/components/ui";
+import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Download, Search, Filter, ChevronDown, ChevronUp, FileText, Send, CheckCheck, MoreHorizontal, Eye, RotateCcw } from "lucide-react";
+import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, DropdownSeparator } from "@/components/ui";
 import type { Pregunta } from "./types";
 import { RespuestaPreguntaCard } from "./RespuestaPreguntaCard";
 import type { RespuestaCalificada, TelemetriaEvento, TelemetriaResponse, EstadoRespuesta } from "./types";
@@ -68,6 +68,7 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
   const [selectedIntento, setSelectedIntento] = useState<IntentoResumen | null>(null);
   const [calificacionesPublicadas, setCalificacionesPublicadas] = useState(false);
   const [publicandoCalificaciones, setPublicandoCalificaciones] = useState(false);
+  const [actionMenuOpen, setActionMenuOpen] = useState<string | null>(null);
 
   const fetchIntentos = useCallback(async () => {
     setLoading(true);
@@ -210,7 +211,49 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
 
   const handleViewTelemetria = (intento: IntentoResumen) => {
     setSelectedIntento(intento);
+    setActionMenuOpen(null);
     // El modal maneja su propio estado de carga internamente
+  };
+
+  const handleCancelarIntento = async (intentoId: string, alumnoNombre: string) => {
+    setActionMenuOpen(null);
+    const motivo = prompt(`Cancelar intento de ${alumnoNombre}. Motivo (opcional):`);
+    if (motivo === null) return; // User cancelled prompt
+    try {
+      const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/intentos/${intentoId}/cancelar`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ motivo: motivo || undefined }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Error al cancelar intento");
+      }
+      await fetchIntentos();
+      alert("Intento cancelado correctamente");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      alert(message);
+    }
+  };
+
+  const handleReabrirIntento = async (intentoId: string, alumnoNombre: string) => {
+    setActionMenuOpen(null);
+    if (!confirm(`¿Reabrir intento de ${alumnoNombre}? El alumno podrá continuar el examen.`)) return;
+    try {
+      const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/intentos/${intentoId}/reabrir`, {
+        method: "PATCH",
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Error al reabrir intento");
+      }
+      await fetchIntentos();
+      alert("Intento reabierto correctamente. El alumno fue notificado.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      alert(message);
+    }
   };
 
   if (loading || isLoading) {
@@ -380,14 +423,35 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
                     <td className="px-4 py-3 text-sm text-[#232334]">{formatDateTime(intento.finalizado_en)}</td>
                     <td className="px-4 py-3 text-sm text-[#232334]">{formatDuration(intento.tiempo_total_segundos)}</td>
                     <td className="px-4 py-3">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleViewTelemetria(intento)}
-                        aria-label={`Ver telemetría de ${intento.alumno_nombre}`}
-                      >
-                        Ver detalle
-                      </Button>
+                      <Dropdown
+                        open={actionMenuOpen === intento.id}
+                        onOpenChange={(open) => setActionMenuOpen(open ? intento.id : null)}
+                        trigger={
+                          <DropdownTrigger className="p-1.5 rounded-lg hover:bg-[#f0f0f0] transition-colors">
+                            <Button variant="ghost" size="sm" className="p-2">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownTrigger>
+                        }
+                        items={
+                          <DropdownMenu>
+                            <DropdownItem onClick={() => handleViewTelemetria(intento)}>
+                              <Eye className="h-3.5 w-3.5 mr-2" /> Ver detalle
+                            </DropdownItem>
+                            {intento.estado === "incidencia" || intento.estado === "cancelado" ? (
+                              <DropdownItem onClick={() => handleReabrirIntento(intento.id, intento.alumno_nombre)}>
+                                <RotateCcw className="h-3.5 w-3.5 mr-2" /> Devolver acceso
+                              </DropdownItem>
+                            ) : (
+                              <DropdownItem onClick={() => handleCancelarIntento(intento.id, intento.alumno_nombre)} danger>
+                                <XCircle className="h-3.5 w-3.5 mr-2" /> Cancelar intento
+                              </DropdownItem>
+                            )}
+                          </DropdownMenu>
+                        }
+                        align="right"
+                        width={180}
+                      />
                     </td>
                   </tr>
                 ))

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Modal, ModalFooter } from "@/components/ui";
 import { Button } from "@/components/ui";
-import { CheckCircle, AlertCircle, Clock, Award, Star } from "lucide-react";
+import { CheckCircle, AlertCircle, Clock, Award, Star, MessageSquare, X, Send } from "lucide-react";
 import { EvaluacionWithIntento } from "./types";
 
 interface CalificacionResumen {
@@ -60,6 +60,16 @@ export default function ResultModal({
   const [calificacionesPublicadas, setCalificacionesPublicadas] = useState(false);
   const [calificaciones, setCalificaciones] = useState<CalificacionesResponse | null>(null);
   const [loadingCalificaciones, setLoadingCalificaciones] = useState(false);
+  const [revisionRequest, setRevisionRequest] = useState<{
+    open: boolean;
+    preguntaId: string;
+    preguntaParteId: string | null;
+    preguntaEnunciado: string;
+    parteEnunciado: string | null;
+    tipo: string;
+  } | null>(null);
+  const [revisionMessage, setRevisionMessage] = useState("");
+  const [sendingRevision, setSendingRevision] = useState(false);
 
   const formatDateTime = (iso: string | null | undefined) => {
     if (!iso) return "—";
@@ -89,6 +99,57 @@ export default function ResultModal({
     if (pct >= 70) return "bg-green-100 text-green-700";
     if (pct >= 50) return "bg-amber-100 text-amber-700";
     return "bg-red-100 text-red-700";
+  };
+
+  const handleOpenRevisionRequest = (
+    preguntaId: string,
+    preguntaParteId: string | null,
+    preguntaEnunciado: string,
+    parteEnunciado: string | null,
+    tipo: string
+  ) => {
+    setRevisionRequest({
+      open: true,
+      preguntaId,
+      preguntaParteId,
+      preguntaEnunciado,
+      parteEnunciado,
+      tipo,
+    });
+    setRevisionMessage("");
+  };
+
+  const handleCloseRevisionRequest = () => {
+    setRevisionRequest(null);
+    setRevisionMessage("");
+  };
+
+  const handleSendRevisionRequest = async () => {
+    if (!revisionRequest || !revisionMessage.trim() || !intento) return;
+    setSendingRevision(true);
+    try {
+      const res = await fetch(`/api/alumno/examenes/${evaluacion.id}/solicitud-revision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          intento_id: intento.id,
+          pregunta_id: revisionRequest.preguntaId,
+          pregunta_parte_id: revisionRequest.preguntaParteId,
+          mensaje: revisionMessage.trim(),
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Error al enviar solicitud");
+      }
+      alert("Solicitud de revisión enviada correctamente. El docente la revisará pronto.");
+      handleCloseRevisionRequest();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      alert(message);
+    } finally {
+      setSendingRevision(false);
+    }
   };
 
   // Fetch publication status and grades when modal opens
@@ -269,6 +330,9 @@ export default function ResultModal({
                     {detalle.map((calif) => {
                       const pct = calif.max_puntaje > 0 ? (calif.puntaje / calif.max_puntaje) * 100 : 0;
                       const isParte = calif.pregunta_parte !== null;
+                      const preguntaTipo = calif.pregunta.tipo;
+                      const esAbierta = preguntaTipo === "abierta" || preguntaTipo === "texto" || preguntaTipo === "explicacion" || preguntaTipo === "codigo";
+                      const yaEsCorrecta = pct >= 100;
                       return (
                         <div
                           key={`${calif.pregunta_id}-${calif.pregunta_parte_id || 'total'}`}
@@ -282,14 +346,36 @@ export default function ResultModal({
                               <span className="font-medium text-sm text-[#232334]">
                                 {isParte ? `${calif.pregunta.enunciado} - ${calif.pregunta_parte?.enunciado || calif.pregunta_parte?.tipo || ""}` : calif.pregunta.enunciado}
                               </span>
+                              {esAbierta && (
+                                <span className="px-1.5 py-0.5 bg-blue-50 text-blue-700 text-xs font-medium rounded">Abierta</span>
+                              )}
                             </div>
                             <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getEstadoColor(calif.puntaje, calif.max_puntaje)}`}>
                               {calif.puntaje.toFixed(1)} / {calif.max_puntaje.toFixed(1)} ({pct.toFixed(0)}%)
                             </span>
                           </div>
-                          {calif.comentario && (
-                            <p className="text-xs text-[#747487] ml-8 italic">"{calif.comentario}"</p>
-                          )}
+                          <div className="flex items-center justify-between">
+                            {calif.comentario && (
+                              <p className="text-xs text-[#747487] italic">"{calif.comentario}"</p>
+                            )}
+                            {esAbierta && !yaEsCorrecta && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                icon={<MessageSquare className="h-3.5 w-3.5" />}
+                                onClick={() => handleOpenRevisionRequest(
+                                  calif.pregunta_id,
+                                  calif.pregunta_parte_id,
+                                  calif.pregunta.enunciado,
+                                  calif.pregunta_parte?.enunciado || null,
+                                  preguntaTipo
+                                )}
+                                className="text-[#6543ab] hover:bg-[#f0f0f5]"
+                              >
+                                Solicitar revisión
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       );
                     })}
@@ -300,6 +386,47 @@ export default function ResultModal({
           )}
         </div>
       </div>
+
+      {/* Modal Solicitud de Revisión */}
+      {revisionRequest && (
+        <Modal
+          isOpen={true}
+          onClose={handleCloseRevisionRequest}
+          size="sm"
+          title="Solicitar revisión de respuesta"
+          description={`Pregunta P${revisionRequest.preguntaEnunciado.includes("P") ? revisionRequest.preguntaEnunciado.match(/P\d+/)?.[0] || revisionRequest.preguntaEnunciado : "Pregunta"} ${revisionRequest.tipo}`}
+        >
+          <ModalFooter>
+            <Button variant="ghost" onClick={handleCloseRevisionRequest}>
+              Cancelar
+            </Button>
+            <Button
+              variant="primary"
+              disabled={sendingRevision}
+              onClick={handleSendRevisionRequest}
+            >
+              {sendingRevision ? "Enviando..." : "Enviar solicitud"}
+            </Button>
+          </ModalFooter>
+          <div className="px-6 pb-6 space-y-4">
+            <p className="text-sm text-[#232334] mb-4">
+              El docente revisará tu solicitud y actualizará la calificación si considera pertinente. Por favor, explica por qué crees que tu respuesta merece una revisión.
+            </p>
+            <textarea
+              rows={4}
+              placeholder="Escribe tu justificación..."
+              className="w-full px-3 py-2 border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-[#6543ab] resize-y"
+              value={revisionMessage}
+              onChange={(e) => setRevisionMessage(e.target.value)}
+            ></textarea>
+            {revisionMessage.trim().length > 0 && (
+              <p className="text-xs text-[#6543ab]">
+                {revisionMessage.length} caracteres
+              </p>
+            )}
+          </div>
+        </Modal>
+      )}
     </Modal>
   );
 }
