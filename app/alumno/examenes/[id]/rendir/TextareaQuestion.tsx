@@ -60,6 +60,7 @@ export function TextareaQuestion({
     } else {
       const newRespuestas = { ...intento.respuestas };
       newRespuestas[pregunta.id] = {
+        ...intento.respuestas[pregunta.id],
         respuesta: localValue,
         tiempo_segundos: tiempoSegundos,
         eventos: [],

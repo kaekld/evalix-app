@@ -68,6 +68,8 @@ export function MonacoEditorQuestion({
   }, []);
 
   const handleBlur = useCallback(() => {
+    // El editor de solo lectura muestra el código del docente: no debe guardar nada
+    if (readOnly) return;
     // Save via multi-part callback if provided, otherwise use exam context
     if (parteId && onSave) {
       onSave(parteId, code, tiempoSegundos, []);
@@ -81,7 +83,7 @@ export function MonacoEditorQuestion({
       };
       setIntento((prev) => ({ ...prev, respuestas: newRespuestas }));
     }
-  }, [parteId, onSave, pregunta.id, code, tiempoSegundos, setIntento, intento]);
+  }, [readOnly, parteId, onSave, pregunta.id, code, tiempoSegundos, setIntento, intento]);
 
   const handleEditorMount = useCallback((editor: any) => {
     editorRef.current = editor;

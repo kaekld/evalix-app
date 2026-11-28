@@ -6,9 +6,10 @@ interface UseAutoSaveOptions {
   evaluacionId: string;
   preguntaId: string | undefined;
   getRespuesta: () => string;
+  getCodigoRespuesta?: () => string | undefined;
   getTiempoSegundos: () => number;
   getEventos: () => any[];
-  onSave: (respuesta: string, tiempo_segundos: number, eventos: any[]) => void;
+  onSave: (respuesta: string, codigoRespuesta: string | undefined, tiempo_segundos: number, eventos: any[]) => void;
   debounceMs?: number;
 }
 
@@ -16,6 +17,7 @@ export function useAutoSave({
   evaluacionId,
   preguntaId,
   getRespuesta,
+  getCodigoRespuesta,
   getTiempoSegundos,
   getEventos,
   onSave,
@@ -30,10 +32,12 @@ export function useAutoSave({
     if (!preguntaId || savingRef.current) return;
 
     const respuesta = getRespuesta();
+    const codigoRespuesta = getCodigoRespuesta?.();
     const tiempo_segundos = getTiempoSegundos();
     const eventos = getEventos();
 
-    if (respuesta === lastSavedRef.current && eventos.length === 0) return;
+    const firma = `${respuesta}\u0000${codigoRespuesta ?? ""}`;
+    if (firma === lastSavedRef.current && eventos.length === 0) return;
 
     savingRef.current = true;
 
@@ -44,6 +48,7 @@ export function useAutoSave({
         body: JSON.stringify({
           pregunta_id: preguntaId,
           respuesta,
+          codigo_respuesta: codigoRespuesta,
           tiempo_segundos,
           eventos,
         }),
@@ -53,7 +58,7 @@ export function useAutoSave({
         throw new Error("Error al guardar");
       }
 
-      lastSavedRef.current = respuesta;
+      lastSavedRef.current = firma;
       retryCountRef.current = 0;
     } catch {
       retryCountRef.current += 1;
@@ -63,7 +68,7 @@ export function useAutoSave({
     } finally {
       savingRef.current = false;
     }
-  }, [evaluacionId, preguntaId, getRespuesta, getTiempoSegundos, getEventos]);
+  }, [evaluacionId, preguntaId, getRespuesta, getCodigoRespuesta, getTiempoSegundos, getEventos]);
 
   useEffect(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);

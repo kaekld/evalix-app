@@ -143,7 +143,7 @@ export async function POST(
     const preguntas = (evaluacion.pregunta || [])
       .sort((a, b) => a.orden - b.orden)
       .map((p: any) => {
-        const tieneEditor = !!p.codigo_inicial;
+        const tieneEditor = !!p.codigo_inicial || !!p.editor_editable;
         const esEditable = p.editor_editable && tieneEditor;
 
         return {

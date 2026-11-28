@@ -69,15 +69,18 @@ function ExamProvider({
     evaluacionId,
     preguntaId: preguntas[currentIndex]?.id,
     getRespuesta: () => intento.respuestas[preguntas[currentIndex]?.id || ""]?.respuesta || "",
+    getCodigoRespuesta: () => intento.respuestas[preguntas[currentIndex]?.id || ""]?.codigo_respuesta,
     getTiempoSegundos: () => intento.respuestas[preguntas[currentIndex]?.id || ""]?.tiempo_segundos || 0,
     getEventos: () => intento.respuestas[preguntas[currentIndex]?.id || ""]?.eventos || [],
-    onSave: (respuesta, tiempo_segundos, eventos) => {
+    onSave: (respuesta, codigoRespuesta, tiempo_segundos, eventos) => {
       setIntento((prev: Intento) => ({
         ...prev,
         respuestas: {
           ...prev.respuestas,
           [preguntas[currentIndex].id]: {
+            ...prev.respuestas[preguntas[currentIndex].id],
             respuesta,
+            codigo_respuesta: codigoRespuesta,
             tiempo_segundos,
             eventos,
             respondida_en: new Date().toISOString(),
@@ -93,7 +96,7 @@ function ExamProvider({
     setIsFinalizing(true);
 
     try {
-      const respuestasFinales: Record<string, { respuesta?: string; partes?: Record<string, { respuesta: string; tiempo_segundos: number; eventos: TelemetryEvent[] }>; tiempo_segundos: number; eventos: TelemetryEvent[] }> = {};
+      const respuestasFinales: Record<string, { respuesta?: string; codigo_respuesta?: string; partes?: Record<string, { respuesta: string; tiempo_segundos: number; eventos: TelemetryEvent[] }>; tiempo_segundos: number; eventos: TelemetryEvent[] }> = {};
       for (const [pid, r] of Object.entries(intento.respuestas)) {
         if (r && typeof r === "object") {
           if ("partes" in r && r.partes) {
@@ -117,6 +120,7 @@ function ExamProvider({
             // Pregunta simple
             respuestasFinales[pid] = {
               respuesta: (r as any).respuesta || "",
+              codigo_respuesta: (r as any).codigo_respuesta,
               tiempo_segundos: (r as any).tiempo_segundos || 0,
               eventos: (r as any).eventos || [],
             };

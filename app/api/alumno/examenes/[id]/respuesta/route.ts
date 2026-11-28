@@ -97,7 +97,7 @@ export async function PUT(
       // Pregunta simple (incluye código editable si aplica)
       respuestasActuales[pregunta_id] = {
         respuesta: respuesta ?? "",
-        codigo_respuesta: codigo_respuesta ?? undefined,
+        codigo_respuesta: codigo_respuesta ?? respuestaExistente.codigo_respuesta ?? undefined,
         tiempo_segundos: tiempo_segundos || 0,
         eventos: eventos || [],
         respondida_en: new Date().toISOString(),

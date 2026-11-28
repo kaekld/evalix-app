@@ -57,6 +57,7 @@ export function CombinedQuestion({ pregunta, respuestaActual, codigoActual }: Co
     // Save both code and answer
     const newRespuestas = { ...intento.respuestas };
     newRespuestas[pregunta.id] = {
+      ...intento.respuestas[pregunta.id],
       respuesta: respuestaActual,
       codigo_respuesta: code,
       tiempo_segundos: tiempoSegundos,

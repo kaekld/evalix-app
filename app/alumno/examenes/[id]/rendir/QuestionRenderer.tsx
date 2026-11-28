@@ -24,7 +24,7 @@ export function QuestionRenderer({ pregunta, respuestaActual }: QuestionRenderer
       <CombinedQuestion
         pregunta={pregunta}
         respuestaActual={respuestaActual}
-        codigoActual={codigoGuardado || ""}
+        codigoActual={codigoGuardado ?? pregunta.codigo_inicial ?? ""}
       />
     );
   }
