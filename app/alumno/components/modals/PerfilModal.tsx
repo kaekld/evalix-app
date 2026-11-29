@@ -59,12 +59,10 @@ export default function PerfilModal({ isOpen, onClose, user }: PerfilModalProps)
 
     setIsLoading(true);
     try {
-      const token = localStorage.getItem("access_token");
       const res = await fetch("/api/auth/profile/update", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           nombre_completo: formData.nombre_completo,

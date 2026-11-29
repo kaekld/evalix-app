@@ -51,12 +51,10 @@ export default function CambiarPasswordModal({ isOpen, onClose }: CambiarPasswor
 
     setIsLoading(true);
     try {
-      const token = localStorage.getItem("access_token");
       const res = await fetch("/api/auth/password/change", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           currentPassword: formData.currentPassword,
@@ -75,7 +73,6 @@ export default function CambiarPasswordModal({ isOpen, onClose }: CambiarPasswor
       setFormData({ currentPassword: "", newPassword: "", confirmPassword: "" });
 
       setTimeout(() => {
-        localStorage.removeItem("access_token");
         localStorage.removeItem("user");
         window.location.href = "/login";
       }, 2000);
