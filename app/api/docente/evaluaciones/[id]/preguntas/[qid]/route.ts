@@ -70,6 +70,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const { tipo, enunciado, imagen_url, tiempo_segundos, orden, opciones, codigo_inicial, editor_editable } = body;
 
     interface OpcionInput {
+      id?: string;
       texto: string;
       es_correcta?: boolean;
       orden?: number;
@@ -104,32 +105,69 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       }
     }
 
-    // Update options if provided
+    // Update options if provided, preserving existing IDs so student answers stay valid
     if (opciones && Array.isArray(opciones)) {
-      // Delete existing options
-      const { error: delError } = await supabase
+      const { data: existentes, error: existentesError } = await supabase
         .from('opcion')
-        .delete()
+        .select('id')
         .eq('pregunta_id', qid);
 
-      if (delError) {
-        return NextResponse.json({ message: delError.message }, { status: 400 });
+      if (existentesError) {
+        return NextResponse.json({ message: existentesError.message }, { status: 400 });
       }
 
-      // Insert new options
-      const opcionesData = (opciones as OpcionInput[]).map((o, index) => ({
-        pregunta_id: qid,
-        texto: o.texto.trim(),
-        es_correcta: o.es_correcta || false,
-        orden: o.orden ?? index,
-      }));
+      const existentesIds = new Set((existentes || []).map((o: { id: string }) => o.id));
 
-      const { error: optError } = await supabase
-        .from('opcion')
-        .insert(opcionesData);
+      const aActualizar: { id: string; texto: string; es_correcta: boolean; orden: number }[] = [];
+      const aInsertar: { pregunta_id: string; texto: string; es_correcta: boolean; orden: number }[] = [];
 
-      if (optError) {
-        return NextResponse.json({ message: optError.message }, { status: 400 });
+      (opciones as OpcionInput[]).forEach((o, index) => {
+        const texto = o.texto.trim();
+        const es_correcta = o.es_correcta || false;
+        const orden = o.orden ?? index;
+
+        if (o.id && existentesIds.has(o.id)) {
+          aActualizar.push({ id: o.id, texto, es_correcta, orden });
+        } else {
+          aInsertar.push({ pregunta_id: qid, texto, es_correcta, orden });
+        }
+      });
+
+      for (const op of aActualizar) {
+        const { error: updateOptError } = await supabase
+          .from('opcion')
+          .update({ texto: op.texto, es_correcta: op.es_correcta, orden: op.orden })
+          .eq('id', op.id)
+          .eq('pregunta_id', qid);
+
+        if (updateOptError) {
+          return NextResponse.json({ message: updateOptError.message }, { status: 400 });
+        }
+      }
+
+      if (aInsertar.length > 0) {
+        const { error: insertOptError } = await supabase
+          .from('opcion')
+          .insert(aInsertar);
+
+        if (insertOptError) {
+          return NextResponse.json({ message: insertOptError.message }, { status: 400 });
+        }
+      }
+
+      const idsConservar = new Set(aActualizar.map((o) => o.id));
+      const idsEliminar = [...existentesIds].filter((id) => !idsConservar.has(id));
+
+      if (idsEliminar.length > 0) {
+        const { error: deleteOptError } = await supabase
+          .from('opcion')
+          .delete()
+          .eq('pregunta_id', qid)
+          .in('id', idsEliminar);
+
+        if (deleteOptError) {
+          return NextResponse.json({ message: deleteOptError.message }, { status: 400 });
+        }
       }
     }
 

@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Modal, Input, Textarea, Button, Select } from "@/components/ui";
 import { Trash2, Plus, Code } from "lucide-react";
-import { Pregunta, OpcionInput, PreguntaInput } from "./types";
+import { Pregunta, PreguntaInput } from "./types";
 
 interface PreguntaFormProps {
   isOpen: boolean;
@@ -13,9 +13,11 @@ interface PreguntaFormProps {
   isLoading?: boolean;
 }
 
-function getInitialOpciones(initialData?: Pregunta | null): Omit<OpcionInput, "id" | "pregunta_id">[] {
+type OpcionForm = { id?: string; texto: string; es_correcta: boolean };
+
+function getInitialOpciones(initialData?: Pregunta | null): OpcionForm[] {
   if (initialData?.opciones) {
-    return initialData.opciones.map((o) => ({ texto: o.texto, es_correcta: o.esCorrecta }));
+    return initialData.opciones.map((o) => ({ id: o.id, texto: o.texto, es_correcta: o.esCorrecta }));
   }
   return [
     { texto: "", es_correcta: false },
@@ -39,7 +41,7 @@ export default function PreguntaForm({
   const [codigoInicial, setCodigoInicial] = useState("");
   const [conEditor, setConEditor] = useState(false);
   const [editorEditable, setEditorEditable] = useState(false);
-  const [opciones, setOpciones] = useState<Omit<OpcionInput, "id" | "pregunta_id">[]>(() => getInitialOpciones(initialData));
+  const [opciones, setOpciones] = useState<OpcionForm[]>(() => getInitialOpciones(initialData));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState("");
 
@@ -158,8 +160,8 @@ export default function PreguntaForm({
           tiempo_segundos: tiempoSegundos,
           orden: currentInitialData?.orden || 0,
           opciones: tipo === "cerrada"
-            ? opciones.map((o, i) => ({
-                id: currentInitialData?.opciones?.[i]?.id || `opt-${Date.now()}-${i}`,
+            ? opciones.map((o) => ({
+                id: o.id ?? "",
                 pregunta_id: currentInitialData?.id || "",
                 texto: o.texto.trim(),
                 es_correcta: o.es_correcta,
