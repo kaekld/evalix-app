@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { BaseHeader } from "@/components/ui";
+import { BaseHeader, Button } from "@/components/ui";
 import PerfilModal from "../components/modals/PerfilModal";
 import CambiarPasswordModal from "../components/modals/CambiarPasswordModal";
+import UnirseGrupoModal from "../components/modals/UnirseGrupoModal";
 import { GroupCard, type AlumnoGroup, type Exam } from "@/components/ui";
 import UpcomingExamCard from "../components/exams/UpcomingExamCard";
 import ExamsSidebar from "../components/exams/ExamsSidebar";
@@ -73,6 +74,7 @@ export default function AlumnoInicioPage() {
   const [userLoading, setUserLoading] = useState(true);
   const [showPerfilModal, setShowPerfilModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showUnirseModal, setShowUnirseModal] = useState(false);
   const [selectedExam, setSelectedExam] = useState<{
     id: string;
     titulo: string;
@@ -320,9 +322,14 @@ export default function AlumnoInicioPage() {
 
             {/* Grupos */}
             <section>
-              <h2 className="font-semibold text-lg leading-relaxed text-[var(--color-text-primary)] mb-4">
-                Grupos
-              </h2>
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <h2 className="font-semibold text-lg leading-relaxed text-[var(--color-text-primary)]">
+                  Grupos
+                </h2>
+                <Button size="sm" onClick={() => setShowUnirseModal(true)}>
+                  Unirse a grupo
+                </Button>
+              </div>
               {groups.length === 0 ? (
                 <div className="bg-white border border-[var(--color-border)] rounded-xl p-8 text-center">
                   <p className="font-normal text-sm leading-normal text-[var(--color-text-secondary)]">
@@ -372,6 +379,14 @@ export default function AlumnoInicioPage() {
         onClose={handleCloseGroupDetail}
         grupoId={selectedGroupId!}
         onExamClick={handleExamClick}
+      />
+      <UnirseGrupoModal
+        isOpen={showUnirseModal}
+        onClose={() => setShowUnirseModal(false)}
+        onJoined={() => {
+          setShowUnirseModal(false);
+          void fetchGrupos();
+        }}
       />
     </div>
   );

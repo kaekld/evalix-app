@@ -96,10 +96,24 @@ export async function GET(
 
     const alumnoTyped = alumno as AlumnoWithUsuario | null;
 
-    // Get all questions for this evaluation
+    // Get all questions (with options) for this evaluation
+    interface OpcionRow {
+      id: string;
+      texto: string;
+      es_correcta: boolean;
+      orden: number;
+    }
+    interface PreguntaWithOpciones {
+      id: string;
+      tipo: 'cerrada' | 'abierta' | 'codigo';
+      enunciado: string;
+      orden: number;
+      opcion?: OpcionRow[] | null;
+    }
+
     const { data: todasPreguntas } = await supabase
       .from('pregunta')
-      .select('id, tipo, enunciado, orden')
+      .select('id, tipo, enunciado, orden, opcion:opcion(id, texto, es_correcta, orden)')
       .eq('evaluacion_id', evaluacionId)
       .order('orden', { ascending: true });
 
@@ -114,7 +128,7 @@ export async function GET(
     );
 
     // Build responses with resolved state (manual > auto)
-    const respuestas = (todasPreguntas || []).map(pregunta => {
+    const respuestas = ((todasPreguntas as PreguntaWithOpciones[] | null) || []).map(pregunta => {
       const respuestaGuardada = intento.respuestas?.[pregunta.id];
       const manualEstado = manualGradesMap.get(pregunta.id);
 
@@ -133,6 +147,18 @@ export async function GET(
         }
       }
 
+      // En preguntas cerradas, el motor guarda el ID de opción en `respuesta`
+      const opcionId =
+        pregunta.tipo === 'cerrada'
+          ? (respuestaGuardada?.opcion_seleccionada_id ?? (respuestaGuardada?.respuesta || null))
+          : null;
+      const opcionesOrdenadas = (pregunta.opcion || [])
+        .slice()
+        .sort((a, b) => a.orden - b.orden);
+      const opcionSeleccionada = opcionId
+        ? opcionesOrdenadas.find((o) => o.id === opcionId)
+        : undefined;
+
       return {
         pregunta_id: pregunta.id,
         pregunta_orden: pregunta.orden,
@@ -140,7 +166,16 @@ export async function GET(
         pregunta_tipo: pregunta.tipo,
         respuesta_alumno: respuestaGuardada?.respuesta ?? null,
         codigo_respuesta: respuestaGuardada?.codigo_respuesta ?? null,
-        opcion_seleccionada_id: respuestaGuardada?.opcion_seleccionada_id ?? null,
+        opcion_seleccionada_id: opcionId,
+        opcion_seleccionada_texto: opcionSeleccionada?.texto ?? null,
+        opciones:
+          pregunta.tipo === 'cerrada'
+            ? opcionesOrdenadas.map((o) => ({
+                id: o.id,
+                texto: o.texto,
+                es_correcta: o.es_correcta,
+              }))
+            : [],
         estado: estadoResuelto,
         es_auto_calificada: pregunta.tipo === 'cerrada' && !manualEstado,
         fue_modificada: fueModificada,

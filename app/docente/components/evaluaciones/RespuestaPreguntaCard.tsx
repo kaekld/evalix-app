@@ -184,9 +184,49 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
           <div className="space-y-3">
             <div className={`p-3 ${theme.answerBg} border ${theme.answerBorder} rounded-lg`}>
               {respuesta.opcion_seleccionada_id ? (
-                <p className="text-sm text-[#232334] font-mono">
-                  Opción seleccionada: <span className="font-normal">{respuesta.opcion_seleccionada_id}</span>
-                </p>
+                <div className="space-y-2">
+                  <p className={`text-sm font-medium ${theme.textPrimary}`}>
+                    Opción seleccionada:{" "}
+                    <span className="font-normal">
+                      {respuesta.opcion_seleccionada_texto || respuesta.opcion_seleccionada_id}
+                    </span>
+                  </p>
+                  {respuesta.opciones && respuesta.opciones.length > 0 && (
+                    <ul className="space-y-1 pt-1">
+                      {respuesta.opciones.map((op) => {
+                        const elegida = op.id === respuesta.opcion_seleccionada_id;
+                        return (
+                          <li
+                            key={op.id}
+                            className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs border ${
+                              elegida
+                                ? op.es_correcta
+                                  ? "bg-green-100/70 border-green-300 text-green-900 font-medium"
+                                  : "bg-red-100/70 border-red-300 text-red-900 font-medium"
+                                : op.es_correcta
+                                ? "bg-white/80 border-green-200 text-green-800"
+                                : "bg-white/50 border-transparent text-[#747487]"
+                            }`}
+                          >
+                            <span>{op.texto}</span>
+                            <span className="shrink-0 flex items-center gap-1.5">
+                              {elegida && (
+                                <span className="px-1.5 py-0.5 rounded bg-white/80 text-[11px]">
+                                  Elegida
+                                </span>
+                              )}
+                              {op.es_correcta && (
+                                <span className="px-1.5 py-0.5 rounded bg-green-100 text-green-700 text-[11px]">
+                                  Correcta
+                                </span>
+                              )}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
               ) : (
                 <p className="text-sm text-[#747487] italic">No respondida</p>
               )}

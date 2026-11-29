@@ -155,6 +155,12 @@ export interface TelemetriaResponse {
   };
 }
 
+export interface OpcionRespuestaCalificada {
+  id: string;
+  texto: string;
+  es_correcta: boolean;
+}
+
 export interface RespuestaCalificada {
   pregunta_id: string;
   pregunta_orden: number;
@@ -163,6 +169,8 @@ export interface RespuestaCalificada {
   respuesta_alumno: string | null;
   codigo_respuesta: string | null;
   opcion_seleccionada_id: string | null;
+  opcion_seleccionada_texto?: string | null;
+  opciones?: OpcionRespuestaCalificada[];
   estado: EstadoRespuesta;
   es_auto_calificada: boolean;
   fue_modificada: boolean;
