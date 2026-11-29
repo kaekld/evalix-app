@@ -95,9 +95,12 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
   }, [isOpen, grupoId, fetchAlumnos]);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
-    setPage(0);
-    fetchAlumnos(true);
+    const newValue = e.target.value;
+    if (newValue !== search) {
+      setSearch(newValue);
+      setPage(0);
+      fetchAlumnos(true);
+    }
   };
 
   const toggleSelection = (id: string) => {
@@ -258,7 +261,6 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
               </div>
 
               {/* List */}
-              <div onScroll={handleScroll}>
                 {loading && alumnos.length === 0 ? (
                   <div className="flex items-center justify-center h-40">
                     <Loader2 className="h-8 w-8 animate-spin text-[#6543ab]" />
@@ -270,7 +272,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                     <p className="text-sm">Todos los alumnos de la institución ya están inscritos o no hay alumnos registrados</p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-2 overflow-y-auto max-h-[400px]">
                     {/* Select all header */}
                     <label className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f6f6fa] cursor-pointer">
                       <input
@@ -319,7 +321,6 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                     )}
                   </div>
                 )}
-              </div>
             </>
           )}
 

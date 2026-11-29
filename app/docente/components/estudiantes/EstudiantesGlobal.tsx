@@ -82,9 +82,12 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
   useEffect(() => { fetchEstudiantes(true); }, [fetchEstudiantes]);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
-    setPage(0);
-    fetchEstudiantes(true);
+    const newValue = e.target.value;
+    if (newValue !== search) {
+      setSearch(newValue);
+      setPage(0);
+      fetchEstudiantes(true);
+    }
   };
 
   const handleGrupoChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -202,7 +205,8 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
                   <th className="px-4 py-3 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wider">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#dedee8]" onScroll={handleScroll}>
+              <div className="overflow-y-auto" onScroll={handleScroll}>
+                <tbody className="divide-y divide-[#dedee8]">
                 {filteredEstudiantes.map((estudiante) => (
                   <tr
                     key={estudiante.id}
@@ -273,7 +277,8 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
                     </td>
                   </tr>
                 ))}
-              </tbody>
+                </tbody>
+              </div>
             </table>
           </div>
         )}

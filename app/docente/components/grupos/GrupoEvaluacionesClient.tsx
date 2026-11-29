@@ -94,6 +94,7 @@ export default function GrupoEvaluacionesClient({ grupo, initialEvaluaciones }: 
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Error al crear evaluación";
       alert(message);
+      throw err;
     }
   };
 
