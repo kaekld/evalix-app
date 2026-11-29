@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { X, Bell, Check } from "lucide-react";
 import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, DropdownSeparator } from "./Dropdown";
+import { NotificationBell } from "./NotificationBell";
 import { Button } from "./Button";
 
 export type UserRole = "ALUMNO" | "DOCENTE" | "ADMINISTRADOR";
@@ -112,23 +113,23 @@ export function BaseHeader({
             </div>
           </div>
 
-          {/* Center: Tabs (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-1 lg:mx-auto" aria-label="Navegación principal" style={{ width: "fit-content" }}>
-            {navigationLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`px-4 h-10 rounded-lg font-medium text-base leading-relaxed transition-colors flex items-center justify-center ${
-                  link.active ? colors.activeTab : colors.inactiveTab
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          {/* Right: Navigation Tabs + Mi cuenta */}
+          <div className="flex items-center gap-4 lg:ml-auto">
+            {/* Navigation Tabs (Desktop) */}
+            <nav className="hidden lg:flex items-center gap-1" aria-label="Navegación principal" style={{ width: "fit-content" }}>
+              {navigationLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`px-4 h-10 rounded-lg font-medium text-base leading-relaxed transition-colors flex items-center justify-center ${
+                    link.active ? colors.activeTab : colors.inactiveTab
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
 
-          {/* Right: Mobile menu button + Mi cuenta */}
-          <div className="flex items-center gap-2 lg:ml-auto">
             {/* Mobile menu trigger */}
             <button
               type="button"
@@ -146,6 +147,9 @@ export function BaseHeader({
                 )}
               </svg>
             </button>
+
+            {/* Notification Bell */}
+            <NotificationBell />
 
             {/* User menu */}
             <Dropdown

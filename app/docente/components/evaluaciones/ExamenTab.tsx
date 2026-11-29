@@ -1,14 +1,11 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Pregunta, Opcion } from "./types";
+import { Pregunta, Opcion, PreguntaInput, OpcionInput } from "./types";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui";
 import PreguntaCard from "./PreguntaCard";
 import PreguntaForm from "./PreguntaForm";
-
-type OpcionInput = Omit<Opcion, "id" | "preguntaId">;
-type PreguntaInput = Omit<Pregunta, "id" | "evaluacionId"> & { opciones: OpcionInput[] };
 
 interface ExamenTabProps {
   preguntas: Pregunta[];
@@ -17,6 +14,25 @@ interface ExamenTabProps {
   onDeletePregunta: (id: string) => void;
   onReorderPregunta: (id: string, direction: "up" | "down") => void;
   isLoading?: boolean;
+}
+
+// Helper to convert Pregunta to PreguntaInput for the form
+function preguntaToInput(p: Pregunta): PreguntaInput {
+  return {
+    tipo: p.tipo,
+    enunciado: p.enunciado,
+    imagen_url: p.imagenUrl,
+    tiempo_segundos: p.tiempoSegundos,
+    orden: p.orden,
+    opciones: (p.opciones || []).map((o) => ({
+      id: o.id,
+      pregunta_id: "",
+      texto: o.texto,
+      es_correcta: o.esCorrecta,
+    })),
+    codigo_inicial: p.codigoInicial,
+    editor_editable: p.editorEditable,
+  };
 }
 
 export default function ExamenTab({
@@ -40,12 +56,30 @@ export default function ExamenTab({
   );
 
   const handleUpdatePregunta = useCallback(
-    async (pregunta: Pregunta) => {
-      await onUpdatePregunta(pregunta);
+    async (pregunta: PreguntaInput) => {
+      // Convert back to Pregunta for the API call
+      const fullPregunta: Pregunta = {
+        id: editingPregunta!.id,
+        evaluacionId: "",
+        tipo: pregunta.tipo,
+        enunciado: pregunta.enunciado,
+        imagenUrl: pregunta.imagen_url,
+        tiempoSegundos: pregunta.tiempo_segundos,
+        orden: pregunta.orden,
+        opciones: pregunta.opciones?.map((o) => ({
+          id: o.id,
+          preguntaId: "",
+          texto: o.texto,
+          esCorrecta: o.es_correcta,
+        })),
+        codigoInicial: pregunta.codigo_inicial,
+        editorEditable: pregunta.editor_editable,
+      };
+      await onUpdatePregunta(fullPregunta);
       setShowForm(false);
       setEditingPregunta(null);
     },
-    [onUpdatePregunta]
+    [onUpdatePregunta, editingPregunta]
   );
 
   const handleOpenAdd = useCallback(() => {
@@ -121,8 +155,7 @@ export default function ExamenTab({
           setShowForm(false);
           setEditingPregunta(null);
         }}
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        onSave={(editingPregunta ? handleUpdatePregunta : handleAddPregunta) as any}
+        onSave={editingPregunta ? handleUpdatePregunta : handleAddPregunta}
         initialData={editingPregunta}
         isLoading={isLoading}
       />

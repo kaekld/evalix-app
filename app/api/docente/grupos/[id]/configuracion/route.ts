@@ -38,6 +38,16 @@ async function verifyGrupoOwnership(grupoId: string, docenteId: string) {
   return { grupo, error };
 }
 
+async function getGrupoWithDocente(grupoId: string) {
+  const { data: grupo, error } = await supabase
+    .from('grupo')
+    .select('id, docente_id, nombre, codigo, categoria, descripcion, activo, creado_en, actualizado_en, institucion_id')
+    .eq('id', grupoId)
+    .maybeSingle();
+
+  return { grupo, error };
+}
+
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const docenteId = await getDocenteIdFromToken(req);
@@ -76,31 +86,95 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     const { id } = await params;
     const body = await req.json();
-    const { nombre, descripcion, activo } = body;
+    const {
+      // Grupo fields
+      nombre,
+      codigo,
+      categoria,
+      descripcion,
+      activo,
+      // Grupo configuracion fields
+      permitir_revision,
+      permitir_autoinscripcion,
+      nivel_estricto,
+    } = body;
 
     const { grupo, error } = await verifyGrupoOwnership(id, docenteId);
     if (error || !grupo) {
       return NextResponse.json({ message: 'Grupo no encontrado' }, { status: 404 });
     }
 
-    const updates: Record<string, string | boolean | null> = {};
-    if (nombre !== undefined) updates.nombre = nombre.trim();
-    if (descripcion !== undefined) updates.descripcion = descripcion?.trim() || null;
-    if (activo !== undefined) updates.activo = activo;
+    // Fetch full grupo with docente_id for response
+    const { grupo: grupoFull } = await getGrupoWithDocente(id);
 
-    if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ message: 'No hay campos para actualizar' }, { status: 400 });
+    // Build grupo updates
+    const grupoUpdates: Record<string, string | boolean | null> = {};
+    if (nombre !== undefined) grupoUpdates.nombre = nombre.trim();
+    if (codigo !== undefined) grupoUpdates.codigo = codigo.trim().toUpperCase();
+    if (categoria !== undefined) grupoUpdates.categoria = categoria.trim();
+    if (descripcion !== undefined) grupoUpdates.descripcion = descripcion?.trim() || null;
+    if (activo !== undefined) grupoUpdates.activo = activo;
+
+    // Validate codigo uniqueness if provided
+    if (codigo !== undefined) {
+      const { data: existing } = await supabase
+        .from('grupo')
+        .select('id')
+        .eq('docente_id', docenteId)
+        .eq('codigo', codigo.trim().toUpperCase())
+        .neq('id', id)
+        .maybeSingle();
+
+      if (existing) {
+        return NextResponse.json({ message: 'Ya existe un grupo con ese código' }, { status: 409 });
+      }
     }
 
-    const { data: grupoActualizado, error: updateError } = await supabase
-      .from('grupo')
-      .update(updates)
-      .eq('id', id)
-      .select('id, nombre, codigo, categoria, descripcion, activo, creado_en, actualizado_en, institucion_id')
-      .single();
+    // Update grupo if there are changes
+    let grupoActualizado = grupoFull;
+    if (Object.keys(grupoUpdates).length > 0) {
+      const { data, error: updateError } = await supabase
+        .from('grupo')
+        .update(grupoUpdates)
+        .eq('id', id)
+        .select('id, docente_id, nombre, codigo, categoria, descripcion, activo, creado_en, actualizado_en, institucion_id')
+        .single();
 
-    if (updateError) {
-      return NextResponse.json({ message: updateError.message }, { status: 400 });
+      if (updateError) {
+        return NextResponse.json({ message: updateError.message }, { status: 400 });
+      }
+      grupoActualizado = data;
+    }
+
+    // Upsert grupo_configuracion
+    const configUpdates: Record<string, boolean | string | null> = {};
+    if (permitir_revision !== undefined) configUpdates.permitir_revision = permitir_revision;
+    if (permitir_autoinscripcion !== undefined) configUpdates.permitir_autoinscripcion = permitir_autoinscripcion;
+    if (nivel_estricto !== undefined) configUpdates.nivel_estricto = nivel_estricto;
+
+    let configuracion = null;
+    if (Object.keys(configUpdates).length > 0) {
+      const { data, error: configError } = await supabase
+        .from('grupo_configuracion')
+        .upsert(
+          { grupo_id: id, ...configUpdates },
+          { onConflict: 'grupo_id' }
+        )
+        .select()
+        .single();
+
+      if (configError) {
+        return NextResponse.json({ message: configError.message }, { status: 400 });
+      }
+      configuracion = data;
+    } else {
+      // Fetch existing config if not updated
+      const { data } = await supabase
+        .from('grupo_configuracion')
+        .select('*')
+        .eq('grupo_id', id)
+        .maybeSingle();
+      configuracion = data;
     }
 
     const { count: estudiantesCount } = await supabase
@@ -112,6 +186,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json({
       ...grupoActualizado,
       estudiantes_count: estudiantesCount ?? 0,
+      configuracion,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Error interno';

@@ -2,8 +2,8 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Modal, Input, Textarea, Button, Select } from "@/components/ui";
-import { Trash2, Plus } from "lucide-react";
-import { Pregunta, Opcion, OpcionInput, PreguntaInput } from "./types";
+import { Trash2, Plus, Code } from "lucide-react";
+import { Pregunta, OpcionInput, PreguntaInput } from "./types";
 
 interface PreguntaFormProps {
   isOpen: boolean;
@@ -36,6 +36,9 @@ export default function PreguntaForm({
   const [enunciado, setEnunciado] = useState("");
   const [tiempoSegundos, setTiempoSegundos] = useState(60);
   const [imagenUrl, setImagenUrl] = useState("");
+  const [codigoInicial, setCodigoInicial] = useState("");
+  const [conEditor, setConEditor] = useState(false);
+  const [editorEditable, setEditorEditable] = useState(false);
   const [opciones, setOpciones] = useState<Omit<OpcionInput, "id" | "pregunta_id">[]>(() => getInitialOpciones(initialData));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState("");
@@ -51,22 +54,37 @@ export default function PreguntaForm({
   useEffect(() => {
     if (!isOpen) return;
     if (initialData) {
-      setTipo(initialData.tipo || "cerrada");
+      const hasEditor = !!initialData.codigoInicial || !!initialData.editorEditable;
+      setTipo(initialData.tipo);
       setEnunciado(initialData.enunciado);
-      setTiempoSegundos(initialData.tiempoSegundos);
+      setTiempoSegundos(initialData.tiempoSegundos ?? 60);
       setImagenUrl(initialData.imagenUrl || "");
+      setCodigoInicial(initialData.codigoInicial || "");
+      setConEditor(hasEditor);
+      setEditorEditable(hasEditor && !!initialData.editorEditable);
       setOpciones(getInitialOpciones(initialData));
     } else {
       setTipo("cerrada");
       setEnunciado("");
       setTiempoSegundos(60);
       setImagenUrl("");
+      setCodigoInicial("");
+      setConEditor(false);
+      setEditorEditable(false);
       setOpciones(getInitialOpciones(null));
     }
     setErrors({});
     setApiError("");
   }, [isOpen, initialData]);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // Disable editorEditable when conEditor is unchecked by user
+  const handleConEditorChange = useCallback((checked: boolean) => {
+    setConEditor(checked);
+    if (!checked) {
+      setEditorEditable(false);
+    }
+  }, []);
 
   const clearError = useCallback((field: string) => {
     setErrors((prev) => {
@@ -117,9 +135,13 @@ export default function PreguntaForm({
       if (correctCount > 1) newErrors.correcta = "Solo una respuesta correcta permitida";
     }
 
+    if (conEditor && codigoInicial.length > 50000) {
+      newErrors.codigoInicial = "El código inicial no puede exceder 50,000 caracteres";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [enunciado, tiempoSegundos, opciones, tipo]);
+  }, [enunciado, tiempoSegundos, opciones, tipo, conEditor, codigoInicial]);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -132,7 +154,7 @@ export default function PreguntaForm({
         await onSave({
           tipo,
           enunciado: enunciado.trim(),
-          imagen_url: imagenUrl.trim() || undefined,
+          imagen_url: imagenUrl.trim(),
           tiempo_segundos: tiempoSegundos,
           orden: currentInitialData?.orden || 0,
           opciones: tipo === "cerrada"
@@ -143,23 +165,28 @@ export default function PreguntaForm({
                 es_correcta: o.es_correcta,
               }))
             : [],
+          codigo_inicial: conEditor ? codigoInicial.trim() : "",
+          editor_editable: conEditor && editorEditable,
         });
-      } catch {
-        setApiError("Error al guardar la pregunta. Intenta de nuevo.");
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Error al guardar la pregunta. Intenta de nuevo.";
+        setApiError(message);
       }
     },
-    [enunciado, tiempoSegundos, imagenUrl, opciones, tipo, onSave, validate]
+    [enunciado, tiempoSegundos, imagenUrl, opciones, tipo, conEditor, editorEditable, codigoInicial, onSave, validate]
   );
 
   const handleClose = useCallback(() => {
     onClose();
   }, [onClose]);
 
+  const isEditing = !!initialData;
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      title={initialData ? "EDITAR PREGUNTA" : "NUEVA PREGUNTA CERRADA"}
+      title={isEditing ? "EDITAR PREGUNTA" : "NUEVA PREGUNTA"}
       description="Configura la pregunta y sus opciones"
       size="lg"
       footer={
@@ -168,7 +195,7 @@ export default function PreguntaForm({
             Cancelar
           </Button>
           <Button type="submit" form="pregunta-form" loading={isLoading} disabled={isLoading}>
-            {isLoading ? "Guardando..." : initialData ? "Actualizar" : "Crear pregunta"}
+            {isLoading ? "Guardando..." : isEditing ? "Actualizar" : "Crear pregunta"}
           </Button>
         </>
       }
@@ -216,6 +243,56 @@ export default function PreguntaForm({
               { value: "abierta", label: "Respuesta abierta (revisión manual)" },
             ]}
           />
+        </div>
+
+        <div className="space-y-3">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={conEditor}
+              onChange={(e) => handleConEditorChange(e.target.checked)}
+              disabled={isLoading}
+              className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
+            />
+            <span className="text-sm font-medium text-[#232334]">Incluir editor de código</span>
+            <Code className="h-4 w-4 text-[#747487]" />
+          </label>
+          <p className="text-xs text-[#747487] ml-6">
+            El docente puede proporcionar código inicial que el alumno verá. Telemetría: paste, typing, copy.
+          </p>
+
+          {conEditor && (
+            <>
+              <Textarea
+                label="Código inicial (opcional)"
+                id="codigoInicial"
+                rows={10}
+                placeholder="// Escribe aquí el código inicial que verá el alumno\n// Ejemplo:\nfunction suma(a, b) {\n  // TODO: implementar\n  return a + b;\n}"
+                value={codigoInicial}
+                onChange={(e) => {
+                  setCodigoInicial(e.target.value);
+                  clearError("codigoInicial");
+                }}
+                disabled={isLoading}
+                error={errors.codigoInicial}
+                className="font-mono text-sm"
+              />
+
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editorEditable}
+                  onChange={(e) => setEditorEditable(e.target.checked)}
+                  disabled={isLoading}
+                  className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
+                />
+                <span className="text-sm font-medium text-[#232334]">Editable por el alumno</span>
+              </label>
+              <p className="text-xs text-[#747487] ml-6">
+                Si está activo, el alumno podrá modificar el código y enviarlo junto con su respuesta (opción única o texto libre).
+              </p>
+            </>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -274,22 +351,22 @@ export default function PreguntaForm({
                 />
                 {opciones.length > 2 && (
                   <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => removeOpcion(index)}
-                  disabled={isLoading}
-                  className="text-red-500 hover:text-red-700"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          ))}
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeOpcion(index)}
+                    disabled={isLoading}
+                    className="text-red-500 hover:text-red-700"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            ))}
 
-          {errors.correcta && (
-            <p className="text-sm text-red-600 ml-6">{errors.correcta}</p>
-          )}
+            {errors.correcta && (
+              <p className="text-sm text-red-600 ml-6">{errors.correcta}</p>
+            )}
           </div>
         )}
       </form>

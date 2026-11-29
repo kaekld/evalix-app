@@ -8,6 +8,9 @@ import CambiarPasswordModal from "../components/modals/CambiarPasswordModal";
 import { GroupCard, type AlumnoGroup, type Exam } from "@/components/ui";
 import UpcomingExamCard from "../components/exams/UpcomingExamCard";
 import ExamsSidebar from "../components/exams/ExamsSidebar";
+import ExamConfirmModal from "../components/exams/ExamConfirmModal";
+import GroupDetailModal from "../components/exams/GroupDetailModal";
+import { useAlumnoGrupos, type AlumnoGrupo } from "@/lib/hooks/useAlumnoGrupos";
 
 interface User {
   id: string;
@@ -18,41 +21,74 @@ interface User {
   rol: string;
 }
 
-const groupsData: AlumnoGroup[] = [
-  {
-    id: 1,
-    nombre: "Programación Orientada a Objetos",
-    codigo: "Grupo A · 24 estudiantes",
-    categoria: "Programación",
-    estudiantes_count: 24,
-    exams: [
-      { id: "1", unit: "Unidad 1", date: "12 NOV 2026", status: "completed" },
-    ],
+function mapGrupoToAlumnoGroup(grupo: AlumnoGrupo): AlumnoGroup {
+  return {
+    id: grupo.id,
+    nombre: grupo.nombre,
+    codigo: grupo.codigo,
+    categoria: grupo.categoria,
+    estudiantes_count: 0,
+    exams: grupo.examenes.map((e) => ({
+      id: e.id,
+      unit: e.titulo,
+      date: new Date(e.fecha_inicio).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).toUpperCase(),
+      time: new Date(e.fecha_inicio).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+      status: mapEstadoToStatus(e.estado),
+      fecha_inicio_iso: e.fecha_inicio,
+      fecha_fin: e.fecha_fin,
+      tiempo_examen: e.tiempo_examen,
+    })),
     expanded: false,
-  },
-  {
-    id: 2,
-    nombre: "Sistemas Programables",
-    codigo: "Grupo B · 18 estudiantes",
-    categoria: "Sistemas",
-    estudiantes_count: 18,
-    exams: [
-      { id: "2", unit: "Unidad 2", date: "20 NOV · 11:00 h", status: "upcoming" },
-      { id: "3", unit: "Unidad 1", date: "15 NOV 2026", status: "completed" },
-    ],
-    expanded: false,
-  },
-];
+  };
+}
+
+function mapEstadoToStatus(estado: AlumnoExamen['estado']): Exam['status'] {
+  switch (estado) {
+    case 'programada':
+    case 'publicada':
+      return 'upcoming';
+    case 'en_curso':
+      return 'upcoming';
+    case 'finalizada':
+      return 'completed';
+    case 'cancelada':
+      return 'cancelled';
+    default:
+      return 'upcoming';
+  }
+}
+
+type AlumnoExamen = {
+  id: string;
+  titulo: string;
+  fecha_inicio: string;
+  fecha_fin: string;
+  estado: 'programada' | 'publicada' | 'en_curso' | 'finalizada' | 'cancelada';
+  tiempo_examen: number;
+};
 
 export default function AlumnoInicioPage() {
-  const [groups, setGroups] = useState<AlumnoGroup[]>(groupsData);
+  const { grupos, loading: gruposLoading, error: gruposError, fetchGrupos } = useAlumnoGrupos();
   const [user, setUser] = useState<User | null>(null);
   const [userLoading, setUserLoading] = useState(true);
   const [showPerfilModal, setShowPerfilModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [selectedExam, setSelectedExam] = useState<{
+    id: string;
+    titulo: string;
+    fecha_inicio: string;
+    fecha_fin: string;
+    tiempo_examen: number;
+  } | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+  const [showGroupDetailModal, setShowGroupDetailModal] = useState(false);
   const router = useRouter();
 
-  // Obtener usuario desde el servidor (cookie HttpOnly)
+  useEffect(() => {
+    fetchGrupos();
+  }, [fetchGrupos]);
+
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -69,7 +105,6 @@ export default function AlumnoInicioPage() {
           });
         }
       } catch {
-        // Usuario no autenticado, el middleware redirigirá
       } finally {
         setUserLoading(false);
       }
@@ -105,16 +140,124 @@ export default function AlumnoInicioPage() {
     setShowPasswordModal(true);
   };
 
-  // Get next upcoming exam across all groups
+  const handleExamClick = (exam: Exam) => {
+    const grupo = groups.find(g => g.exams.some(e => e.id === exam.id));
+    const examenOriginal = grupo?.exams.find(e => e.id === exam.id);
+    if (examenOriginal) {
+      // Buscar la evaluación original en los datos de la API para obtener fecha_fin y tiempo_examen
+      const grupoOriginal = grupos.find(g => g.id === grupo?.id);
+      const evalOriginal = grupoOriginal?.examenes.find(e => e.id === exam.id);
+      if (evalOriginal) {
+        setSelectedExam({
+          id: evalOriginal.id,
+          titulo: evalOriginal.titulo,
+          fecha_inicio: evalOriginal.fecha_inicio,
+          fecha_fin: evalOriginal.fecha_fin,
+          tiempo_examen: evalOriginal.tiempo_examen,
+        });
+        setShowConfirmModal(true);
+      }
+    }
+  };
+
+  const handleConfirmExam = async () => {
+    if (!selectedExam) return;
+    try {
+      const res = await fetch(`/api/alumno/examenes/${selectedExam.id}/iniciar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.message || "Error al iniciar evaluación");
+        return;
+      }
+      setShowConfirmModal(false);
+      setSelectedExam(null);
+      router.push(`/alumno/examenes/${selectedExam.id}/rendir`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      alert(message);
+    }
+  };
+
+  const handleViewGroupDetail = (grupoId: string) => {
+    setSelectedGroupId(grupoId);
+    setShowGroupDetailModal(true);
+  };
+
+  const handleCloseGroupDetail = () => {
+    setShowGroupDetailModal(false);
+    setSelectedGroupId(null);
+  };
+
+  const groups = grupos.map(mapGrupoToAlumnoGroup);
   const allExams = groups.flatMap(g => g.exams);
   const nextUpcomingExam = allExams
     .filter(e => e.status === "upcoming")
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
+    .sort((a, b) => new Date(a.fecha_inicio_iso || a.date).getTime() - new Date(b.fecha_inicio_iso || b.date).getTime())[0];
 
   const navigationLinks = [
     { href: "/alumno/inicio", label: "Inicio", active: true },
-    { href: "/alumno/examenes", label: "Exámenes" },
+    { href: "/alumno/evaluaciones", label: "Evaluaciones" },
   ];
+
+  if (gruposLoading || userLoading) {
+    return (
+      <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
+        <BaseHeader
+          user={null}
+          role="ALUMNO"
+          navigationLinks={navigationLinks}
+          onProfile={handleProfile}
+          onChangePassword={handleChangePassword}
+          onLogout={handleLogout}
+          brandColor="purple"
+          isLoading={true}
+        />
+        <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex items-center justify-center">
+          <div className="animate-pulse space-y-4 w-full max-w-3xl">
+            <div className="h-8 bg-[var(--color-border)] rounded w-3/4" />
+            <div className="h-4 bg-[var(--color-border)] rounded w-1/2" />
+            <div className="h-4 bg-[var(--color-border)] rounded w-1/3" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[1, 2].map(i => (
+                <div key={i} className="h-40 bg-[var(--color-border)] rounded" />
+              ))}
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (gruposError) {
+    return (
+      <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
+        <BaseHeader
+          user={user}
+          role="ALUMNO"
+          navigationLinks={navigationLinks}
+          onProfile={handleProfile}
+          onChangePassword={handleChangePassword}
+          onLogout={handleLogout}
+          brandColor="purple"
+          isLoading={false}
+        />
+        <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex items-center justify-center">
+          <div className="text-center text-[var(--color-danger)]">
+            <p>Error al cargar grupos: {gruposError}</p>
+            <button
+              onClick={() => fetchGrupos()}
+              className="mt-4 px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg hover:opacity-90"
+            >
+              Reintentar
+            </button>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
@@ -145,13 +288,25 @@ export default function AlumnoInicioPage() {
 
           {/* Main Area */}
           <div className="flex-1 min-w-0 space-y-6">
-            {/* Examen por Empezar */}
+            {/* Evaluación por Empezar */}
             {nextUpcomingExam && (
               <UpcomingExamCard
                 subject={groups.find(g => g.exams.some(e => e.id === nextUpcomingExam.id))?.nombre || "Materia"}
                 unit={nextUpcomingExam.unit}
+                fecha_inicio={nextUpcomingExam.fecha_inicio_iso || ""}
+                fecha_fin={nextUpcomingExam.fecha_fin || ""}
+                tiempo_examen={nextUpcomingExam.tiempo_examen || 0}
                 questionCount={25}
-                onEnter={() => {}}
+                onEnter={() => handleExamClick(nextUpcomingExam)}
+                onViewDetails={() => {
+                  const group = groups.find(g => g.exams.some(e => e.id === nextUpcomingExam.id));
+                  if (group) {
+                    // Find the GroupCard and expand it, or navigate to evaluaciones
+                    // For now, we'll just scroll to the group
+                    const element = document.getElementById(`group-content-${group.id}`);
+                    element?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }
+                }}
               />
             )}
 
@@ -160,16 +315,26 @@ export default function AlumnoInicioPage() {
               <h2 className="font-semibold text-lg leading-relaxed text-[var(--color-text-primary)] mb-4">
                 Grupos
               </h2>
-              <div className="space-y-4 max-w-3xl">
-                {groups.map((group) => (
-                  <GroupCard
-                    key={group.id}
-                    group={group}
-                    variant="alumno"
-                    getSortedExams={getSortedExams}
-                  />
-                ))}
-              </div>
+              {groups.length === 0 ? (
+                <div className="bg-white border border-[var(--color-border)] rounded-xl p-8 text-center">
+                  <p className="font-normal text-sm leading-normal text-[var(--color-text-secondary)]">
+                    No estás inscrito en ningún grupo aún.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+                  {groups.map((group) => (
+                    <GroupCard
+                      key={group.id}
+                      group={group}
+                      variant="alumno"
+                      getSortedExams={getSortedExams}
+                      onExamClick={handleExamClick}
+                      onViewDetails={handleViewGroupDetail}
+                    />
+                  ))}
+                </div>
+              )}
             </section>
           </div>
         </div>
@@ -184,6 +349,21 @@ export default function AlumnoInicioPage() {
       <CambiarPasswordModal
         isOpen={showPasswordModal}
         onClose={() => setShowPasswordModal(false)}
+      />
+      <ExamConfirmModal
+        isOpen={showConfirmModal}
+        onClose={() => {
+          setShowConfirmModal(false);
+          setSelectedExam(null);
+        }}
+        exam={selectedExam!}
+        onConfirm={handleConfirmExam}
+      />
+      <GroupDetailModal
+        isOpen={showGroupDetailModal}
+        onClose={handleCloseGroupDetail}
+        grupoId={selectedGroupId!}
+        onExamClick={handleExamClick}
       />
     </div>
   );

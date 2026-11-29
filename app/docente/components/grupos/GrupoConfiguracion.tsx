@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Loader2, AlertCircle, CheckCircle } from "lucide-react";
+import { Select } from "@/components/ui";
 
 interface Grupo {
   id: string;
@@ -16,13 +17,14 @@ interface Grupo {
   institucion_id: string;
 }
 
+type NivelEstricto = 'permisivo' | 'estricto' | 'desactivado';
+
 interface Configuracion {
   id: string;
   grupo_id: string;
   permitir_revision: boolean;
-  mostrar_resultados_auto: boolean;
-  tiempo_limite_pregunta: number | null;
-  orden_aleatorio: boolean;
+  permitir_autoinscripcion: boolean;
+  nivel_estricto: NivelEstricto;
   creado_en: string;
   actualizado_en: string;
 }
@@ -32,35 +34,64 @@ interface GrupoConfiguracionProps {
   configuracion: Configuracion | null;
 }
 
+const categoriaOptions = [
+  { value: "Programación", label: "Programación" },
+  { value: "Sistemas", label: "Sistemas" },
+  { value: "Estructuras de Datos", label: "Estructuras de Datos" },
+  { value: "Bases de Datos", label: "Bases de Datos" },
+  { value: "Redes", label: "Redes" },
+  { value: "Inteligencia Artificial", label: "Inteligencia Artificial" },
+  { value: "Matemáticas", label: "Matemáticas" },
+  { value: "Física", label: "Física" },
+  { value: "Química", label: "Química" },
+  { value: "Otros", label: "Otros" },
+];
+
 const defaultConfig: Configuracion = {
   id: "",
   grupo_id: "",
   permitir_revision: true,
-  mostrar_resultados_auto: false,
-  tiempo_limite_pregunta: 60,
-  orden_aleatorio: false,
+  permitir_autoinscripcion: false,
+  nivel_estricto: 'permisivo',
   creado_en: "",
   actualizado_en: "",
 };
 
+interface FormData {
+  // Grupo fields
+  nombre: string;
+  codigo: string;
+  categoria: string;
+  descripcion: string;
+  activo: boolean;
+  // Configuracion fields
+  permitir_revision: boolean;
+  permitir_autoinscripcion: boolean;
+  nivel_estricto: NivelEstricto;
+}
+
 export default function GrupoConfiguracion({ grupo, configuracion: serverConfig }: GrupoConfiguracionProps) {
   const router = useRouter();
   const config = serverConfig || { ...defaultConfig, grupo_id: grupo.id };
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormData>({
+    // Grupo fields
+    nombre: grupo.nombre,
+    codigo: grupo.codigo,
+    categoria: grupo.categoria,
+    descripcion: grupo.descripcion || "",
+    activo: grupo.activo,
+    // Configuracion fields
     permitir_revision: config.permitir_revision,
-    mostrar_resultados_auto: config.mostrar_resultados_auto,
-    tiempo_limite_pregunta: config.tiempo_limite_pregunta?.toString() || "60",
-    orden_aleatorio: config.orden_aleatorio,
+    permitir_autoinscripcion: config.permitir_autoinscripcion,
+    nivel_estricto: config.nivel_estricto,
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
     if (type === "checkbox") {
       setFormData((prev) => ({ ...prev, [name]: (e.target as HTMLInputElement).checked }));
-    } else if (name === "tiempo_limite_pregunta") {
-      setFormData((prev) => ({ ...prev, [name]: value }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
@@ -74,10 +105,16 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
 
     try {
       const payload = {
+        // Grupo fields
+        nombre: formData.nombre.trim(),
+        codigo: formData.codigo.trim().toUpperCase(),
+        categoria: formData.categoria.trim(),
+        descripcion: formData.descripcion.trim() || null,
+        activo: formData.activo,
+        // Configuracion fields
         permitir_revision: formData.permitir_revision,
-        mostrar_resultados_auto: formData.mostrar_resultados_auto,
-        tiempo_limite_pregunta: parseInt(formData.tiempo_limite_pregunta) || 60,
-        orden_aleatorio: formData.orden_aleatorio,
+        permitir_autoinscripcion: formData.permitir_autoinscripcion,
+        nivel_estricto: formData.nivel_estricto,
       };
 
       const res = await fetch(`/api/docente/grupos/${grupo.id}/configuracion`, {
@@ -120,8 +157,9 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
 
       {/* Config form */}
       <form onSubmit={handleSubmit} className="bg-white border border-[#dedee8] rounded-xl overflow-hidden">
+        {/* Sección 1: Información del grupo (editable) */}
         <div className="p-4 border-b border-[#dedee8] bg-[#f6f6fa]">
-          <h2 className="font-semibold text-zinc-900">Opciones de evaluación</h2>
+          <h2 className="font-semibold text-zinc-900">Información del grupo</h2>
         </div>
         <div className="p-4 space-y-6">
           {message && (
@@ -139,6 +177,104 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
             </div>
           )}
 
+          {/* Nombre */}
+          <div className="py-3 border-b border-[#dedee8]">
+            <label htmlFor="nombre" className="block">
+              <p className="font-medium text-zinc-900">Nombre del grupo <span className="text-red-500">*</span></p>
+            </label>
+            <div className="mt-2">
+              <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                value={formData.nombre}
+                onChange={handleChange}
+                required
+                maxLength={100}
+                className="w-full max-w-md px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* Código */}
+          <div className="py-3 border-b border-[#dedee8]">
+            <label htmlFor="codigo" className="block">
+              <p className="font-medium text-zinc-900">Código <span className="text-red-500">*</span></p>
+              <p className="text-sm text-zinc-500">Identificador único del grupo (se convierte a mayúsculas)</p>
+            </label>
+            <div className="mt-2">
+              <input
+                type="text"
+                id="codigo"
+                name="codigo"
+                value={formData.codigo}
+                onChange={handleChange}
+                required
+                maxLength={20}
+                className="w-full max-w-xs px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors uppercase"
+              />
+            </div>
+          </div>
+
+          {/* Categoría */}
+          <div className="py-3 border-b border-[#dedee8]">
+            <Select
+              label="Categoría"
+              id="categoria"
+              name="categoria"
+              value={formData.categoria}
+              onChange={handleChange}
+              required
+              placeholder="Selecciona una categoría"
+              options={categoriaOptions}
+              className="w-full max-w-md"
+            />
+          </div>
+
+          {/* Descripción */}
+          <div className="py-3 border-b border-[#dedee8]">
+            <label htmlFor="descripcion" className="block">
+              <p className="font-medium text-zinc-900">Descripción</p>
+            </label>
+            <div className="mt-2">
+              <textarea
+                id="descripcion"
+                name="descripcion"
+                value={formData.descripcion}
+                onChange={handleChange}
+                rows={3}
+                className="w-full max-w-2xl px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors resize-y"
+                placeholder="Descripción opcional del grupo..."
+              />
+            </div>
+          </div>
+
+          {/* Activo */}
+          <div className="flex items-center justify-between py-3">
+            <div>
+              <p className="font-medium text-zinc-900">Grupo activo</p>
+              <p className="text-sm text-zinc-500">
+                Los estudiantes solo pueden ver y acceder a grupos activos
+              </p>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                name="activo"
+                checked={formData.activo}
+                onChange={handleChange}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#6543ab]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#6543ab]"></div>
+            </label>
+          </div>
+        </div>
+
+        {/* Sección 2: Opciones de evaluación */}
+        <div className="p-4 border-b border-[#dedee8] bg-[#f6f6fa]">
+          <h2 className="font-semibold text-zinc-900">Opciones de evaluación</h2>
+        </div>
+        <div className="p-4 space-y-6">
           {/* Permitir revisión */}
           <div className="flex items-center justify-between py-3 border-b border-[#dedee8]">
             <div>
@@ -159,19 +295,19 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
             </label>
           </div>
 
-          {/* Mostrar resultados automáticos */}
+          {/* Permitir autoinscripción */}
           <div className="flex items-center justify-between py-3 border-b border-[#dedee8]">
             <div>
-              <p className="font-medium text-zinc-900">Mostrar resultados automáticos</p>
+              <p className="font-medium text-zinc-900">Permitir autoinscripción</p>
               <p className="text-sm text-zinc-500">
-                Los estudiantes ven su calificación inmediata en preguntas cerradas al terminar el examen
+                Los estudiantes pueden inscribirse al grupo usando el código sin aprobación del docente
               </p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input
                 type="checkbox"
-                name="mostrar_resultados_auto"
-                checked={formData.mostrar_resultados_auto}
+                name="permitir_autoinscripcion"
+                checked={formData.permitir_autoinscripcion}
                 onChange={handleChange}
                 className="sr-only peer"
               />
@@ -179,45 +315,26 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
             </label>
           </div>
 
-          {/* Orden aleatorio */}
-          <div className="flex items-center justify-between py-3 border-b border-[#dedee8]">
-            <div>
-              <p className="font-medium text-zinc-900">Orden aleatorio de preguntas</p>
+          {/* Nivel de estrictez (antitrampa) */}
+          <div className="py-3 border-b border-[#dedee8]">
+            <label htmlFor="nivel_estricto" className="block">
+              <p className="font-medium text-zinc-900">Nivel de estrictez antitrampa</p>
               <p className="text-sm text-zinc-500">
-                Las preguntas se muestran en orden aleatorio para cada estudiante
-              </p>
-            </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                name="orden_aleatorio"
-                checked={formData.orden_aleatorio}
-                onChange={handleChange}
-                className="sr-only peer"
-              />
-              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#6543ab]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#6543ab]"></div>
-            </label>
-          </div>
-
-          {/* Tiempo límite por pregunta */}
-          <div className="py-3">
-            <label htmlFor="tiempo_limite_pregunta" className="block">
-              <p className="font-medium text-zinc-900">Tiempo límite por pregunta (segundos)</p>
-              <p className="text-sm text-zinc-500">
-                Tiempo máximo para responder cada pregunta. Dejar en 60 para el valor por defecto.
+                Controla la sensibilidad del sistema de detección de conductas sospechosas durante el examen
               </p>
             </label>
             <div className="mt-2">
-              <input
-                type="number"
-                id="tiempo_limite_pregunta"
-                name="tiempo_limite_pregunta"
-                value={formData.tiempo_limite_pregunta}
+              <select
+                id="nivel_estricto"
+                name="nivel_estricto"
+                value={formData.nivel_estricto}
                 onChange={handleChange}
-                min="10"
-                max="3600"
                 className="w-full max-w-xs px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors"
-              />
+              >
+                <option value="permisivo">Permisivo — Solo alertas básicas (cambio de pestaña prolongado)</option>
+                <option value="estricto">Estricto — Detección agresiva (patrones de pegado, inactividad, ritmo anómalo)</option>
+                <option value="desactivado">Desactivado — Sin monitoreo antifraude</option>
+              </select>
             </div>
           </div>
         </div>
@@ -250,54 +367,6 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
           </button>
         </div>
       </form>
-
-      {/* Info card */}
-      <div className="bg-white border border-[#dedee8] rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-[#dedee8] bg-[#f6f6fa]">
-          <h2 className="font-semibold text-zinc-900">Información del grupo</h2>
-        </div>
-        <div className="p-4 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Código</p>
-              <p className="font-mono text-base text-zinc-900 mt-1">{grupo.codigo}</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Categoría</p>
-              <p className="text-base text-zinc-900 mt-1">{grupo.categoria}</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Estado</p>
-              <p className="mt-1">
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                  grupo.activo
-                    ? "bg-[#e5f2e8] text-[#336647]"
-                    : "bg-[#fef2f2] text-[#ad3040]"
-                }`}>
-                  {grupo.activo ? "Activo" : "Inactivo"}
-                </span>
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Creado</p>
-              <p className="text-base text-zinc-900 mt-1">
-                {new Date(grupo.creado_en).toLocaleDateString("es-ES", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                })}
-              </p>
-            </div>
-          </div>
-
-          {grupo.descripcion && (
-            <div className="pt-4 border-t border-[#dedee8]">
-              <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Descripción</p>
-              <p className="text-base text-zinc-700 mt-1 whitespace-pre-wrap">{grupo.descripcion}</p>
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

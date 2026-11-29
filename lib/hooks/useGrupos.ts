@@ -25,6 +25,8 @@ export interface CreateGrupoDTO {
 
 export interface UpdateGrupoDTO {
   nombre?: string;
+  codigo?: string;
+  categoria?: string;
   descripcion?: string;
   activo?: boolean;
 }

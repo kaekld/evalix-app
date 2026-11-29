@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, Fragment, isValidElement, cloneElement } f
 import { X, ChevronDown } from "lucide-react";
 
 interface DropdownItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   disabled?: boolean;
   danger?: boolean;
   icon?: React.ReactNode;
@@ -36,7 +36,7 @@ export function DropdownSeparator({ className = "", ...props }: DropdownSeparato
 }
 
 interface DropdownTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   icon?: React.ReactNode;
 }
 
@@ -54,7 +54,7 @@ export function DropdownTrigger({ children, icon = <ChevronDown className="h-4 w
 }
 
 interface DropdownMenuProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
 }
 

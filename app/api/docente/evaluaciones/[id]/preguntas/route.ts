@@ -52,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     const body = await req.json();
-    const { tipo, enunciado, imagen_url, tiempo_segundos, orden, opciones } = body;
+    const { tipo, enunciado, imagen_url, tiempo_segundos, orden, opciones, codigo_inicial, editor_editable } = body;
 
     if (!tipo || !enunciado) {
       return NextResponse.json({ message: 'Tipo y enunciado son obligatorios' }, { status: 400 });
@@ -96,8 +96,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         imagen_url: imagen_url?.trim() || null,
         tiempo_segundos: tiempo_segundos || 60,
         orden: finalOrden,
+        codigo_inicial: codigo_inicial ? codigo_inicial.trim() : null,
+        editor_editable: editor_editable || false,
       })
-      .select('id, tipo, enunciado, imagen_url, tiempo_segundos, orden')
+      .select('id, tipo, enunciado, imagen_url, tiempo_segundos, orden, codigo_inicial, editor_editable')
       .single();
 
     if (pregError) {
@@ -131,6 +133,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     return NextResponse.json({
       ...pregunta,
+      codigo_inicial: pregunta.codigo_inicial,
+      editor_editable: pregunta.editor_editable,
       opciones: opcionesInsertadas,
     }, { status: 201 });
   } catch (err: unknown) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Pregunta } from "./types";
-import { Edit, Trash2, GripVertical, Image, Clock, Check } from "lucide-react";
+import { Edit, Trash2, GripVertical, Image, Clock, Check, Code, FileText, List } from "lucide-react";
 import { Button } from "@/components/ui";
 
 interface PreguntaCardProps {
@@ -12,6 +12,11 @@ interface PreguntaCardProps {
   onReorder?: (id: string, direction: "up" | "down") => void;
 }
 
+const TIPO_LABELS: Record<Pregunta["tipo"], { label: string; bg: string; text: string; icon: React.ReactNode }> = {
+  cerrada: { label: "Opción Única", bg: "bg-[#f0eafb]", text: "text-[#6543ab]", icon: <List className="h-3 w-3 mr-1" /> },
+  abierta: { label: "Respuesta Abierta", bg: "bg-[#e0f2fe]", text: "text-[#0369a1]", icon: <FileText className="h-3 w-3 mr-1" /> },
+};
+
 export default function PreguntaCard({
   pregunta,
   index,
@@ -19,6 +24,10 @@ export default function PreguntaCard({
   onDelete,
   onReorder,
 }: PreguntaCardProps) {
+  const tipoInfo = TIPO_LABELS[pregunta.tipo] || TIPO_LABELS.cerrada;
+  const tieneEditor = !!pregunta.codigoInicial || !!pregunta.editorEditable;
+  const esEditable = pregunta.editorEditable;
+
   return (
     <div className="bg-white border border-[#dedee8] rounded-xl p-4 transition-shadow hover:shadow-md">
       <div className="flex items-start gap-3">
@@ -26,27 +35,42 @@ export default function PreguntaCard({
         <div className="flex flex-col items-center text-[#747487]">
           <span className="font-mono text-lg font-semibold">{index + 1}</span>
           {onReorder && (
-            <button
-              onClick={() => onReorder(pregunta.id, "up")}
-              disabled={index === 0}
-              className="p-1 text-[#747487] hover:text-[#232334] hover:bg-[#f6f6fa] rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1"
-              aria-label="Mover arriba"
-            >
-              <GripVertical className="h-4 w-4 rotate-90" />
-            </button>
+            <>
+              <button
+                onClick={() => onReorder(pregunta.id, "up")}
+                disabled={index === 0}
+                className="p-1 text-[#747487] hover:text-[#232334] hover:bg-[#f6f6fa] rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-1"
+                aria-label="Mover arriba"
+              >
+                <GripVertical className="h-4 w-4 rotate-90" />
+              </button>
+              <button
+                onClick={() => onReorder(pregunta.id, "down")}
+                className="p-1 text-[#747487] hover:text-[#232334] hover:bg-[#f6f6fa] rounded transition-colors"
+                aria-label="Mover abajo"
+              >
+                <GripVertical className="h-4 w-4 rotate-90" />
+              </button>
+            </>
           )}
         </div>
 
         {/* Question content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#f0eafb] text-[#6543ab]">
-              Cerrada
+          <div className="flex items-center gap-2 mb-2 flex-wrap">
+            <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${tipoInfo.bg} ${tipoInfo.text}`}>
+              {tipoInfo.icon} {tipoInfo.label}
             </span>
             {pregunta.imagenUrl && (
               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#e0f2fe] text-[#0369a1]">
                 {/* eslint-disable-next-line jsx-a11y/alt-text -- Lucide icon, not an image */}
                 <Image className="h-3 w-3 mr-1" aria-hidden="true" /> Imagen
+              </span>
+            )}
+            {tieneEditor && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#fef3c7] text-[#b45309]">
+                <Code className="h-3 w-3 mr-1" />
+                Editor de código {esEditable ? "(editable)" : "(solo lectura)"}
               </span>
             )}
             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#f6f6fa] text-[#747487]">
@@ -80,6 +104,10 @@ export default function PreguntaCard({
                 </div>
               ))}
             </div>
+          )}
+
+          {pregunta.tipo === "abierta" && !tieneEditor && (
+            <p className="text-xs text-[#747487] ml-2">Respuesta de texto libre</p>
           )}
         </div>
 
