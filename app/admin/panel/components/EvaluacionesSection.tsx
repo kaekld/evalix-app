@@ -1,0 +1,230 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Loader2, AlertCircle, Search, FolderOpen, FileText, Clock, Users, AlertTriangle } from "lucide-react";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui";
+import { Badge, StatusBadge } from "@/components/ui";
+import { Button } from "@/components/ui";
+import { Input } from "@/components/ui";
+import { Select } from "@/components/ui";
+
+interface Evaluacion {
+  id: string;
+  titulo: string;
+  descripcion: string | null;
+  fecha_inicio: string;
+  fecha_fin: string;
+  tiempo_examen: number;
+  orden_aleatorio: boolean;
+  grupo_nombre: string;
+  docente_nombre: string;
+  institucion_nombre: string;
+  creado_en: string;
+  preguntas_count: number;
+  intentos_count: number;
+  estado: "programada" | "activa" | "finalizada";
+}
+
+interface InstitucionSimple {
+  id: string;
+  nombre: string;
+}
+
+const ESTADO_LABELS: Record<string, string> = {
+  programada: "Programada",
+  activa: "Activa",
+  finalizada: "Finalizada",
+};
+
+const ESTADO_COLORS: Record<string, string> = {
+  programada: "bg-blue-100 text-blue-700",
+  activa: "bg-green-100 text-green-700",
+  finalizada: "bg-gray-100 text-gray-700",
+};
+
+export default function EvaluacionesSection() {
+  const [evaluaciones, setEvaluaciones] = useState<Evaluacion[]>([]);
+  const [instituciones, setInstituciones] = useState<InstitucionSimple[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [institucionFilter, setInstitucionFilter] = useState<string>("all");
+  const [estadoFilter, setEstadoFilter] = useState<string>("all");
+
+  const fetchData = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [evalsRes, instsRes] = await Promise.all([
+        fetch(`/api/admin/evaluaciones?search=${encodeURIComponent(search)}&institucion_id=${institucionFilter}`),
+        fetch("/api/admin/instituciones-simple"),
+      ]);
+      if (!evalsRes.ok) {
+        const data = await evalsRes.json();
+        throw new Error(data.message || "Error al cargar evaluaciones");
+      }
+      if (!instsRes.ok) {
+        const data = await instsRes.json();
+        throw new Error(data.message || "Error al cargar instituciones");
+      }
+      const evalsData = await evalsRes.json();
+      const instsData = await instsRes.json();
+      setEvaluaciones(evalsData);
+      setInstituciones(instsData);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Error al cargar datos");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [search, institucionFilter]);
+
+  const filteredEvaluaciones = evaluaciones.filter((e) => {
+    if (estadoFilter !== "all" && e.estado !== estadoFilter) return false;
+    return true;
+  });
+
+  const formatDateTime = (iso: string) => {
+    return new Date(iso).toLocaleString("es-ES", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const formatDuration = (minutos: number) => {
+    if (minutos < 60) return `${minutos} min`;
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return m > 0 ? `${h}h ${m}min` : `${h}h`;
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-orange-600" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header with filters */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-[var(--color-text-primary)]">Evaluaciones</h2>
+          <p className="text-[var(--color-text-secondary)] mt-1">Vista global de todos los exámenes del sistema</p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+          <div className="flex gap-2 flex-wrap">
+            <div className="relative w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)]" />
+              <Input
+                placeholder="Buscar por título..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select
+              value={institucionFilter}
+              onValueChange={setInstitucionFilter}
+              options={[{ value: "all", label: "Todas las instituciones" }, ...instituciones.map((i) => ({ value: i.id, label: i.nombre }))]}
+              className="w-56"
+            />
+            <Select
+              value={estadoFilter}
+              onValueChange={setEstadoFilter}
+              options={[
+                { value: "all", label: "Todos los estados" },
+                { value: "programada", label: "Programadas" },
+                { value: "activa", label: "Activas" },
+                { value: "finalizada", label: "Finalizadas" },
+              ]}
+              className="w-40"
+            />
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 flex items-center gap-2">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {/* Evaluaciones table */}
+      <div className="bg-white rounded-xl border border-[var(--color-border)] overflow-hidden">
+        <Table striped hoverable>
+          <TableHeader>
+            <TableRow>
+              <TableHead style={{ width: "300px" }}>Evaluación</TableHead>
+              <TableHead>Grupo / Docente</TableHead>
+              <TableHead>Institución</TableHead>
+              <TableHead>Fechas</TableHead>
+              <TableHead>Duración</TableHead>
+              <TableHead>Preguntas</TableHead>
+              <TableHead>Intentos</TableHead>
+              <TableHead>Estado</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredEvaluaciones.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} className="px-6 py-12 text-center text-[var(--color-text-secondary)]">
+                  No hay evaluaciones registradas
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredEvaluaciones.map((e) => (
+                <TableRow key={e.id}>
+                  <TableCell>
+                    <div>
+                      <p className="font-medium text-[var(--color-text-primary)] truncate max-w-xs" title={e.titulo}>{e.titulo}</p>
+                      {e.descripcion && (
+                        <p className="text-sm text-[var(--color-text-secondary)] truncate max-w-xs" title={e.descripcion}>{e.descripcion}</p>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div>
+                      <p className="font-medium text-[var(--color-text-primary)]">{e.grupo_nombre}</p>
+                      <p className="text-sm text-[var(--color-text-secondary)]">{e.docente_nombre}</p>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-[var(--color-text-secondary)]">{e.institucion_nombre}</TableCell>
+                  <TableCell className="text-[var(--color-text-secondary)] text-sm">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-[var(--color-text-muted)]" />
+                        <span>Inicio: {formatDateTime(e.fecha_inicio)}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-[var(--color-text-muted)]" />
+                        <span>Fin: {formatDateTime(e.fecha_fin)}</span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-[var(--color-text-secondary)]">{formatDuration(e.tiempo_examen)}</TableCell>
+                  <TableCell className="text-[var(--color-text-secondary)]">{e.preguntas_count}</TableCell>
+                  <TableCell className="text-[var(--color-text-secondary)]">{e.intentos_count}</TableCell>
+                  <TableCell>
+                    <Badge variant="default" className={ESTADO_COLORS[e.estado]}>
+                      {ESTADO_LABELS[e.estado]}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}

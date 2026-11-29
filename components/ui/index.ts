@@ -1,5 +1,7 @@
 export { Button, type ButtonProps } from "./Button";
-export { Input, Textarea, Select, type InputProps, type TextareaProps, type SelectProps } from "./Input";
+export { Input, Textarea, type InputProps, type TextareaProps } from "./Input";
+export { Select } from "./Select";
+export type { SelectProps } from "./Select";
 export { Modal, ModalHeader, ModalFooter, type ModalProps } from "./Modal";
 export { Badge, StatusBadge, type BadgeProps, type StatusBadgeProps } from "./Badge";
 export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "./Card";
