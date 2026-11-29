@@ -210,10 +210,10 @@ export default function ResultModal({
               <div className="flex items-center gap-3">
                 <AlertCircle className="w-6 h-6 text-red-500 flex-shrink-0" />
                 <div>
-                  <p className="font-medium text-red-700">Calificación no publicada aún</p>
+                  <p className="font-medium text-red-700">Resultados aún no revisados</p>
                   <p className="text-sm text-red-600 mt-1">
-                    El docente aún no ha publicado las calificaciones de esta evaluación.
-                    Recibirás una notificación cuando estén disponibles.
+                    El docente aún no ha calificado esta evaluación.
+                    Podrás consultar tu resultado cuando las calificaciones sean publicadas.
                   </p>
                 </div>
               </div>

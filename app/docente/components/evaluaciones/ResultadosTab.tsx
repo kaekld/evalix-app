@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Search, ChevronDown, ChevronUp, FileText, Send, CheckCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Search, ChevronDown, ChevronUp, FileText, Send } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { Pregunta } from "./types";
 import { RespuestaPreguntaCard } from "./RespuestaPreguntaCard";
@@ -66,9 +66,8 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
     const [sortField, setSortField] = useState<keyof IntentoResumen>("iniciado_en");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [selectedIntento, setSelectedIntento] = useState<IntentoResumen | null>(null);
-  const [calificacionesPublicadas, setCalificacionesPublicadas] = useState(false);
-  const [publicandoCalificaciones, setPublicandoCalificaciones] = useState(false);
-  
+  const [publicada, setPublicada] = useState(false);
+  const [publicando, setPublicando] = useState(false);
   const fetchIntentos = useCallback(async () => {
     setLoading(true);
     try {
@@ -87,42 +86,38 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
     fetchIntentos();
   }, [fetchIntentos]);
 
-  // Fetch publication status
-  const fetchPublicacionStatus = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/publicar-calificaciones`);
-      if (!res.ok) throw new Error("Error al verificar estado de publicaci\u00f3n");
-      const data = await res.json();
-      setCalificacionesPublicadas(data.evaluacion_calificacion?.publicada || false);
-    } catch (err) {
-      console.error(err);
-    }
+  useEffect(() => {
+    const fetchEstadoPublicacion = async () => {
+      try {
+        const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/publicar-calificaciones`);
+        if (!res.ok) return;
+        const data = await res.json();
+        setPublicada(Boolean(data.evaluacion_calificacion?.publicada));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchEstadoPublicacion();
   }, [evaluacionId]);
 
-  // Publish grades
-  const handlePublicarCalificaciones = useCallback(async () => {
-    setPublicandoCalificaciones(true);
+  const handlePublicarCalificaciones = async () => {
+    if (!confirm("¿Publicar las calificaciones? Los alumnos podrán ver sus resultados.")) return;
+    setPublicando(true);
     try {
       const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/publicar-calificaciones`, {
         method: "POST",
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Error al publicar calificaciones");
-      }
-      await fetchPublicacionStatus();
-      alert("Calificaciones publicadas correctamente. Los alumnos ya pueden ver sus notas.");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Error al publicar las calificaciones");
+      setPublicada(true);
+      alert("Calificaciones publicadas correctamente. Los alumnos ya pueden ver sus resultados.");
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Error desconocido";
       alert(message);
     } finally {
-      setPublicandoCalificaciones(false);
+      setPublicando(false);
     }
-  }, [evaluacionId, fetchPublicacionStatus]);
-
-  useEffect(() => {
-    fetchPublicacionStatus();
-  }, [fetchPublicacionStatus]);
+  };
 
   // Compute scores and telemetry summary per intento
   const enrichedIntentos = intentos.map((intento) => {
@@ -281,23 +276,23 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
             />
           </div>
         </div>
+
         <div className="flex items-center gap-3">
-          {!calificacionesPublicadas && enrichedIntentos.filter(i => i.estado === "completado").length > 0 && (
-            <Button 
-              variant="primary" 
-              size="sm" 
-              icon={<Send className="h-4 w-4" />}
-              onClick={handlePublicarCalificaciones}
-              disabled={publicandoCalificaciones}
-            >
-              {publicandoCalificaciones ? "Publicando..." : "Publicar calificaciones"}
-            </Button>
-          )}
-          {calificacionesPublicadas && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-green-50 text-green-700 border border-green-200">
-              <CheckCheck className="h-4 w-4" />
-              Calificaciones publicadas
+          {publicada && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+              <CheckCircle className="h-3.5 w-3.5" /> Calificaciones publicadas
             </span>
+          )}
+          {enrichedIntentos.some((i) => i.estado === "completado") && (
+            <Button
+              variant={publicada ? "outline" : "primary"}
+              size="sm"
+              onClick={handlePublicarCalificaciones}
+              loading={publicando}
+              icon={<Send className="h-4 w-4" />}
+            >
+              {publicada ? "Actualizar calificaciones" : "Publicar calificaciones"}
+            </Button>
           )}
         </div>
       </div>
