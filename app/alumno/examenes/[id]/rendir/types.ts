@@ -1,6 +1,6 @@
 export interface Pregunta {
   id: string;
-  tipo: "cerrada" | "abierta";
+  tipo: "cerrada" | "abierta" | "codigo";
   enunciado: string;
   imagen_url: string | null;
   tiempo_segundos: number;

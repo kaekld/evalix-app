@@ -100,29 +100,9 @@ export async function POST(
         console.error('Error insertando telemetría:', telemetriaError);
       }
 
-      // 2. Mantener examen_incidente para alertas/estado (backward compat)
-      const incidentes = eventosValidos.map((e: any) => ({
-        intento_id: intento.id,
-        tipo: e.type,
-        severidad: severidadPorTipo[e.type] || 'media',
-        detalle: {
-          timestamp: e.timestamp || new Date().toISOString(),
-          pregunta_id: e.pregunta_id,
-          ...e.data,
-        },
-      }));
-
-      const { error: incidenteError } = await supabase
-        .from('examen_incidente')
-        .insert(incidentes);
-
-      if (incidenteError) {
-        console.error('Error insertando incidentes:', incidenteError);
-      }
-
       // Si hay eventos críticos, marcar intento como incidencia
       const tiposCriticos = ['paste', 'fullscreen_exit', 'connection_lost', 'copy_attempt', 'devtools_open'];
-      const tieneCritico = incidentes.some(i => tiposCriticos.includes(i.tipo));
+      const tieneCritico = telemetria.some(i => tiposCriticos.includes(i.evento_type));
       if (tieneCritico && intento.estado === 'en_curso') {
         await supabase
           .from('examen_intento')

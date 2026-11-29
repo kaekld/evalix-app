@@ -15,6 +15,7 @@ interface PreguntaCardProps {
 const TIPO_LABELS: Record<Pregunta["tipo"], { label: string; bg: string; text: string; icon: React.ReactNode }> = {
   cerrada: { label: "Opción Única", bg: "bg-[#f0eafb]", text: "text-[#6543ab]", icon: <List className="h-3 w-3 mr-1" /> },
   abierta: { label: "Respuesta Abierta", bg: "bg-[#e0f2fe]", text: "text-[#0369a1]", icon: <FileText className="h-3 w-3 mr-1" /> },
+  codigo: { label: "Solo Código", bg: "bg-[#fef3c7]", text: "text-[#b45309]", icon: <Code className="h-3 w-3 mr-1" /> },
 };
 
 export default function PreguntaCard({

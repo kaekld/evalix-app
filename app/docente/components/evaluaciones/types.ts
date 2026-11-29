@@ -30,7 +30,7 @@ export interface PreguntaParte {
 export interface Pregunta {
   id: string;
   evaluacionId: string;
-  tipo: "cerrada" | "abierta";
+  tipo: "cerrada" | "abierta" | "codigo";
   enunciado: string;
   imagenUrl?: string;
   tiempoSegundos: number;
@@ -56,7 +56,7 @@ export interface OpcionInput {
 }
 
 export interface PreguntaInput {
-  tipo: "cerrada" | "abierta";
+  tipo: "cerrada" | "abierta" | "codigo";
   enunciado: string;
   imagen_url?: string;
   tiempo_segundos: number;
@@ -159,7 +159,7 @@ export interface RespuestaCalificada {
   pregunta_id: string;
   pregunta_orden: number;
   pregunta_enunciado: string;
-  pregunta_tipo: "cerrada" | "abierta";
+  pregunta_tipo: "cerrada" | "abierta" | "codigo";
   respuesta_alumno: string | null;
   codigo_respuesta: string | null;
   opcion_seleccionada_id: string | null;

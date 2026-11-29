@@ -32,7 +32,7 @@ export default function PreguntaForm({
   initialData,
   isLoading = false,
 }: PreguntaFormProps) {
-  const [tipo, setTipo] = useState<"cerrada" | "abierta">("cerrada");
+  const [tipo, setTipo] = useState<"cerrada" | "abierta" | "codigo">("cerrada");
   const [enunciado, setEnunciado] = useState("");
   const [tiempoSegundos, setTiempoSegundos] = useState(60);
   const [imagenUrl, setImagenUrl] = useState("");
@@ -54,14 +54,15 @@ export default function PreguntaForm({
   useEffect(() => {
     if (!isOpen) return;
     if (initialData) {
-      const hasEditor = !!initialData.codigoInicial || !!initialData.editorEditable;
+      const isCodigoType = initialData.tipo === "codigo";
+      const hasEditor = isCodigoType || !!initialData.codigoInicial || !!initialData.editorEditable;
       setTipo(initialData.tipo);
       setEnunciado(initialData.enunciado);
       setTiempoSegundos(initialData.tiempoSegundos ?? 60);
       setImagenUrl(initialData.imagenUrl || "");
       setCodigoInicial(initialData.codigoInicial || "");
       setConEditor(hasEditor);
-      setEditorEditable(hasEditor && !!initialData.editorEditable);
+      setEditorEditable(isCodigoType || (hasEditor && !!initialData.editorEditable));
       setOpciones(getInitialOpciones(initialData));
     } else {
       setTipo("cerrada");
@@ -80,11 +81,21 @@ export default function PreguntaForm({
 
   // Disable editorEditable when conEditor is unchecked by user
   const handleConEditorChange = useCallback((checked: boolean) => {
+    // For "codigo" type, conEditor is always true
+    if (tipo === "codigo") return;
     setConEditor(checked);
     if (!checked) {
       setEditorEditable(false);
     }
-  }, []);
+  }, [tipo]);
+
+  // Auto-set conEditor and editorEditable to true for "codigo" type (required)
+  useEffect(() => {
+    if (tipo === "codigo") {
+      setConEditor(true);
+      setEditorEditable(true);
+    }
+  }, [tipo]);
 
   const clearError = useCallback((field: string) => {
     setErrors((prev) => {
@@ -133,6 +144,10 @@ export default function PreguntaForm({
       });
       if (correctCount === 0) newErrors.correcta = "Debe haber al menos una respuesta correcta";
       if (correctCount > 1) newErrors.correcta = "Solo una respuesta correcta permitida";
+    }
+
+    if (tipo === "codigo" && !conEditor) {
+      newErrors.conEditor = "Las preguntas de solo código requieren editor de código";
     }
 
     if (conEditor && codigoInicial.length > 50000) {
@@ -236,11 +251,12 @@ export default function PreguntaForm({
             label="Tipo de pregunta"
             id="tipo"
             value={tipo}
-            onChange={(e) => setTipo(e.target.value as "cerrada" | "abierta")}
+            onChange={(e) => setTipo(e.target.value as "cerrada" | "abierta" | "codigo")}
             disabled={isLoading}
             options={[
               { value: "cerrada", label: "Opción única (calificación automática)" },
               { value: "abierta", label: "Respuesta abierta (revisión manual)" },
+              { value: "codigo", label: "Solo código (Monaco Editor, revisión manual)" },
             ]}
           />
         </div>
@@ -249,19 +265,23 @@ export default function PreguntaForm({
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
-              checked={conEditor}
+              checked={conEditor || tipo === "codigo"}
               onChange={(e) => handleConEditorChange(e.target.checked)}
-              disabled={isLoading}
+              disabled={isLoading || tipo === "codigo"}
               className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
             />
-            <span className="text-sm font-medium text-[#232334]">Incluir editor de código</span>
+            <span className="text-sm font-medium text-[#232334]">
+              {tipo === "codigo" ? "Editor de código (requerido para preguntas de solo código)" : "Incluir editor de código"}
+            </span>
             <Code className="h-4 w-4 text-[#747487]" />
           </label>
           <p className="text-xs text-[#747487] ml-6">
-            El docente puede proporcionar código inicial que el alumno verá. Telemetría: paste, typing, copy.
+            {tipo === "codigo"
+              ? "El alumno responderá exclusivamente con código en el editor Monaco. Telemetría: paste, typing, copy."
+              : "El docente puede proporcionar código inicial que el alumno verá. Telemetría: paste, typing, copy."}
           </p>
 
-          {conEditor && (
+          {(conEditor || tipo === "codigo") && (
             <>
               <Textarea
                 label="Código inicial (opcional)"
@@ -278,19 +298,29 @@ export default function PreguntaForm({
                 className="font-mono text-sm"
               />
 
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={editorEditable}
-                  onChange={(e) => setEditorEditable(e.target.checked)}
-                  disabled={isLoading}
-                  className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
-                />
-                <span className="text-sm font-medium text-[#232334]">Editable por el alumno</span>
-              </label>
-              <p className="text-xs text-[#747487] ml-6">
-                Si está activo, el alumno podrá modificar el código y enviarlo junto con su respuesta (opción única o texto libre).
-              </p>
+              {tipo !== "codigo" && (
+                <>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editorEditable}
+                      onChange={(e) => setEditorEditable(e.target.checked)}
+                      disabled={isLoading}
+                      className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
+                    />
+                    <span className="text-sm font-medium text-[#232334]">Editable por el alumno</span>
+                  </label>
+                  <p className="text-xs text-[#747487] ml-6">
+                    Si está activo, el alumno podrá modificar el código y enviarlo como su respuesta.
+                  </p>
+                </>
+              )}
+              {tipo === "codigo" && (
+                <p className="text-xs text-[#336647] ml-6 flex items-center gap-1">
+                  <span className="w-4 h-4 flex items-center justify-center rounded-full bg-[#336647] text-white text-[10px]">✓</span>
+                  Editable por el alumno: <strong>Sí (requerido para preguntas de solo código)</strong>
+                </p>
+              )}
             </>
           )}
         </div>
@@ -311,6 +341,12 @@ export default function PreguntaForm({
             error={errors.tiempo}
           />
         </div>
+
+        {tipo === "cerrada" && (
+          <div className="space-y-3">
+            <p className="text-xs text-[#747487]">Mínimo 2 opciones, máximo 6</p>
+          </div>
+        )}
 
         {tipo === "cerrada" && (
           <div className="space-y-3">

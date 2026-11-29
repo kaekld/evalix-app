@@ -74,6 +74,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       }
     }
 
+    if (tipo === 'codigo') {
+      if (!editor_editable) {
+        return NextResponse.json({ message: 'Las preguntas de solo código requieren editor_editable=true' }, { status: 400 });
+      }
+    }
+
     // Get next order if not provided
     let finalOrden = orden;
     if (finalOrden === undefined || finalOrden === null) {

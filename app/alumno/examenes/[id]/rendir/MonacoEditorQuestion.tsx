@@ -74,16 +74,19 @@ export function MonacoEditorQuestion({
     if (parteId && onSave) {
       onSave(parteId, code, tiempoSegundos, []);
     } else {
+      // Para preguntas de solo código, el código es la respuesta principal
+      const esSoloCodigo = pregunta.tipo === "codigo";
       const newRespuestas = { ...intento.respuestas };
       newRespuestas[pregunta.id] = {
-        respuesta: code,
+        respuesta: esSoloCodigo ? "" : code,
+        codigo_respuesta: esSoloCodigo ? code : undefined,
         tiempo_segundos: tiempoSegundos,
         eventos: [],
         respondida_en: new Date().toISOString(),
       };
       setIntento((prev) => ({ ...prev, respuestas: newRespuestas }));
     }
-  }, [readOnly, parteId, onSave, pregunta.id, code, tiempoSegundos, setIntento, intento]);
+  }, [readOnly, parteId, onSave, pregunta.id, pregunta.tipo, code, tiempoSegundos, setIntento, intento]);
 
   const handleEditorMount = useCallback((editor: any) => {
     editorRef.current = editor;

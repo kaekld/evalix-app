@@ -18,6 +18,16 @@ export function QuestionRenderer({ pregunta, respuestaActual }: QuestionRenderer
   // Obtener código guardado si existe
   const codigoGuardado = intento.respuestas[pregunta.id]?.codigo_respuesta;
 
+  // Tipo "codigo": solo editor Monaco, la respuesta ES el código
+  if (pregunta.tipo === "codigo") {
+    return (
+      <MonacoEditorQuestion
+        pregunta={pregunta}
+        respuestaActual={codigoGuardado ?? pregunta.codigo_inicial ?? ""}
+      />
+    );
+  }
+
   // Si tiene editor de código Y es editable, usar CombinedQuestion
   if (pregunta.has_code_editor && pregunta.editor_editable) {
     return (
@@ -57,7 +67,7 @@ export function QuestionRenderer({ pregunta, respuestaActual }: QuestionRenderer
     default:
       return (
         <div className="text-[var(--color-danger)] text-sm">
-          Tipo de pregunta no soportado: {(pregunta as any).tipo}
+          Tipo de pregunta no soportado: {pregunta.tipo}
         </div>
       );
   }

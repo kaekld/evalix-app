@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { X, Bell, Check } from "lucide-react";
+import { X, Check } from "lucide-react";
 import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, DropdownSeparator } from "./Dropdown";
-import { NotificationBell } from "./NotificationBell";
 import { Button } from "./Button";
 
 export type UserRole = "ALUMNO" | "DOCENTE" | "ADMINISTRADOR";
@@ -147,9 +146,6 @@ export function BaseHeader({
                 )}
               </svg>
             </button>
-
-            {/* Notification Bell */}
-            <NotificationBell />
 
             {/* User menu */}
             <Dropdown

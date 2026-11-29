@@ -190,18 +190,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: error.message }, { status: 400 });
     }
 
-    await supabase
-      .from('solicitud_revision')
-      .update({ 
-        estado: 'resuelta', 
-        resuelto_en: new Date().toISOString(),
-        resuelto_por: docenteId 
-      })
-      .eq('intento_id', intento_id)
-      .eq('pregunta_id', pregunta_id)
-      .eq('pregunta_parte_id', pregunta_parte_id ?? null)
-      .in('estado', ['pendiente', 'en_revision']);
-
     return NextResponse.json({ calificacion });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Error interno';

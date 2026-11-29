@@ -22,7 +22,6 @@ type NivelEstricto = 'permisivo' | 'estricto' | 'desactivado';
 interface Configuracion {
   id: string;
   grupo_id: string;
-  permitir_revision: boolean;
   permitir_autoinscripcion: boolean;
   nivel_estricto: NivelEstricto;
   creado_en: string;
@@ -50,7 +49,6 @@ const categoriaOptions = [
 const defaultConfig: Configuracion = {
   id: "",
   grupo_id: "",
-  permitir_revision: true,
   permitir_autoinscripcion: false,
   nivel_estricto: 'permisivo',
   creado_en: "",
@@ -65,7 +63,6 @@ interface FormData {
   descripcion: string;
   activo: boolean;
   // Configuracion fields
-  permitir_revision: boolean;
   permitir_autoinscripcion: boolean;
   nivel_estricto: NivelEstricto;
 }
@@ -81,7 +78,6 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
     descripcion: grupo.descripcion || "",
     activo: grupo.activo,
     // Configuracion fields
-    permitir_revision: config.permitir_revision,
     permitir_autoinscripcion: config.permitir_autoinscripcion,
     nivel_estricto: config.nivel_estricto,
   });
@@ -112,7 +108,6 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
         descripcion: formData.descripcion.trim() || null,
         activo: formData.activo,
         // Configuracion fields
-        permitir_revision: formData.permitir_revision,
         permitir_autoinscripcion: formData.permitir_autoinscripcion,
         nivel_estricto: formData.nivel_estricto,
       };
@@ -275,26 +270,6 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
           <h2 className="font-semibold text-zinc-900">Opciones de evaluación</h2>
         </div>
         <div className="p-4 space-y-6">
-          {/* Permitir revisión */}
-          <div className="flex items-center justify-between py-3 border-b border-[#dedee8]">
-            <div>
-              <p className="font-medium text-zinc-900">Permitir solicitud de revisión</p>
-              <p className="text-sm text-zinc-500">
-                Los estudiantes pueden solicitar revisión de sus respuestas abiertas después de la calificación
-              </p>
-            </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                name="permitir_revision"
-                checked={formData.permitir_revision}
-                onChange={handleChange}
-                className="sr-only peer"
-              />
-              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#6543ab]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#6543ab]"></div>
-            </label>
-          </div>
-
           {/* Permitir autoinscripción */}
           <div className="flex items-center justify-between py-3 border-b border-[#dedee8]">
             <div>

@@ -147,7 +147,7 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
             </div>
             <p className="font-medium text-sm text-[#232334]">{respuesta.pregunta_enunciado}</p>
             <p className="text-xs text-[#747487] mt-1">
-              Tipo: {respuesta.pregunta_tipo === "cerrada" ? "Opción única" : "Abierta"} • Tiempo: {formatoTiempo(respuesta.tiempo_segundos)}
+              Tipo: {respuesta.pregunta_tipo === "cerrada" ? "Opción única" : respuesta.pregunta_tipo === "codigo" ? "Solo código" : "Abierta"} • Tiempo: {formatoTiempo(respuesta.tiempo_segundos)}
             </p>
           </div>
 
@@ -202,6 +202,16 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
                 </pre>
               </div>
             )}
+          </div>
+        ) : respuesta.pregunta_tipo === "codigo" ? (
+          <div className="space-y-3">
+            <div className={`p-3 ${theme.answerBg} border ${theme.answerBorder} rounded-lg min-h-[60px]`}>
+              {respuesta.codigo_respuesta ? (
+                <pre className={`text-sm whitespace-pre-wrap font-mono ${theme.textPrimary}`}>{respuesta.codigo_respuesta}</pre>
+              ) : (
+                <p className={`text-sm italic ${theme.textSecondary}`}>No respondida</p>
+              )}
+            </div>
           </div>
         ) : (
           <div className="space-y-3">

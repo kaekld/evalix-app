@@ -94,7 +94,6 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       descripcion,
       activo,
       // Grupo configuracion fields
-      permitir_revision,
       permitir_autoinscripcion,
       nivel_estricto,
     } = body;
@@ -148,7 +147,6 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     // Upsert grupo_configuracion
     const configUpdates: Record<string, boolean | string | null> = {};
-    if (permitir_revision !== undefined) configUpdates.permitir_revision = permitir_revision;
     if (permitir_autoinscripcion !== undefined) configUpdates.permitir_autoinscripcion = permitir_autoinscripcion;
     if (nivel_estricto !== undefined) configUpdates.nivel_estricto = nivel_estricto;
 

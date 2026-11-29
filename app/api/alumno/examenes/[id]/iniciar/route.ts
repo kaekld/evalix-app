@@ -143,12 +143,13 @@ export async function POST(
     const preguntas = (evaluacion.pregunta || [])
       .sort((a, b) => a.orden - b.orden)
       .map((p: any) => {
-        const tieneEditor = !!p.codigo_inicial || !!p.editor_editable;
-        const esEditable = p.editor_editable && tieneEditor;
+        const isCodigoType = p.tipo === "codigo";
+        const tieneEditor = isCodigoType || !!p.codigo_inicial || !!p.editor_editable;
+        const esEditable = isCodigoType || (p.editor_editable && tieneEditor);
 
         return {
           id: p.id,
-          tipo: p.tipo, // "cerrada" | "abierta"
+          tipo: p.tipo, // "cerrada" | "abierta" | "codigo"
           enunciado: p.enunciado,
           imagen_url: p.imagen_url,
           tiempo_segundos: p.tiempo_segundos,

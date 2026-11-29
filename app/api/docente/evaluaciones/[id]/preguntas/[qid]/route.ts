@@ -83,6 +83,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       }
     }
 
+    // Validate codigo type requires editor_editable
+    if (finalTipo === 'codigo' && editor_editable !== true) {
+      return NextResponse.json({ message: 'Las preguntas de solo código requieren editor_editable=true' }, { status: 400 });
+    }
+
     const updates: Record<string, string | number | boolean | null> = {};
     if (tipo !== undefined) updates.tipo = tipo;
     if (enunciado !== undefined) updates.enunciado = enunciado.trim();
