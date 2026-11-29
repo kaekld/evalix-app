@@ -31,7 +31,7 @@ export function MonacoEditorQuestion({
   tiempoInicial = 0,
   readOnly = false
 }: MonacoEditorQuestionProps) {
-  const { setIntento, intento } = useExamContext();
+  const { setIntento } = useExamContext();
   const { monacoHandlers, addEvent } = useTelemetryContext();
   const [code, setCode] = useState(respuestaActual);
   const [tiempoSegundos, setTiempoSegundos] = useState(tiempoInicial);
@@ -67,6 +67,26 @@ export function MonacoEditorQuestion({
     return () => clearInterval(interval);
   }, []);
 
+  const guardarEnIntento = useCallback((nuevoCodigo: string) => {
+    if (readOnly || parteId) return;
+    // Para preguntas de solo código, el código es la respuesta principal
+    const esSoloCodigo = pregunta.tipo === "codigo";
+    setIntento((prev) => ({
+      ...prev,
+      respuestas: {
+        ...prev.respuestas,
+        [pregunta.id]: {
+          ...prev.respuestas[pregunta.id],
+          respuesta: esSoloCodigo ? "" : nuevoCodigo,
+          codigo_respuesta: esSoloCodigo ? nuevoCodigo : undefined,
+          tiempo_segundos: tiempoSegundos,
+          eventos: prev.respuestas[pregunta.id]?.eventos || [],
+          respondida_en: new Date().toISOString(),
+        },
+      },
+    }));
+  }, [readOnly, parteId, pregunta.id, pregunta.tipo, tiempoSegundos, setIntento]);
+
   const handleBlur = useCallback(() => {
     // El editor de solo lectura muestra el código del docente: no debe guardar nada
     if (readOnly) return;
@@ -74,19 +94,14 @@ export function MonacoEditorQuestion({
     if (parteId && onSave) {
       onSave(parteId, code, tiempoSegundos, []);
     } else {
-      // Para preguntas de solo código, el código es la respuesta principal
-      const esSoloCodigo = pregunta.tipo === "codigo";
-      const newRespuestas = { ...intento.respuestas };
-      newRespuestas[pregunta.id] = {
-        respuesta: esSoloCodigo ? "" : code,
-        codigo_respuesta: esSoloCodigo ? code : undefined,
-        tiempo_segundos: tiempoSegundos,
-        eventos: [],
-        respondida_en: new Date().toISOString(),
-      };
-      setIntento((prev) => ({ ...prev, respuestas: newRespuestas }));
+      guardarEnIntento(code);
     }
-  }, [readOnly, parteId, onSave, pregunta.id, pregunta.tipo, code, tiempoSegundos, setIntento, intento]);
+  }, [readOnly, parteId, onSave, code, tiempoSegundos, guardarEnIntento]);
+
+  const handleBlurRef = useRef(handleBlur);
+  useEffect(() => {
+    handleBlurRef.current = handleBlur;
+  }, [handleBlur]);
 
   const handleEditorMount = useCallback((editor: any) => {
     editorRef.current = editor;
@@ -124,15 +139,17 @@ export function MonacoEditorQuestion({
 
     // Handle blur via editor's onBlur
     editor.onDidBlurEditorWidget(() => {
-      handleBlur();
+      handleBlurRef.current();
     });
-  }, [telemetryPreguntaId, monacoHandlers, addEvent, onTelemetryEvent, handleBlur]);
+  }, [telemetryPreguntaId, monacoHandlers, addEvent, onTelemetryEvent]);
 
   const handleChange = useCallback((value: string | undefined) => {
     if (value !== undefined) {
       setCode(value);
+      // Guardar al escribir: si expira el tiempo de la pregunta no se pierde el código
+      guardarEnIntento(value);
     }
-  }, []);
+  }, [guardarEnIntento]);
 
   return (
     <div className="space-y-3">
@@ -142,9 +159,6 @@ export function MonacoEditorQuestion({
             {language}
           </span>
         </div>
-        <p className="font-normal text-xs text-[var(--color-text-muted)]">
-          Tiempo: {Math.floor(tiempoSegundos / 60)}:{String(tiempoSegundos % 60).padStart(2, "0")}
-        </p>
       </div>
       <Editor
         height="300px"

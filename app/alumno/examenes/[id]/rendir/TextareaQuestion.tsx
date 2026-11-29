@@ -29,7 +29,7 @@ export function TextareaQuestion({
   rows = 8,
   minHeight = "150px"
 }: TextareaQuestionProps) {
-  const { setIntento, intento } = useExamContext();
+  const { setIntento } = useExamContext();
   const { monacoHandlers } = useTelemetryContext();
   const [localValue, setLocalValue] = useState(respuestaActual);
   const [tiempoSegundos, setTiempoSegundos] = useState(tiempoInicial);
@@ -46,29 +46,43 @@ export function TextareaQuestion({
     return () => clearInterval(interval);
   }, []);
 
+  const guardarEnIntento = useCallback(
+    (valor: string) => {
+      if (parteId) return; // multi-parte se guarda vía onSave
+      setIntento((prev: Intento) => ({
+        ...prev,
+        respuestas: {
+          ...prev.respuestas,
+          [pregunta.id]: {
+            ...prev.respuestas[pregunta.id],
+            respuesta: valor,
+            tiempo_segundos: tiempoSegundos,
+            eventos: prev.respuestas[pregunta.id]?.eventos || [],
+            respondida_en: new Date().toISOString(),
+          },
+        },
+      }));
+    },
+    [parteId, pregunta.id, tiempoSegundos, setIntento]
+  );
+
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       const value = e.target.value;
       setLocalValue(value);
+      // Guardar al escribir: si expira el tiempo de la pregunta no se pierde la respuesta
+      guardarEnIntento(value);
     },
-    []
+    [guardarEnIntento]
   );
 
   const handleBlur = useCallback(() => {
     if (parteId && onSave) {
       onSave(parteId, localValue, tiempoSegundos, []);
     } else {
-      const newRespuestas = { ...intento.respuestas };
-      newRespuestas[pregunta.id] = {
-        ...intento.respuestas[pregunta.id],
-        respuesta: localValue,
-        tiempo_segundos: tiempoSegundos,
-        eventos: [],
-        respondida_en: new Date().toISOString(),
-      };
-      setIntento((prev: Intento) => ({ ...prev, respuestas: newRespuestas }));
+      guardarEnIntento(localValue);
     }
-  }, [parteId, onSave, pregunta.id, localValue, tiempoSegundos, setIntento, intento]);
+  }, [parteId, onSave, localValue, tiempoSegundos, guardarEnIntento]);
 
   return (
     <div className="space-y-3">
@@ -81,9 +95,6 @@ export function TextareaQuestion({
         rows={rows}
         style={{ minHeight }}
       />
-      <p className="font-normal text-xs text-[var(--color-text-muted)] text-right">
-        Tiempo: {Math.floor(tiempoSegundos / 60)}:{String(tiempoSegundos % 60).padStart(2, "0")}
-      </p>
     </div>
   );
 }

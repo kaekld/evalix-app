@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useCallback } from "react";
+import type { TelemetryEvent } from "../types";
 
 interface UseAutoSaveOptions {
   evaluacionId: string;
@@ -8,8 +9,7 @@ interface UseAutoSaveOptions {
   getRespuesta: () => string;
   getCodigoRespuesta?: () => string | undefined;
   getTiempoSegundos: () => number;
-  getEventos: () => any[];
-  onSave: (respuesta: string, codigoRespuesta: string | undefined, tiempo_segundos: number, eventos: any[]) => void;
+  getEventos: () => TelemetryEvent[];
   debounceMs?: number;
 }
 
@@ -20,24 +20,39 @@ export function useAutoSave({
   getCodigoRespuesta,
   getTiempoSegundos,
   getEventos,
-  onSave,
   debounceMs = 2000,
 }: UseAutoSaveOptions) {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastSavedRef = useRef<string>("");
   const savingRef = useRef(false);
   const retryCountRef = useRef(0);
+  const saveRef = useRef<() => Promise<void>>(async () => {});
+
+  // Getters en ref: evita reiniciar el debounce en cada tick del reloj del examen.
+  const gettersRef = useRef({ getRespuesta, getCodigoRespuesta, getTiempoSegundos, getEventos });
+  useEffect(() => {
+    gettersRef.current = { getRespuesta, getCodigoRespuesta, getTiempoSegundos, getEventos };
+  });
+
+  useEffect(() => {
+    lastSavedRef.current = "";
+    retryCountRef.current = 0;
+  }, [preguntaId]);
+
+  // Firma de la respuesta: único disparador del guardado automático
+  const firma = `${getRespuesta()}\u0000${getCodigoRespuesta?.() ?? ""}`;
 
   const save = useCallback(async () => {
     if (!preguntaId || savingRef.current) return;
 
-    const respuesta = getRespuesta();
-    const codigoRespuesta = getCodigoRespuesta?.();
-    const tiempo_segundos = getTiempoSegundos();
-    const eventos = getEventos();
+    const getters = gettersRef.current;
+    const respuesta = getters.getRespuesta();
+    const codigoRespuesta = getters.getCodigoRespuesta?.();
+    const tiempo_segundos = getters.getTiempoSegundos();
+    const eventos = getters.getEventos();
 
-    const firma = `${respuesta}\u0000${codigoRespuesta ?? ""}`;
-    if (firma === lastSavedRef.current && eventos.length === 0) return;
+    const firmaActual = `${respuesta}\u0000${codigoRespuesta ?? ""}`;
+    if (firmaActual === lastSavedRef.current && eventos.length === 0) return;
 
     savingRef.current = true;
 
@@ -58,30 +73,42 @@ export function useAutoSave({
         throw new Error("Error al guardar");
       }
 
-      lastSavedRef.current = firma;
+      lastSavedRef.current = firmaActual;
       retryCountRef.current = 0;
     } catch {
       retryCountRef.current += 1;
       if (retryCountRef.current < 3) {
-        setTimeout(save, 1000 * retryCountRef.current);
+        setTimeout(() => void saveRef.current(), 1000 * retryCountRef.current);
       }
     } finally {
       savingRef.current = false;
     }
-  }, [evaluacionId, preguntaId, getRespuesta, getCodigoRespuesta, getTiempoSegundos, getEventos]);
+  }, [evaluacionId, preguntaId]);
+
+  useEffect(() => {
+    saveRef.current = save;
+  }, [save]);
 
   useEffect(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(save, debounceMs);
+    if (!preguntaId) return;
+    timeoutRef.current = setTimeout(() => void save(), debounceMs);
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-  }, [save, debounceMs]);
+  }, [firma, preguntaId, save, debounceMs]);
+
+  const cancel = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  }, []);
 
   const flush = useCallback(() => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    save();
-  }, [save]);
+    cancel();
+    return save();
+  }, [cancel, save]);
 
-  return { flush, save };
+  return { flush, save, cancel };
 }

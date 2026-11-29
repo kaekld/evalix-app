@@ -1,26 +1,44 @@
 "use client";
 
+import { useCallback } from "react";
 import { useExamContext } from "./ExamRendirClient";
 import { QuestionRenderer } from "./QuestionRenderer";
-import type { Pregunta } from "./types";
+import { QuestionCountdown } from "./QuestionCountdown";
+import type { Pregunta, RespuestaGuardada } from "./types";
 
-function estaRespondida(pregunta: Pregunta, respuestaGuardada: any): boolean {
+function estaRespondida(pregunta: Pregunta, respuestaGuardada: RespuestaGuardada | undefined): boolean {
   if (!respuestaGuardada) return false;
-  
-  // Pregunta con editor editable: respuesta O código
+
   if (pregunta.editor_editable) {
-    const tieneRespuesta = respuestaGuardada.respuesta && respuestaGuardada.respuesta.trim() !== "";
-    const tieneCodigo = respuestaGuardada.codigo_respuesta && respuestaGuardada.codigo_respuesta.trim() !== "";
+    const tieneRespuesta = Boolean(respuestaGuardada.respuesta && respuestaGuardada.respuesta.trim() !== "");
+    const tieneCodigo = Boolean(
+      respuestaGuardada.codigo_respuesta && respuestaGuardada.codigo_respuesta.trim() !== ""
+    );
     return tieneRespuesta || tieneCodigo;
   }
-  
-  // Pregunta simple
-  return respuestaGuardada.respuesta && respuestaGuardada.respuesta.trim() !== "";
+
+  return Boolean(respuestaGuardada.respuesta && respuestaGuardada.respuesta.trim() !== "");
 }
 
 export function QuestionView() {
-  const { preguntas, currentIndex, intento } = useExamContext();
+  const {
+    preguntas,
+    currentIndex,
+    avanzarSiguientePregunta,
+    finalizarExamen,
+    isFinalizing,
+    intento,
+  } = useExamContext();
   const pregunta = preguntas[currentIndex];
+
+  // Al agotarse el tiempo de la pregunta avanza automáticamente; en la última finaliza
+  const handleExpire = useCallback(() => {
+    if (currentIndex < preguntas.length - 1) {
+      avanzarSiguientePregunta();
+    } else {
+      void finalizarExamen();
+    }
+  }, [currentIndex, preguntas.length, avanzarSiguientePregunta, finalizarExamen]);
 
   if (!pregunta) {
     return (
@@ -39,7 +57,7 @@ export function QuestionView() {
         <div className="relative aspect-video bg-[var(--color-background)]">
           <img
             src={pregunta.imagen_url}
-            alt={`Imagen de la pregunta ${pregunta.orden + 1}`}
+            alt={`Imagen de la pregunta ${currentIndex + 1}`}
             className="w-full h-full object-cover"
           />
         </div>
@@ -51,9 +69,17 @@ export function QuestionView() {
             <p className="font-semibold text-lg text-[var(--color-text-primary)]">
               Pregunta {currentIndex + 1} de {preguntas.length}
             </p>
-            <p className="font-normal text-sm text-[var(--color-text-secondary)] mt-1">
-              Tiempo sugerido: {Math.floor(pregunta.tiempo_segundos / 60)}:{String(pregunta.tiempo_segundos % 60).padStart(2, "0")}
-            </p>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="font-normal text-sm text-[var(--color-text-secondary)]">
+                Tiempo para responder:
+              </span>
+              <QuestionCountdown
+                key={pregunta.id}
+                duracion={pregunta.tiempo_segundos}
+                disabled={isFinalizing}
+                onExpire={handleExpire}
+              />
+            </div>
           </div>
           {yaRespondida && (
             <span className="flex-shrink-0 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[var(--color-success-bg)] text-[var(--color-success)]">

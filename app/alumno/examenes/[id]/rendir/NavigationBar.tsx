@@ -1,40 +1,34 @@
 "use client";
 
 import { useExamContext } from "./ExamRendirClient";
-import type { Pregunta } from "./types";
+import type { Pregunta, RespuestaGuardada } from "./types";
 
-function getQuestionStatus(pregunta: Pregunta, respuesta: any): "pending" | "answered" | "visited" {
+function getQuestionStatus(
+  pregunta: Pregunta,
+  respuesta: RespuestaGuardada | undefined
+): "pending" | "answered" | "visited" {
   if (!respuesta) return "pending";
-  
-  // Para preguntas con código editable, verificar tanto respuesta como código
+
   if (pregunta.editor_editable) {
     const tieneRespuesta = respuesta.respuesta && respuesta.respuesta.trim() !== "";
     const tieneCodigo = respuesta.codigo_respuesta && respuesta.codigo_respuesta.trim() !== "";
     if (tieneRespuesta || tieneCodigo) return "answered";
     return "visited";
   }
-  
+
   if (respuesta.respuesta && respuesta.respuesta.trim() !== "") return "answered";
   return "visited";
 }
 
 export function NavigationBar() {
-  const { preguntas, currentIndex, setCurrentIndex, intento, isFinalizing } = useExamContext();
-
-  const handleNext = () => {
-    if (currentIndex < preguntas.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-    }
-  };
+  const { preguntas, currentIndex, avanzarSiguientePregunta, intento, isFinalizing } =
+    useExamContext();
 
   return (
-    <nav className="bg-white border border-[var(--color-border)] rounded-xl p-4 mt-6 sticky bottom-4 z-10" aria-label="Navegación de preguntas">
+    <nav
+      className="bg-white border border-[var(--color-border)] rounded-xl p-4 mt-6 sticky bottom-4 z-10"
+      aria-label="Navegación de preguntas"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-medium text-sm text-[var(--color-text-secondary)]">Preguntas:</span>
@@ -42,11 +36,9 @@ export function NavigationBar() {
             {preguntas.map((pregunta, idx) => {
               const status = getQuestionStatus(pregunta, intento.respuestas[pregunta.id]);
               return (
-                <button
-                  key={idx}
-                  onClick={() => setCurrentIndex(idx)}
-                  disabled={idx > currentIndex}
-                  className={`w-8 h-8 rounded-lg text-xs font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                <span
+                  key={pregunta.id}
+                  className={`w-8 h-8 flex items-center justify-center rounded-lg text-xs font-medium ${
                     idx === currentIndex
                       ? "bg-[var(--color-primary)] text-white shadow"
                       : status === "answered"
@@ -59,7 +51,7 @@ export function NavigationBar() {
                   aria-current={idx === currentIndex ? "true" : "false"}
                 >
                   {idx + 1}
-                </button>
+                </span>
               );
             })}
           </div>
@@ -67,15 +59,8 @@ export function NavigationBar() {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={handlePrev}
-            disabled={currentIndex === 0 || isFinalizing}
-            className="px-4 py-2 border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-lg font-medium hover:bg-[var(--color-background)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            Anterior
-          </button>
-          <button
-            onClick={handleNext}
-            disabled={currentIndex === preguntas.length - 1 || isFinalizing}
+            onClick={avanzarSiguientePregunta}
+            disabled={currentIndex >= preguntas.length - 1 || isFinalizing}
             className="px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
           >
             Siguiente

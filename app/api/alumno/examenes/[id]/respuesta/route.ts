@@ -104,11 +104,17 @@ export async function PUT(
       };
     }
 
+    // El índice actual solo puede avanzar, nunca retroceder a preguntas anteriores
+    const siguienteIdx =
+      typeof body.siguiente_indice === 'number' && Number.isInteger(body.siguiente_indice)
+        ? Math.max(intento.pregunta_actual_idx ?? 0, body.siguiente_indice)
+        : intento.pregunta_actual_idx;
+
     const { error: updateError } = await supabase
       .from('examen_intento')
       .update({
         respuestas: respuestasActuales,
-        pregunta_actual_idx: body.siguiente_indice ?? intento.pregunta_actual_idx,
+        pregunta_actual_idx: siguienteIdx,
       })
       .eq('id', intento.id);
 

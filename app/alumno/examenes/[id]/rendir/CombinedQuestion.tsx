@@ -20,7 +20,7 @@ interface CombinedQuestionProps {
 }
 
 export function CombinedQuestion({ pregunta, respuestaActual, codigoActual }: CombinedQuestionProps) {
-  const { setIntento, intento } = useExamContext();
+  const { setIntento } = useExamContext();
   const { monacoHandlers, addEvent } = useTelemetryContext();
   const [code, setCode] = useState(codigoActual);
   const [tiempoSegundos, setTiempoSegundos] = useState(0);
@@ -53,19 +53,31 @@ export function CombinedQuestion({ pregunta, respuestaActual, codigoActual }: Co
     return () => clearInterval(interval);
   }, []);
 
+  const guardarEnIntento = useCallback((nuevoCodigo: string) => {
+    setIntento((prev) => ({
+      ...prev,
+      respuestas: {
+        ...prev.respuestas,
+        [pregunta.id]: {
+          ...prev.respuestas[pregunta.id],
+          respuesta: prev.respuestas[pregunta.id]?.respuesta ?? respuestaActual,
+          codigo_respuesta: nuevoCodigo,
+          tiempo_segundos: tiempoSegundos,
+          eventos: prev.respuestas[pregunta.id]?.eventos || [],
+          respondida_en: new Date().toISOString(),
+        },
+      },
+    }));
+  }, [pregunta.id, respuestaActual, tiempoSegundos, setIntento]);
+
   const handleBlur = useCallback(() => {
-    // Save both code and answer
-    const newRespuestas = { ...intento.respuestas };
-    newRespuestas[pregunta.id] = {
-      ...intento.respuestas[pregunta.id],
-      respuesta: respuestaActual,
-      codigo_respuesta: code,
-      tiempo_segundos: tiempoSegundos,
-      eventos: [],
-      respondida_en: new Date().toISOString(),
-    };
-    setIntento((prev) => ({ ...prev, respuestas: newRespuestas }));
-  }, [pregunta.id, respuestaActual, code, tiempoSegundos, setIntento, intento]);
+    guardarEnIntento(code);
+  }, [guardarEnIntento, code]);
+
+  const handleBlurRef = useRef(handleBlur);
+  useEffect(() => {
+    handleBlurRef.current = handleBlur;
+  }, [handleBlur]);
 
   const handleEditorMount = useCallback((editor: any) => {
     editorRef.current = editor;
@@ -102,15 +114,17 @@ export function CombinedQuestion({ pregunta, respuestaActual, codigoActual }: Co
 
     // Handle blur via editor's onBlur
     editor.onDidBlurEditorWidget(() => {
-      handleBlur();
+      handleBlurRef.current();
     });
-  }, [pregunta.id, monacoHandlers, addEvent, handleBlur]);
+  }, [pregunta.id, monacoHandlers, addEvent]);
 
   const handleChange = useCallback((value: string | undefined) => {
     if (value !== undefined) {
       setCode(value);
+      // Guardar al escribir: si expira el tiempo de la pregunta no se pierde el código
+      guardarEnIntento(value);
     }
-  }, []);
+  }, [guardarEnIntento]);
 
   // Render answer component based on question type
   const renderAnswer = () => {
@@ -131,9 +145,6 @@ export function CombinedQuestion({ pregunta, respuestaActual, codigoActual }: Co
             Se envía código + respuesta
           </span>
         </div>
-        <p className="font-normal text-xs text-[var(--color-text-muted)]">
-          Tiempo: {Math.floor(tiempoSegundos / 60)}:{String(tiempoSegundos % 60).padStart(2, "0")}
-        </p>
       </div>
 
       {/* Editor de código (arriba) */}

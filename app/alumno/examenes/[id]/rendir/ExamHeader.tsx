@@ -1,18 +1,16 @@
 "use client";
 
 import { useExamContext } from "./ExamRendirClient";
+import { formatTime } from "./QuestionTimer";
 
 export function ExamHeader() {
-  const { evaluacion, tiempoRestante, currentIndex, preguntas, isFinalizing, finalizarExamen } = useExamContext();
+  const { evaluacion, tiempoRestante, currentIndex, preguntas, isFinalizing, finalizarExamen } =
+    useExamContext();
 
-  const formatTime = (segundos: number) => {
-    const mins = Math.floor(segundos / 60);
-    const secs = segundos % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  const isWarning = tiempoRestante <= 60 * 5; // 5 minutos
-  const isDanger = tiempoRestante <= 60; // 1 minuto
+  const totalSegundos = Math.max(1, (evaluacion.tiempo_examen || 0) * 60);
+  const porcentajeRestante = Math.min(100, Math.max(0, (tiempoRestante / totalSegundos) * 100));
+  const isWarning = tiempoRestante <= 60 * 5;
+  const isDanger = tiempoRestante <= 60;
 
   return (
     <header className="bg-white border border-[var(--color-border)] rounded-xl p-4 mb-6 sticky top-4 z-10">
@@ -26,9 +24,9 @@ export function ExamHeader() {
           </p>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6 flex-wrap">
           <div
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-lg font-semibold ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-lg font-semibold tabular-nums ${
               isDanger
                 ? "bg-[var(--color-danger-bg)] text-[var(--color-danger)] animate-pulse"
                 : isWarning
@@ -36,9 +34,10 @@ export function ExamHeader() {
                 : "bg-[var(--color-primary-light)] text-[var(--color-primary)]"
             }`}
             aria-live="polite"
-            aria-label={`Tiempo restante: ${formatTime(tiempoRestante)}`}
+            aria-label={`Tiempo restante del examen: ${formatTime(Math.max(0, tiempoRestante))}`}
           >
-            {formatTime(Math.max(0, tiempoRestante))}
+            <span className="font-sans text-xs font-medium opacity-80">Examen:</span>
+            <span>{formatTime(Math.max(0, tiempoRestante))}</span>
           </div>
 
           <div className="hidden sm:flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
@@ -58,9 +57,13 @@ export function ExamHeader() {
       <div className="mt-4 h-2 bg-[var(--color-border)] rounded-full overflow-hidden">
         <div
           className={`h-full transition-all duration-300 ${
-            isDanger ? "bg-[var(--color-danger)]" : isWarning ? "bg-[var(--color-warning)]" : "bg-[var(--color-primary)]"
+            isDanger
+              ? "bg-[var(--color-danger)]"
+              : isWarning
+              ? "bg-[var(--color-warning)]"
+              : "bg-[var(--color-primary)]"
           }`}
-          style={{ width: `${Math.max(0, (tiempoRestante / (evaluacion.tiempo_examen * 60)) * 100)}%` }}
+          style={{ width: `${porcentajeRestante}%` }}
         />
       </div>
     </header>

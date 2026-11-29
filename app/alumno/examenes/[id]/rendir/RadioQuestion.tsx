@@ -22,7 +22,7 @@ export function RadioQuestion({
   onTelemetryEvent,
   namePrefix = "pregunta"
 }: RadioQuestionProps) {
-  const { setIntento, intento } = useExamContext();
+  const { setIntento } = useExamContext();
   const { monacoHandlers } = useTelemetryContext();
 
   const telemetryPreguntaId = parteId || pregunta.id;
@@ -31,15 +31,19 @@ export function RadioQuestion({
     if (parteId && onSave) {
       onSave(parteId, opcionId, 0, []);
     } else {
-      const newRespuestas = { ...intento.respuestas };
-      newRespuestas[pregunta.id] = {
-        ...intento.respuestas[pregunta.id],
-        respuesta: opcionId,
-        tiempo_segundos: 0,
-        eventos: [],
-        respondida_en: new Date().toISOString(),
-      };
-      setIntento((prev: Intento) => ({ ...prev, respuestas: newRespuestas }));
+      setIntento((prev: Intento) => ({
+        ...prev,
+        respuestas: {
+          ...prev.respuestas,
+          [pregunta.id]: {
+            ...prev.respuestas[pregunta.id],
+            respuesta: opcionId,
+            tiempo_segundos: prev.respuestas[pregunta.id]?.tiempo_segundos || 0,
+            eventos: prev.respuestas[pregunta.id]?.eventos || [],
+            respondida_en: new Date().toISOString(),
+          },
+        },
+      }));
     }
   };
 
