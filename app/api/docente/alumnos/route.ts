@@ -83,7 +83,7 @@ export async function GET(req: Request) {
       .select(`
         id,
         matricula,
-        usuario(id, nombre_completo, correo, activo)
+        usuario!inner(id, nombre_completo, correo, activo)
       `, { count: 'exact' })
       .eq('usuario.activo', true)
       .eq('usuario.institucion_id', auth.institucionId);

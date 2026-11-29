@@ -5,11 +5,11 @@ import { jwtVerify } from "jose";
 import DocenteHeaderWrapper from "@/app/docente/components/DocenteHeaderWrapper";
 import EstudiantesGlobal from "@/app/docente/components/estudiantes/EstudiantesGlobal";
 
-async function getGrupos(docenteId: string) {
+async function getSupabaseClient() {
   const cookieStore = await cookies();
-  const supabase = createServerClient(
+  return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
         getAll() {
@@ -23,6 +23,10 @@ async function getGrupos(docenteId: string) {
       },
     }
   );
+}
+
+async function getGrupos(docenteId: string) {
+  const supabase = await getSupabaseClient();
 
   const { data, error } = await supabase
     .from("grupo")
@@ -40,23 +44,7 @@ async function getGrupos(docenteId: string) {
 }
 
 async function getEstudiantes(docenteId: string, limit = 20, offset = 0) {
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          );
-        },
-      },
-    }
-  );
+  const supabase = await getSupabaseClient();
 
   // Get teacher's groups first
   const { data: grupos } = await supabase

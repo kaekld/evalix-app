@@ -35,7 +35,7 @@ interface PreguntaWithEvaluacion {
   editor_editable?: boolean;
 }
 
-async function verifyPreguntaOwnership(preguntaId: string, docenteId: string) {
+async function verifyPreguntaOwnership(preguntaId: string, evaluacionId: string, docenteId: string) {
   const { data: pregunta, error } = await supabase
     .from('pregunta')
     .select(`
@@ -43,9 +43,10 @@ async function verifyPreguntaOwnership(preguntaId: string, docenteId: string) {
       evaluacion_id,
       tipo,
       editor_editable,
-      evaluacion:evaluacion_id (id, docente_id)
+      evaluacion:evaluacion_id!inner (id, docente_id)
     `)
     .eq('id', preguntaId)
+    .eq('evaluacion_id', evaluacionId)
     .eq('evaluacion.docente_id', docenteId)
     .maybeSingle();
 
@@ -59,8 +60,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ message: 'No autorizado' }, { status: 401 });
     }
 
-    const { qid } = await params;
-    const { pregunta, error } = await verifyPreguntaOwnership(qid, docenteId);
+    const { id, qid } = await params;
+    const { pregunta, error } = await verifyPreguntaOwnership(qid, id, docenteId);
     if (error || !pregunta) {
       return NextResponse.json({ message: 'Pregunta no encontrada' }, { status: 404 });
     }
@@ -173,8 +174,8 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       return NextResponse.json({ message: 'No autorizado' }, { status: 401 });
     }
 
-    const { qid } = await params;
-    const { pregunta, error } = await verifyPreguntaOwnership(qid, docenteId);
+    const { id, qid } = await params;
+    const { pregunta, error } = await verifyPreguntaOwnership(qid, id, docenteId);
     if (error || !pregunta) {
       return NextResponse.json({ message: 'Pregunta no encontrada' }, { status: 404 });
     }
