@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     const institucion_id = searchParams.get('institucion_id');
     const search = searchParams.get('search');
 
-    // Build base query
+    // Build base query - use created_at as the timestamp column (creado_en doesn't exist in usuario table)
     let query = supabase
       .from('usuario')
       .select(`
@@ -24,17 +24,89 @@ export async function GET(req: Request) {
         activo,
         institucion_id,
         institucion:institucion_id(nombre),
-        creado_en,
+        created_at,
         administrador:administrador(id),
         docente:docente(id),
         alumno:alumno(id)
       `)
-      .order('creado_en', { ascending: false });
+      .order('created_at', { ascending: false });
 
     if (rol && rol !== 'all') {
       query = query.eq('rol', rol);
     }
-    if (institucion_id) {
+    if (institucion_id && institucion_id !== 'all') {
+      query = query.eq('institucion_id', institucion_id);
+    }
+    if (search) {
+      query = query.or(`nombre_completo.ilike.%${search}%,correo.ilike.%${search}%`);
+    }
+
+    const { data: usuarios, error } = await query;
+
+    if (error) {
+      // Fallback: try without created_at if column doesn't exist
+      if (error.message.includes('created_at') || error.message.includes('creado_en')) {
+        return fetchUsuariosFallback(rol, institucion_id, search);
+      }
+      return NextResponse.json({ message: error.message }, { status: 400 });
+    }
+
+    interface UsuarioRow {
+      id: string;
+      nombre_completo: string;
+      correo: string;
+      rol: string;
+      activo: boolean;
+      institucion_id: string | null;
+      institucion: { nombre: string }[] | null;
+      created_at: string;
+      administrador: { id: string }[];
+      docente: { id: string }[];
+      alumno: { id: string }[];
+    }
+
+    const formatted = (usuarios || []).map((u: UsuarioRow) => ({
+      id: u.id,
+      nombre_completo: u.nombre_completo,
+      correo: u.correo,
+      rol: u.rol,
+      activo: u.activo,
+      institucion_id: u.institucion_id,
+      institucion_nombre: u.institucion?.[0]?.nombre ?? null,
+      creado_en: u.created_at,
+      tiene_perfil_admin: (u.administrador?.length ?? 0) > 0,
+      tiene_perfil_docente: (u.docente?.length ?? 0) > 0,
+      tiene_perfil_alumno: (u.alumno?.length ?? 0) > 0,
+    }));
+
+    return NextResponse.json(formatted);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Error interno';
+    return NextResponse.json({ message }, { status: 500 });
+  }
+}
+
+async function fetchUsuariosFallback(rol: string | null, institucion_id: string | null, search: string | null) {
+  try {
+    let query = supabase
+      .from('usuario')
+      .select(`
+        id,
+        nombre_completo,
+        correo,
+        rol,
+        activo,
+        institucion_id,
+        institucion:institucion_id(nombre),
+        administrador:administrador(id),
+        docente:docente(id),
+        alumno:alumno(id)
+      `);
+
+    if (rol && rol !== 'all') {
+      query = query.eq('rol', rol);
+    }
+    if (institucion_id && institucion_id !== 'all') {
       query = query.eq('institucion_id', institucion_id);
     }
     if (search) {
@@ -55,7 +127,6 @@ export async function GET(req: Request) {
       activo: boolean;
       institucion_id: string | null;
       institucion: { nombre: string }[] | null;
-      creado_en: string;
       administrador: { id: string }[];
       docente: { id: string }[];
       alumno: { id: string }[];
@@ -69,10 +140,10 @@ export async function GET(req: Request) {
       activo: u.activo,
       institucion_id: u.institucion_id,
       institucion_nombre: u.institucion?.[0]?.nombre ?? null,
-      creado_en: u.creado_en,
-      tiene_perfil_admin: u.administrador.length > 0,
-      tiene_perfil_docente: u.docente.length > 0,
-      tiene_perfil_alumno: u.alumno.length > 0,
+      creado_en: new Date().toISOString(), // fallback
+      tiene_perfil_admin: (u.administrador?.length ?? 0) > 0,
+      tiene_perfil_docente: (u.docente?.length ?? 0) > 0,
+      tiene_perfil_alumno: (u.alumno?.length ?? 0) > 0,
     }));
 
     return NextResponse.json(formatted);
@@ -124,7 +195,7 @@ export async function POST(req: Request) {
         institucion_id: institucion_id || null,
         activo,
       })
-      .select('id, nombre_completo, correo, rol, activo, institucion_id, creado_en')
+      .select('id, nombre_completo, correo, rol, activo, institucion_id, created_at')
       .single();
 
     if (userError) {
@@ -140,7 +211,10 @@ export async function POST(req: Request) {
       await supabase.from('alumno').insert({ id: usuario.id });
     }
 
-    return NextResponse.json(usuario, { status: 201 });
+    return NextResponse.json({
+      ...usuario,
+      creado_en: usuario.created_at,
+    }, { status: 201 });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Error interno';
     return NextResponse.json({ message }, { status: 500 });

@@ -35,7 +35,7 @@ export default function InstitucionesSection() {
         throw new Error(data.message || "Error al cargar instituciones");
       }
       const data = await res.json();
-      setInstituciones(data);
+      setInstituciones(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al cargar instituciones");
     } finally {

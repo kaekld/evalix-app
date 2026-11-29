@@ -44,8 +44,8 @@ export default function DominiosSection() {
       }
       const domsData = await domsRes.json();
       const instsData = await instsRes.json();
-      setDominios(domsData);
-      setInstituciones(instsData.map((i: { id: string; nombre: string }) => ({ id: i.id, nombre: i.nombre })));
+      setDominios(Array.isArray(domsData) ? domsData : []);
+      setInstituciones(Array.isArray(instsData) ? instsData.map((i: { id: string; nombre: string }) => ({ id: i.id, nombre: i.nombre })) : []);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al cargar datos");
     } finally {

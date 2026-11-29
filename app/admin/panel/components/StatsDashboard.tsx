@@ -66,7 +66,15 @@ export default function StatsDashboard() {
         const res = await fetch("/api/admin/stats");
         if (!res.ok) throw new Error("Error al cargar estadísticas");
         const data = await res.json();
-        setStats(data);
+        // Ensure nested objects have defaults
+        setStats({
+          ...data,
+          usuarios: data.usuarios || { total: 0, administradores: 0, docentes: 0, alumnos: 0 },
+          intentos: data.intentos || { total: 0, porEstado: {} },
+          evaluacionesEstado: data.evaluacionesEstado || { programada: 0, activa: 0, finalizada: 0 },
+          telemetria: data.telemetria || { totalEventos: 0, alertasAltas: 0, porTipo: {}, porSeveridad: {} },
+          topInstituciones: data.topInstituciones || [],
+        });
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : "Error al cargar");
       } finally {

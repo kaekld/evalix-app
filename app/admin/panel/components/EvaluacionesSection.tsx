@@ -16,9 +16,9 @@ interface Evaluacion {
   fecha_fin: string;
   tiempo_examen: number;
   orden_aleatorio: boolean;
-  grupo_nombre: string;
-  docente_nombre: string;
-  institucion_nombre: string;
+  grupo: { nombre: string }[] | null;
+  docente: { usuario: { nombre_completo: string }[] } | null;
+  institucion: { nombre: string }[] | null;
   creado_en: string;
   preguntas_count: number;
   intentos_count: number;
@@ -69,8 +69,8 @@ export default function EvaluacionesSection() {
       }
       const evalsData = await evalsRes.json();
       const instsData = await instsRes.json();
-      setEvaluaciones(evalsData);
-      setInstituciones(instsData);
+      setEvaluaciones(Array.isArray(evalsData) ? evalsData : []);
+      setInstituciones(Array.isArray(instsData) ? instsData : []);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al cargar datos");
     } finally {
@@ -194,11 +194,11 @@ export default function EvaluacionesSection() {
                   </TableCell>
                   <TableCell>
                     <div>
-                      <p className="font-medium text-[var(--color-text-primary)]">{e.grupo_nombre}</p>
-                      <p className="text-sm text-[var(--color-text-secondary)]">{e.docente_nombre}</p>
+                      <p className="font-medium text-[var(--color-text-primary)]">{e.grupo?.[0]?.nombre ?? "—"}</p>
+                      <p className="text-sm text-[var(--color-text-secondary)]">{e.docente?.usuario?.[0]?.nombre_completo ?? "—"}</p>
                     </div>
                   </TableCell>
-                  <TableCell className="text-[var(--color-text-secondary)]">{e.institucion_nombre}</TableCell>
+                  <TableCell className="text-[var(--color-text-secondary)]">{e.institucion?.[0]?.nombre ?? "—"}</TableCell>
                   <TableCell className="text-[var(--color-text-secondary)] text-sm">
                     <div className="space-y-1">
                       <div className="flex items-center gap-1">

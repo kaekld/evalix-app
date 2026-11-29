@@ -60,8 +60,8 @@ export default function UsuariosSection() {
       }
       const usersData = await usersRes.json();
       const instsData = await instsRes.json();
-      setUsuarios(usersData);
-      setInstituciones(instsData);
+      setUsuarios(Array.isArray(usersData) ? usersData : []);
+      setInstituciones(Array.isArray(instsData) ? instsData : []);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al cargar datos");
     } finally {

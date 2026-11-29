@@ -11,10 +11,11 @@ import { Select } from "@/components/ui";
 interface Grupo {
   id: string;
   nombre: string;
-  codigo_acceso: string;
-  docente_nombre: string;
-  docente_correo: string;
-  institucion_nombre: string;
+  codigo: string;
+  categoria?: string;
+  descripcion?: string | null;
+  docente: { usuario: { nombre_completo: string; correo: string }[] } | null;
+  institucion: { nombre: string }[] | null;
   activo: boolean;
   creado_en: string;
   estudiantes_count: number;
@@ -52,8 +53,8 @@ export default function GruposSection() {
       }
       const groupsData = await groupsRes.json();
       const instsData = await instsRes.json();
-      setGrupos(groupsData);
-      setInstituciones(instsData);
+      setGrupos(Array.isArray(groupsData) ? groupsData : []);
+      setInstituciones(Array.isArray(instsData) ? instsData : []);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al cargar datos");
     } finally {
@@ -142,14 +143,14 @@ export default function GruposSection() {
                       <span className="font-medium text-[var(--color-text-primary)]">{g.nombre}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-sm text-[var(--color-text-secondary)]">{g.codigo_acceso}</TableCell>
+                  <TableCell className="font-mono text-sm text-[var(--color-text-secondary)]">{g.codigo}</TableCell>
                   <TableCell>
                     <div>
-                      <p className="font-medium text-[var(--color-text-primary)]">{g.docente_nombre}</p>
-                      <p className="text-sm text-[var(--color-text-secondary)]">{g.docente_correo}</p>
+                      <p className="font-medium text-[var(--color-text-primary)]">{g.docente?.usuario?.[0]?.nombre_completo ?? "—"}</p>
+                      <p className="text-sm text-[var(--color-text-secondary)]">{g.docente?.usuario?.[0]?.correo ?? "—"}</p>
                     </div>
                   </TableCell>
-                  <TableCell className="text-[var(--color-text-secondary)]">{g.institucion_nombre}</TableCell>
+                  <TableCell className="text-[var(--color-text-secondary)]">{g.institucion?.[0]?.nombre ?? "—"}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2 text-[var(--color-text-secondary)]">
                       <Users className="w-4 h-4 text-[var(--color-text-muted)]" />

@@ -17,9 +17,11 @@ export async function GET(req: Request) {
       .select(`
         id,
         nombre,
-        codigo_acceso,
+        codigo,
+        categoria,
+        descripcion,
         docente_id,
-        docente:docente_id(usuario:usuario_id(nombre_completo, correo)),
+        docente:docente_id(usuario(nombre_completo, correo)),
         institucion_id,
         institucion:institucion_id(nombre),
         activo,
@@ -29,11 +31,11 @@ export async function GET(req: Request) {
       `)
       .order('creado_en', { ascending: false });
 
-    if (institucion_id) {
+    if (institucion_id && institucion_id !== 'all') {
       query = query.eq('institucion_id', institucion_id);
     }
     if (search) {
-      query = query.or(`nombre.ilike.%${search}%,codigo_acceso.ilike.%${search}%`);
+      query = query.or(`nombre.ilike.%${search}%,codigo.ilike.%${search}%`);
     }
 
     const { data: grupos, error } = await query;
@@ -45,7 +47,9 @@ export async function GET(req: Request) {
     interface GrupoRow {
       id: string;
       nombre: string;
-      codigo_acceso: string;
+      codigo: string;
+      categoria: string | null;
+      descripcion: string | null;
       docente_id: string;
       docente: { usuario: { nombre_completo: string; correo: string }[] }[];
       institucion_id: string;
@@ -61,10 +65,11 @@ export async function GET(req: Request) {
       return {
         id: g.id,
         nombre: g.nombre,
-        codigo_acceso: g.codigo_acceso,
-        docente_nombre: docente?.usuario?.[0]?.nombre_completo ?? '—',
-        docente_correo: docente?.usuario?.[0]?.correo ?? '—',
-        institucion_nombre: g.institucion?.[0]?.nombre ?? '—',
+        codigo: g.codigo,
+        categoria: g.categoria,
+        descripcion: g.descripcion,
+        docente: g.docente,
+        institucion: g.institucion,
         activo: g.activo,
         creado_en: g.creado_en,
         estudiantes_count: g.estudiante?.[0]?.count ?? 0,

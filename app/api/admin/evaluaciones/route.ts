@@ -23,16 +23,16 @@ export async function GET(req: Request) {
         tiempo_examen,
         orden_aleatorio,
         grupo_id,
-        grupo:grupo_id(nombre, docente_id, docente:docente_id(usuario:usuario_id(nombre_completo, correo)), institucion_id, institucion:institucion_id(nombre)),
+        grupo:grupo_id(nombre, docente_id, docente:docente_id(usuario(nombre_completo, correo)), institucion_id, institucion:institucion_id(nombre)),
         docente_id,
-        docente:docente_id(usuario:usuario_id(nombre_completo, correo)),
+        docente:docente_id(usuario(nombre_completo, correo)),
         creado_en,
         pregunta:pregunta(count),
         intento:examen_intento(count)
       `)
       .order('creado_en', { ascending: false });
 
-    if (institucion_id) {
+    if (institucion_id && institucion_id !== 'all') {
       query = query.eq('grupo.institucion_id', institucion_id);
     }
     if (search) {
@@ -74,9 +74,6 @@ export async function GET(req: Request) {
       if (e.fecha_inicio <= now && e.fecha_fin >= now) estado = 'activa';
       else if (e.fecha_fin < now) estado = 'finalizada';
 
-      const grupo = e.grupo?.[0];
-      const docente = e.docente?.[0];
-
       return {
         id: e.id,
         titulo: e.titulo,
@@ -85,9 +82,9 @@ export async function GET(req: Request) {
         fecha_fin: e.fecha_fin,
         tiempo_examen: e.tiempo_examen,
         orden_aleatorio: e.orden_aleatorio,
-        grupo_nombre: grupo?.nombre ?? '—',
-        docente_nombre: docente?.usuario?.[0]?.nombre_completo ?? grupo?.docente?.[0]?.usuario?.[0]?.nombre_completo ?? '—',
-        institucion_nombre: grupo?.institucion?.[0]?.nombre ?? '—',
+        grupo: e.grupo,
+        docente: e.docente,
+        institucion: e.grupo?.[0]?.institucion ?? null,
         creado_en: e.creado_en,
         preguntas_count: e.pregunta?.[0]?.count ?? 0,
         intentos_count: e.intento?.[0]?.count ?? 0,
