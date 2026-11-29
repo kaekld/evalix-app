@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { BaseHeader } from "@/components/ui";
 import { ExamProvider } from "./ExamContext";
@@ -8,6 +7,7 @@ import { ExamHeader } from "./ExamHeader";
 import { QuestionView } from "./QuestionView";
 import { NavigationBar } from "./NavigationBar";
 import { TelemetryProvider } from "./TelemetryProvider";
+import { ExamGuard } from "./ExamGuard";
 import type { IniciarResponse } from "./types";
 
 export { useExamContext } from "./ExamContext";
@@ -20,33 +20,6 @@ interface ExamRendirClientProps {
 
 export function ExamRendirClient({ initialData, error, evaluacionId }: ExamRendirClientProps) {
   const router = useRouter();
-
-  const handleBeforeUnload = useCallback(
-    (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-      if (initialData) {
-        navigator.sendBeacon(
-          `/api/alumno/examenes/${evaluacionId}/telemetria`,
-          JSON.stringify({
-            eventos: [
-              {
-                type: "connection_lost",
-                timestamp: new Date().toISOString(),
-                pregunta_id: initialData.preguntas[initialData.intento.pregunta_actual_idx]?.id || "",
-              },
-            ],
-          })
-        );
-      }
-    },
-    [evaluacionId, initialData]
-  );
-
-  useEffect(() => {
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [handleBeforeUnload]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -119,23 +92,15 @@ export function ExamRendirClient({ initialData, error, evaluacionId }: ExamRendi
       initialTiempoRestante={initialData.tiempo_restante_segundos}
     >
       <TelemetryProvider evaluacionId={evaluacionId}>
-        <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
-          <BaseHeader
-            user={null}
-            role="ALUMNO"
-            navigationLinks={navLinks}
-            onProfile={() => {}}
-            onChangePassword={() => {}}
-            onLogout={handleLogout}
-            brandColor="purple"
-            isLoading={false}
-          />
-          <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
-            <ExamHeader />
-            <QuestionView />
-            <NavigationBar />
-          </main>
-        </div>
+        <ExamGuard evaluacionId={evaluacionId}>
+          <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
+            <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
+              <ExamHeader />
+              <QuestionView />
+              <NavigationBar />
+            </main>
+          </div>
+        </ExamGuard>
       </TelemetryProvider>
     </ExamProvider>
   );

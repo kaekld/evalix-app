@@ -107,7 +107,8 @@ export async function POST(
         await supabase
           .from('examen_intento')
           .update({ estado: 'incidencia' })
-          .eq('id', intento.id);
+          .eq('id', intento.id)
+          .eq('estado', 'en_curso');
       }
     }
 

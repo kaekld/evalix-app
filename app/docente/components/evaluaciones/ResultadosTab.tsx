@@ -17,6 +17,7 @@ interface IntentoResumen {
   finalizado_en: string | null;
   respuestas: Record<string, RespuestaGuardada>;
   tiempo_total_segundos?: number;
+  motivo_cancelacion?: string | null;
   auto_calificadas?: number;
   total_cerradas?: number;
   puntaje?: number;
@@ -294,7 +295,30 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
                         <p className="text-xs text-[#747487]">{intento.alumno_correo}</p>
                       </div>
                     </td>
-                    <td className="px-4 py-3">{getEstadoBadge(intento.estado)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-col items-start gap-1">
+                        {getEstadoBadge(intento.estado)}
+                        {intento.estado === "cancelado" && intento.motivo_cancelacion && (
+                          <span
+                            className="text-[11px] text-[#747487] max-w-[240px] truncate"
+                            title={intento.motivo_cancelacion}
+                          >
+                            {intento.motivo_cancelacion}
+                          </span>
+                        )}
+                        {(intento.estado === "cancelado" || intento.estado === "incidencia") && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleReabrirIntento(intento.id, intento.alumno_nombre);
+                            }}
+                            className="text-xs font-medium text-[#6543ab] hover:underline"
+                          >
+                            Reabrir
+                          </button>
+                        )}
+                      </div>
+                    </td>
                     <td className="px-4 py-3">
                       {intento.estado === "completado" && intento.total_cerradas !== undefined ? (
                         <span className="font-medium text-sm text-[#232334]">

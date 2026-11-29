@@ -117,6 +117,13 @@ export async function POST(
       if (intentoExistente.estado === 'completado') {
         return NextResponse.json({ message: 'Ya has completado esta evaluación' }, { status: 400 });
       }
+      // Un intento cancelado solo se reabre desde el panel del docente.
+      if (intentoExistente.estado === 'cancelado') {
+        return NextResponse.json(
+          { message: 'Tu examen fue cancelado. Contacta a tu docente para solicitar la reapertura.' },
+          { status: 403 }
+        );
+      }
       // Si está en curso o incidencia, continuar el intento existente
       intento = intentoExistente;
     } else {

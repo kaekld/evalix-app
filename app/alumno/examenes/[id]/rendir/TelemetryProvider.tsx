@@ -10,7 +10,7 @@ interface TelemetryContextValue {
   monacoHandlers: ReturnType<typeof useMonacoTelemetry>;
 }
 
-const TelemetryContext = createContext<TelemetryContextValue | null>(null);
+export const TelemetryContext = createContext<TelemetryContextValue | null>(null);
 
 export function useTelemetryContext() {
   const ctx = useContext(TelemetryContext);

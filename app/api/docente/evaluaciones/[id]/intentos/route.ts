@@ -67,7 +67,8 @@ export async function GET(
         iniciado_en,
         finalizado_en,
         tiempo_total_segundos,
-        evaluacion_id
+        evaluacion_id,
+        motivo_cancelacion
       `)
       .eq('evaluacion_id', evaluacionId)
       .order('iniciado_en', { ascending: false });
