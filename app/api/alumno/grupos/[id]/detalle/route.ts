@@ -105,8 +105,16 @@ export async function GET(
   }
 
   // 3. Obtener intentos del alumno para estas evaluaciones
+  type IntentoResumen = {
+    id: string;
+    evaluacion_id: string;
+    estado: 'en_curso' | 'completado' | 'incidencia' | 'cancelado';
+    iniciado_en: string;
+    finalizado_en: string | null;
+    alumno_id: string;
+  };
   const evaluacionIds = (evaluaciones || []).map(e => e.id);
-  let intentosMap: Record<string, any> = {};
+  let intentosMap: Record<string, IntentoResumen> = {};
   
   if (evaluacionIds.length > 0) {
     const { data: intentos, error: intentosError } = await supabase
@@ -116,10 +124,10 @@ export async function GET(
       .eq('alumno_id', alumnoId);
     
     if (!intentosError && intentos) {
-      intentosMap = intentos.reduce((acc, intento) => {
+      intentosMap = (intentos as IntentoResumen[]).reduce((acc, intento) => {
         acc[intento.evaluacion_id] = intento;
         return acc;
-      }, {} as Record<string, any>);
+      }, {} as Record<string, IntentoResumen>);
     }
   }
 
@@ -187,7 +195,9 @@ export async function GET(
   });
 
   const proximas = evaluacionesProcesadas.filter(e => 
-    ['programada', 'publicada'].includes(e.estado) && new Date(e.fecha_inicio) > now
+    ['programada', 'publicada'].includes(e.estado) &&
+    new Date(e.fecha_inicio) > now &&
+    e.mi_estado !== 'completed'
   );
   const en_curso = evaluacionesProcesadas.filter(e => e.estado === 'en_curso');
   const completadas = evaluacionesProcesadas.filter(e => 

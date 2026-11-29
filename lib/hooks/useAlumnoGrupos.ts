@@ -9,6 +9,7 @@ export interface AlumnoExamen {
   fecha_fin: string;
   estado: 'programada' | 'publicada' | 'en_curso' | 'finalizada' | 'cancelada';
   tiempo_examen: number;
+  intento_estado?: 'en_curso' | 'completado' | 'incidencia' | 'cancelado' | null;
 }
 
 export interface AlumnoGrupo {
@@ -30,7 +31,7 @@ export function useAlumnoGrupos() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/alumno/grupos");
+      const res = await fetch("/api/alumno/grupos", { cache: "no-store" });
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.message || "Error al cargar grupos");

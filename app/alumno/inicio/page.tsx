@@ -10,7 +10,7 @@ import UpcomingExamCard from "../components/exams/UpcomingExamCard";
 import ExamsSidebar from "../components/exams/ExamsSidebar";
 import ExamConfirmModal from "../components/exams/ExamConfirmModal";
 import GroupDetailModal from "../components/exams/GroupDetailModal";
-import { useAlumnoGrupos, type AlumnoGrupo } from "@/lib/hooks/useAlumnoGrupos";
+import { useAlumnoGrupos, type AlumnoGrupo, type AlumnoExamen } from "@/lib/hooks/useAlumnoGrupos";
 
 interface User {
   id: string;
@@ -33,7 +33,7 @@ function mapGrupoToAlumnoGroup(grupo: AlumnoGrupo): AlumnoGroup {
       unit: e.titulo,
       date: new Date(e.fecha_inicio).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).toUpperCase(),
       time: new Date(e.fecha_inicio).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
-      status: mapEstadoToStatus(e.estado),
+      status: mapEstadoToStatus(e.estado, e.intento_estado),
       fecha_inicio_iso: e.fecha_inicio,
       fecha_fin: e.fecha_fin,
       tiempo_examen: e.tiempo_examen,
@@ -42,7 +42,16 @@ function mapGrupoToAlumnoGroup(grupo: AlumnoGrupo): AlumnoGroup {
   };
 }
 
-function mapEstadoToStatus(estado: AlumnoExamen['estado']): Exam['status'] {
+function mapEstadoToStatus(
+  estado: AlumnoExamen['estado'],
+  intentoEstado?: AlumnoExamen['intento_estado']
+): Exam['status'] {
+  if (intentoEstado === 'completado') {
+    return 'completed';
+  }
+  if (intentoEstado === 'cancelado') {
+    return 'cancelled';
+  }
   switch (estado) {
     case 'programada':
     case 'publicada':
@@ -57,15 +66,6 @@ function mapEstadoToStatus(estado: AlumnoExamen['estado']): Exam['status'] {
       return 'upcoming';
   }
 }
-
-type AlumnoExamen = {
-  id: string;
-  titulo: string;
-  fecha_inicio: string;
-  fecha_fin: string;
-  estado: 'programada' | 'publicada' | 'en_curso' | 'finalizada' | 'cancelada';
-  tiempo_examen: number;
-};
 
 export default function AlumnoInicioPage() {
   const { grupos, loading: gruposLoading, error: gruposError, fetchGrupos } = useAlumnoGrupos();
@@ -193,8 +193,16 @@ export default function AlumnoInicioPage() {
 
   const groups = grupos.map(mapGrupoToAlumnoGroup);
   const allExams = groups.flatMap(g => g.exams);
+  const ONE_HOUR_MS = 60 * 60 * 1000;
+  const nowMs = new Date().getTime();
+  // "Evaluación por Empezar" solo se muestra dentro de 1 hora antes del inicio (o mientras está en curso)
   const nextUpcomingExam = allExams
-    .filter(e => e.status === "upcoming")
+    .filter((e) => {
+      if (e.status !== "upcoming" || !e.fecha_inicio_iso) return false;
+      const inicioMs = new Date(e.fecha_inicio_iso).getTime();
+      const finMs = e.fecha_fin ? new Date(e.fecha_fin).getTime() : Infinity;
+      return inicioMs - nowMs <= ONE_HOUR_MS && finMs >= nowMs;
+    })
     .sort((a, b) => new Date(a.fecha_inicio_iso || a.date).getTime() - new Date(b.fecha_inicio_iso || b.date).getTime())[0];
 
   const navigationLinks = [

@@ -38,6 +38,8 @@ interface EvaluacionRow {
   tiempo_examen: number;
 }
 
+type IntentoEstado = 'en_curso' | 'completado' | 'incidencia' | 'cancelado';
+
 async function getAlumnoIdFromToken(req: Request): Promise<string | null> {
   const cookieHeader = req.headers.get('cookie') || '';
   const authCookie = cookieHeader
@@ -105,8 +107,24 @@ export async function GET(req: Request) {
       return NextResponse.json({ message: evalError.message }, { status: 400 });
     }
 
+    const evaluacionesList = (evaluaciones as EvaluacionRow[] | null) || [];
+    const evalIds = evaluacionesList.map((e) => e.id);
+    const intentoPorEval = new Map<string, IntentoEstado>();
+
+    if (evalIds.length > 0) {
+      const { data: intentos } = await supabase
+        .from('examen_intento')
+        .select('evaluacion_id, estado')
+        .eq('alumno_id', alumnoId)
+        .in('evaluacion_id', evalIds);
+
+      (intentos || []).forEach((i: { evaluacion_id: string; estado: IntentoEstado }) => {
+        intentoPorEval.set(i.evaluacion_id, i.estado);
+      });
+    }
+
     const evaluacionesByGrupo = new Map<string, EvaluacionRow[]>();
-    (evaluaciones as EvaluacionRow[] || []).forEach((e) => {
+    evaluacionesList.forEach((e) => {
       const arr = evaluacionesByGrupo.get(e.grupo_id) || [];
       arr.push(e);
       evaluacionesByGrupo.set(e.grupo_id, arr);
@@ -126,6 +144,7 @@ export async function GET(req: Request) {
           fecha_fin: e.fecha_fin,
           estado: e.estado,
           tiempo_examen: e.tiempo_examen,
+          intento_estado: intentoPorEval.get(e.id) ?? null,
         }));
 
         return {

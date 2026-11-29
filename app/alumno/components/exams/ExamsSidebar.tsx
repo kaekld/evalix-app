@@ -38,8 +38,13 @@ function getStatusInfo(exam: Exam) {
 }
 
 export default function ExamsSidebar({ exams }: ExamsSidebarProps) {
+  const nowDate = new Date();
   const upcomingExams = exams
-    .filter(e => e.status === "upcoming" || e.status === "pending")
+    .filter(
+      e =>
+        (e.status === "upcoming" || e.status === "pending") &&
+        (!e.fecha_fin || new Date(e.fecha_fin) >= nowDate)
+    )
     .sort((a, b) => new Date(a.fecha_inicio_iso || a.date).getTime() - new Date(b.fecha_inicio_iso || b.date).getTime());
 
   if (upcomingExams.length === 0) {
