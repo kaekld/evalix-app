@@ -195,6 +195,14 @@ export function ExamGuard({ evaluacionId, children }: ExamGuardProps) {
 
     const devtoolsInterval = setInterval(checkDevTools, 1000);
 
+    // Polling de respaldo: detecta ventana/pestaña oculta aunque visibilitychange no dispare
+    const visibilityPollInterval = setInterval(() => {
+      if (!started || isFinalizing || expulsadoRef.current || bloqueadoMovil) return;
+      if (document.hidden || !document.hasFocus()) {
+        programar("Cambiaste de pestaña o ventana durante el examen.", "focus_lost");
+      }
+    }, 500);
+
     // Cerrar o abandonar la página también cancela el intento.
     const onPageHide = () => {
       if (expulsadoRef.current) return;
@@ -220,6 +228,7 @@ export function ExamGuard({ evaluacionId, children }: ExamGuardProps) {
 
     return () => {
       clearInterval(devtoolsInterval);
+      clearInterval(visibilityPollInterval);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("blur", onBlur);
       window.removeEventListener("focus", onFocus);
