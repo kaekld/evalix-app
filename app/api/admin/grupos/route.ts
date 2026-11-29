@@ -83,3 +83,69 @@ export async function GET(req: Request) {
     return NextResponse.json({ message }, { status: 500 });
   }
 }
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const { nombre, codigo, categoria, descripcion, docente_id, institucion_id, activo } = body;
+
+    if (!nombre?.trim()) {
+      return NextResponse.json({ message: 'El nombre es obligatorio' }, { status: 400 });
+    }
+    if (!docente_id) {
+      return NextResponse.json({ message: 'El docente es obligatorio' }, { status: 400 });
+    }
+    if (!institucion_id) {
+      return NextResponse.json({ message: 'La institución es obligatoria' }, { status: 400 });
+    }
+
+    const { data: grupo, error } = await supabase
+      .from('grupo')
+      .insert({
+        nombre: nombre.trim(),
+        codigo: codigo?.trim() || null,
+        categoria: categoria?.trim() || null,
+        descripcion: descripcion?.trim() || null,
+        docente_id,
+        institucion_id: institucion_id || null,
+        activo: activo ?? true,
+      })
+      .select(`
+        id,
+        nombre,
+        codigo,
+        categoria,
+        descripcion,
+        docente_id,
+        docente:docente_id(usuario(nombre_completo, correo)),
+        institucion_id,
+        institucion:institucion_id(nombre),
+        activo,
+        creado_en,
+        estudiante:grupo_estudiante(count),
+        evaluacion:evaluacion(count)
+      `)
+      .single();
+
+    if (error) {
+      return NextResponse.json({ message: error.message }, { status: 400 });
+    }
+
+    return NextResponse.json({
+      id: grupo.id,
+      nombre: grupo.nombre,
+      codigo: grupo.codigo,
+      categoria: grupo.categoria,
+      descripcion: grupo.descripcion,
+      docente: grupo.docente,
+      institucion: grupo.institucion,
+      activo: grupo.activo,
+      creado_en: grupo.creado_en,
+      estudiantes_count: grupo.estudiante?.[0]?.count ?? 0,
+      evaluaciones_count: grupo.evaluacion?.[0]?.count ?? 0,
+    }, { status: 201 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Error interno';
+    return NextResponse.json({ message }, { status: 500 });
+  }
+}
