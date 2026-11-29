@@ -103,7 +103,15 @@ export default function PreguntaForm({
   const handleOpcionChange = useCallback(
     (index: number, field: "texto" | "es_correcta", value: string | boolean) => {
       setOpciones((prev) =>
-        prev.map((o, i) => (i === index ? { ...o, [field]: value } : o))
+        prev.map((o, i) => {
+          if (i === index) {
+            return { ...o, [field]: value };
+          }
+          if (field === "es_correcta" && value === true) {
+            return { ...o, es_correcta: false };
+          }
+          return o;
+        })
       );
       clearError(`opcion-${index}`);
     },
