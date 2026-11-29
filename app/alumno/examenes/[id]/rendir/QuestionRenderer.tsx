@@ -23,7 +23,7 @@ export function QuestionRenderer({ pregunta, respuestaActual }: QuestionRenderer
     return (
       <MonacoEditorQuestion
         pregunta={pregunta}
-        respuestaActual={codigoGuardado ?? pregunta.codigo_inicial ?? ""}
+        respuestaActual={codigoGuardado || pregunta.codigo_inicial || ""}
       />
     );
   }
@@ -34,7 +34,7 @@ export function QuestionRenderer({ pregunta, respuestaActual }: QuestionRenderer
       <CombinedQuestion
         pregunta={pregunta}
         respuestaActual={respuestaActual}
-        codigoActual={codigoGuardado ?? pregunta.codigo_inicial ?? ""}
+        codigoActual={codigoGuardado || pregunta.codigo_inicial || ""}
       />
     );
   }

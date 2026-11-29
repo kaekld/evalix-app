@@ -49,7 +49,7 @@ export function QuestionView() {
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-lg text-[var(--color-text-primary)]">
-              Pregunta {pregunta.orden + 1} de {preguntas.length}
+              Pregunta {currentIndex + 1} de {preguntas.length}
             </p>
             <p className="font-normal text-sm text-[var(--color-text-secondary)] mt-1">
               Tiempo sugerido: {Math.floor(pregunta.tiempo_segundos / 60)}:{String(pregunta.tiempo_segundos % 60).padStart(2, "0")}

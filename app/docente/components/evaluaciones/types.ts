@@ -60,7 +60,7 @@ export interface PreguntaInput {
   enunciado: string;
   imagen_url?: string;
   tiempo_segundos: number;
-  orden: number;
+  orden?: number;
   opciones: OpcionInput[];
   codigo_inicial?: string; // Código inicial para editor (opcional)
   editor_editable?: boolean; // Si el alumno puede editar el código y enviarlo junto a la respuesta

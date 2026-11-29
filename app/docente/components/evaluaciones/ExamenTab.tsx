@@ -65,7 +65,7 @@ export default function ExamenTab({
         enunciado: pregunta.enunciado,
         imagenUrl: pregunta.imagen_url,
         tiempoSegundos: pregunta.tiempo_segundos,
-        orden: pregunta.orden,
+        orden: pregunta.orden ?? editingPregunta!.orden,
         opciones: pregunta.opciones?.map((o) => ({
           id: o.id,
           preguntaId: "",

@@ -171,7 +171,8 @@ export default function PreguntaForm({
           enunciado: enunciado.trim(),
           imagen_url: imagenUrl.trim(),
           tiempo_segundos: tiempoSegundos,
-          orden: currentInitialData?.orden || 0,
+          // Sin orden en preguntas nuevas: el API asigna el siguiente
+          orden: currentInitialData?.orden,
           opciones: tipo === "cerrada"
             ? opciones.map((o, i) => ({
                 id: currentInitialData?.opciones?.[i]?.id || `opt-${Date.now()}-${i}`,
