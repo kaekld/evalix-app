@@ -237,7 +237,7 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
                   <Terminal className="h-3 w-3 text-[#747487]" />
                   <span className="font-medium text-[#747487]">Código enviado por el alumno:</span>
                 </div>
-                <pre className={`p-3 bg-[#1e1e1e] text-[#d4d4d4] rounded-lg text-sm overflow-x-auto font-mono whitespace-pre-wrap max-h-64`}>
+                <pre className={`p-3 bg-[#f6f6fa] text-[#232334] border border-[#dedee8] rounded-lg text-sm overflow-x-auto font-mono whitespace-pre-wrap max-h-64`}>
                   {respuesta.codigo_respuesta}
                 </pre>
               </div>
@@ -268,7 +268,7 @@ export function RespuestaPreguntaCard({ respuesta, eventos, onActualizarEstado, 
                   <Terminal className="h-3 w-3 text-[#747487]" />
                   <span className="font-medium text-[#747487]">Código enviado por el alumno:</span>
                 </div>
-                <pre className={`p-3 bg-[#1e1e1e] text-[#d4d4d4] rounded-lg text-sm overflow-x-auto font-mono whitespace-pre-wrap max-h-64`}>
+                <pre className={`p-3 bg-[#f6f6fa] text-[#232334] border border-[#dedee8] rounded-lg text-sm overflow-x-auto font-mono whitespace-pre-wrap max-h-64`}>
                   {respuesta.codigo_respuesta}
                 </pre>
               </div>

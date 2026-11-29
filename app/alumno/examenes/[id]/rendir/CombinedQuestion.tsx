@@ -152,7 +152,7 @@ export function CombinedQuestion({ pregunta, respuestaActual, codigoActual }: Co
         <Editor
           height="250px"
           language={language}
-          theme="vs-dark"
+          theme="vs"
           value={code}
           onChange={handleChange}
           onMount={handleEditorMount}

@@ -163,7 +163,7 @@ export function MonacoEditorQuestion({
       <Editor
         height="300px"
         language={language}
-        theme="vs-dark"
+        theme="vs"
         value={code}
         onChange={readOnly ? undefined : handleChange}
         onMount={handleEditorMount}
