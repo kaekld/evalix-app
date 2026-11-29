@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, AlertCircle, Trash2 } from "lucide-react";
+import { ArrowLeft, Save, AlertCircle, Trash2, Send } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Evaluacion, Grupo, Pregunta, PreguntaInput } from "./types";
 import ConfiguracionTab from "./ConfiguracionTab";
@@ -32,8 +32,41 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [calificacionesPublicadas, setCalificacionesPublicadas] = useState(false);
+  const [publicandoCalificaciones, setPublicandoCalificaciones] = useState(false);
 
   const apiBase = `/api/docente/evaluaciones/${evaluacion.id}`;
+
+  useEffect(() => {
+    const fetchEstadoPublicacion = async () => {
+      try {
+        const res = await fetch(`${apiBase}/publicar-calificaciones`);
+        if (!res.ok) return;
+        const data = await res.json();
+        setCalificacionesPublicadas(Boolean(data.evaluacion_calificacion?.publicada));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchEstadoPublicacion();
+  }, [apiBase]);
+
+  const handlePublicarCalificaciones = useCallback(async () => {
+    if (!confirm("¿Publicar las calificaciones? Los alumnos podrán ver sus resultados.")) return;
+    setPublicandoCalificaciones(true);
+    try {
+      const res = await fetch(`${apiBase}/publicar-calificaciones`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Error al publicar las calificaciones");
+      setCalificacionesPublicadas(true);
+      alert("Calificaciones publicadas correctamente. Los alumnos ya pueden ver sus resultados.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      alert(message);
+    } finally {
+      setPublicandoCalificaciones(false);
+    }
+  }, [apiBase]);
 
   const handleDelete = useCallback(async () => {
     setIsSaving(true);
@@ -287,8 +320,19 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
             {evaluacion.titulo}
           </h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <StatusBadge status={evaluacion.status} size="lg" />
+          {evaluacion.status !== "pendiente" && (
+            <Button
+              variant={calificacionesPublicadas ? "outline" : "primary"}
+              onClick={handlePublicarCalificaciones}
+              disabled={isSaving}
+              loading={publicandoCalificaciones}
+              icon={<Send className="h-4 w-4" />}
+            >
+              {calificacionesPublicadas ? "Actualizar calificaciones" : "Publicar calificaciones"}
+            </Button>
+          )}
           {evaluacion.status === "pendiente" && (
             <Button variant="primary" onClick={handlePublish} disabled={isSaving} icon={<Save className="h-4 w-4" />}>
               Publicar

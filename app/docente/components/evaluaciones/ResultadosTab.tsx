@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Search, ChevronDown, ChevronUp, FileText, Send } from "lucide-react";
+import { ArrowLeft, CheckCircle, AlertTriangle, XCircle, Clock, Search, ChevronDown, ChevronUp, FileText } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { Pregunta } from "./types";
 import { RespuestaPreguntaCard } from "./RespuestaPreguntaCard";
@@ -66,8 +66,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
     const [sortField, setSortField] = useState<keyof IntentoResumen>("iniciado_en");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [selectedIntento, setSelectedIntento] = useState<IntentoResumen | null>(null);
-  const [publicada, setPublicada] = useState(false);
-  const [publicando, setPublicando] = useState(false);
   const fetchIntentos = useCallback(async () => {
     setLoading(true);
     try {
@@ -85,39 +83,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
   useEffect(() => {
     fetchIntentos();
   }, [fetchIntentos]);
-
-  useEffect(() => {
-    const fetchEstadoPublicacion = async () => {
-      try {
-        const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/publicar-calificaciones`);
-        if (!res.ok) return;
-        const data = await res.json();
-        setPublicada(Boolean(data.evaluacion_calificacion?.publicada));
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchEstadoPublicacion();
-  }, [evaluacionId]);
-
-  const handlePublicarCalificaciones = async () => {
-    if (!confirm("¿Publicar las calificaciones? Los alumnos podrán ver sus resultados.")) return;
-    setPublicando(true);
-    try {
-      const res = await fetch(`/api/docente/evaluaciones/${evaluacionId}/publicar-calificaciones`, {
-        method: "POST",
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Error al publicar las calificaciones");
-      setPublicada(true);
-      alert("Calificaciones publicadas correctamente. Los alumnos ya pueden ver sus resultados.");
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Error desconocido";
-      alert(message);
-    } finally {
-      setPublicando(false);
-    }
-  };
 
   // Compute scores and telemetry summary per intento
   const enrichedIntentos = intentos.map((intento) => {
@@ -260,7 +225,7 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
 
   return (
     <div className="space-y-6">
-      {/* Header with search and publish */}
+      {/* Header with search */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex-1 max-w-md">
           <label htmlFor="search-intentos" className="sr-only">Buscar alumno</label>
@@ -275,25 +240,6 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
               className="w-full pl-10 pr-4 py-2 bg-white border border-[#dedee8] rounded-xl text-sm text-[#232334] placeholder-[#747487] focus:outline-none focus:ring-2 focus:ring-[#6543ab] focus:border-transparent transition-shadow"
             />
           </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {publicada && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
-              <CheckCircle className="h-3.5 w-3.5" /> Calificaciones publicadas
-            </span>
-          )}
-          {enrichedIntentos.some((i) => i.estado === "completado") && (
-            <Button
-              variant={publicada ? "outline" : "primary"}
-              size="sm"
-              onClick={handlePublicarCalificaciones}
-              loading={publicando}
-              icon={<Send className="h-4 w-4" />}
-            >
-              {publicada ? "Actualizar calificaciones" : "Publicar calificaciones"}
-            </Button>
-          )}
         </div>
       </div>
 
