@@ -28,7 +28,7 @@ Table.displayName = "Table";
 
 export const TableHeader = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(
   ({ className = "", children, ...props }, ref) => (
-    <thead ref={ref} className={`bg-[var(--color-background)] border-b border-[var(--color-border)] ${className}`} {...props}>
+    <thead ref={ref} className={`bg-gray-50 border-b border-gray-200 ${className}`} {...props}>
       {children}
     </thead>
   )

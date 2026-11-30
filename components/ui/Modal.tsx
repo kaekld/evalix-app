@@ -84,7 +84,7 @@ export function Modal({
   return (
     <Fragment>
       <div
-        className="fixed inset-0 z-50 bg-black/50 animate-fade-in"
+        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm animate-fade-in"
         onClick={closeOnOverlayClick ? onClose : undefined}
         aria-hidden="true"
       />
@@ -98,7 +98,7 @@ export function Modal({
         aria-describedby={description ? "modal-description" : undefined}
       >
         <div
-          className={`w-full ${sizeStyles[size]} rounded-xl bg-white shadow-xl max-h-[95vh] overflow-y-auto`}
+          className={`w-full ${sizeStyles[size]} rounded-2xl bg-white shadow-2xl max-h-[95vh] overflow-y-auto`}
         >
           <div className="flex items-start justify-between p-6 border-b border-[var(--color-border)]">
             <div>
