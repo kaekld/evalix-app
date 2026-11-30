@@ -4,19 +4,16 @@ import { useEffect, useState } from "react";
 
 const slides = [
   {
-    color: "bg-purple-300",
     title: "Colabora y aprende",
     description:
       "Comparte evaluaciones, comentarios y resultados con tu equipo en un mismo espacio de trabajo.",
   },
   {
-    color: "bg-violet-300",
     title: "Aprende con datos",
     description:
       "Analiza el progreso de cada persona y detecta oportunidades de mejora a tiempo.",
   },
   {
-    color: "bg-indigo-300",
     title: "Crece a tu ritmo",
     description:
       "Evaluaciones y contenidos adaptados a las necesidades de cada estudiante.",
@@ -37,33 +34,37 @@ export default function Carousel() {
   const slide = slides[activeSlide];
 
   return (
-    <section className="relative hidden w-2/5 bg-purple-950 lg:block">
-      {/* Background slides with overflow hidden */}
-      <div className="absolute inset-0 overflow-hidden">
-        {slides.map((item, index) => (
-          <div
-            key={item.title}
-            aria-hidden={index !== activeSlide}
-            className={`absolute inset-0 ${item.color} ${index === activeSlide ? "opacity-100" : "opacity-0"
-              }`}
-          />
-        ))}
-      </div>
+    <section className="relative hidden w-2/5 overflow-hidden bg-slate-900 lg:flex">
+      {/* Contenido y navegación */}
+      <div className="relative z-10 flex h-full w-full flex-col justify-between p-12 text-white">
+        <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-white">
+          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+          EVALIX
+        </div>
 
-      {/* Content and navigation */}
-      <div className="relative z-10 flex h-full w-full flex-col p-12 text-black">
         <div className="flex flex-1 flex-col justify-center">
           <div
             key={activeSlide}
             className="animate-fade-in flex flex-col items-start"
           >
-            <h2 className="max-w-md text-6xl mb-6 font-semibold leading-tight tracking-tight">
+            <h2 className="max-w-md text-5xl font-bold leading-[1.1] tracking-tight text-white">
               {slide.title}
             </h2>
-            <p className="mt-4 max-w-md text-xl leading-7 text-black/80">
+            <p className="mt-6 max-w-md text-lg leading-8 text-white">
               {slide.description}
             </p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2" aria-hidden>
+          {slides.map((item, index) => (
+            <span
+              key={item.title}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                index === activeSlide ? "w-8 bg-white" : "w-2.5 bg-slate-600"
+              }`}
+            />
+          ))}
         </div>
       </div>
     </section>

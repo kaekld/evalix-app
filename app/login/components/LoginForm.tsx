@@ -46,12 +46,12 @@ export default function LoginForm() {
   };
 
   return (
-    <section className="relative flex w-full flex-col justify-center px-6 py-12 lg:w-3/5 lg:px-16">
-      <div className="mx-auto w-full max-w-md">
-        <h1 className="text-5xl font-bold text-center tracking-tight text-[var(--color-text-primary)]">
+    <section className="relative flex w-full flex-1 items-center justify-center bg-zinc-50 px-6 py-12 lg:w-3/5 lg:px-16">
+      <div className="animate-fade-in mx-auto w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-md sm:p-10">
+        <h1 className="text-center text-3xl font-bold tracking-tight text-slate-900">
           INICIAR SESIÓN
         </h1>
-        <p className="mt-2 text-base text-center text-[var(--color-text-secondary)]">
+        <p className="mt-2 text-center text-sm text-[var(--color-text-secondary)]">
           Bienvenido de nuevo. Ingresa tus datos para continuar.
         </p>
 
@@ -59,7 +59,7 @@ export default function LoginForm() {
           <RoleSelector role={role} onChange={setRole} />
 
           {error && (
-            <div className="p-3 rounded-lg bg-red-50 text-red-600 text-sm text-center" role="alert">
+            <div className="rounded-lg bg-red-50 p-3 text-center text-sm text-red-600" role="alert">
               {error}
             </div>
           )}
@@ -104,12 +104,19 @@ export default function LoginForm() {
                 {showPassword ? "Ocultar" : "Mostrar"}
               </button>
             </div>
-            <a href="#" className="text-sm font-medium text-[var(--color-text-primary)] hover:underline">
+            <a href="#" className="text-sm font-medium text-blue-700 transition-colors hover:text-blue-800 hover:underline">
               ¿Olvidaste tu contraseña?
             </a>
           </div>
 
-          <Button type="submit" disabled={isLoading} loading={isLoading} className="w-full">
+          <Button
+            type="submit"
+            variant="brand"
+            size="lg"
+            disabled={isLoading}
+            loading={isLoading}
+            className="w-full"
+          >
             {isLoading ? "Iniciando sesión..." : "Iniciar sesión"}
           </Button>
 
@@ -119,7 +126,7 @@ export default function LoginForm() {
               type="button"
               onClick={() => setShowRegisterModal(true)}
               disabled={isLoading}
-              className="font-medium text-[var(--color-text-primary)] hover:underline cursor-pointer disabled:opacity-50"
+              className="font-medium text-blue-700 transition-colors hover:text-blue-800 hover:underline cursor-pointer disabled:opacity-50"
             >
               Regístrate
             </button>

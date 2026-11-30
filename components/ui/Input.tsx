@@ -9,7 +9,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const inputBaseStyles =
-  "w-full h-11 rounded-lg border bg-white px-4 text-base text-[var(--color-text-primary)] outline-none transition placeholder:text-[var(--color-text-muted)] disabled:bg-[var(--color-skeleton)]";
+  "w-full h-11 rounded-lg border bg-gray-50 px-4 text-base text-[var(--color-text-primary)] outline-none transition placeholder:text-[var(--color-text-muted)] focus:bg-white disabled:bg-[var(--color-skeleton)]";
 
 const Input = memo(
   forwardRef<HTMLInputElement, InputProps>(({ label, error, hint, className = "", id, ...props }, ref) => {
@@ -32,7 +32,7 @@ const Input = memo(
           className={`${inputBaseStyles} ${
             error
               ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
-              : "border-[var(--color-border)] focus:border-[var(--color-focus-ring)] focus:ring-2 focus:ring-[var(--color-focus-ring)]/10"
+              : "border-[var(--color-border)] focus:border-[var(--color-focus-ring)] focus:ring-2 focus:ring-[var(--color-focus-ring)]/20"
           } ${className}`}
           {...props}
         />
@@ -74,7 +74,7 @@ const Textarea = memo(
           className={`${inputBaseStyles} resize-none ${
             error
               ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
-              : "border-[var(--color-border)] focus:border-[var(--color-focus-ring)] focus:ring-2 focus:ring-[var(--color-focus-ring)]/10"
+              : "border-[var(--color-border)] focus:border-[var(--color-focus-ring)] focus:ring-2 focus:ring-[var(--color-focus-ring)]/20"
           } ${className}`}
           {...props}
         />
@@ -116,7 +116,7 @@ const Select = memo(
           className={`${inputBaseStyles} ${
             error
               ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
-              : "border-[var(--color-border)] focus:border-[var(--color-focus-ring)] focus:ring-2 focus:ring-[var(--color-focus-ring)]/10"
+              : "border-[var(--color-border)] focus:border-[var(--color-focus-ring)] focus:ring-2 focus:ring-[var(--color-focus-ring)]/20"
           } ${className}`}
           {...props}
         >

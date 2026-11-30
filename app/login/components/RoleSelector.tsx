@@ -15,16 +15,16 @@ const roles: { value: Role; label: string }[] = [
 export default function RoleSelector({ role, onChange }: RoleSelectorProps) {
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2 rounded-lg bg-zinc-100 p-1">
+      <div className="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
         {roles.map((item) => (
           <button
             key={item.value}
             type="button"
             onClick={() => onChange(item.value)}
             aria-pressed={role === item.value}
-            className={`h-10 rounded-md text-base font-medium cursor-pointer transition ${role === item.value
-              ? "bg-white text-zinc-900 shadow-sm"
-              : "text-zinc-500 hover:text-zinc-700"
+            className={`h-10 rounded-lg text-base font-medium cursor-pointer transition ${role === item.value
+              ? "bg-white text-slate-900 border border-gray-200 shadow-sm"
+              : "text-gray-500 hover:text-gray-700"
               }`}
           >
             {item.label}

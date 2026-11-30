@@ -3,7 +3,7 @@
 import { forwardRef, ButtonHTMLAttributes } from "react";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "danger" | "ghost" | "outline";
+  variant?: "primary" | "secondary" | "danger" | "ghost" | "outline" | "brand";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
   icon?: React.ReactNode;
@@ -18,6 +18,8 @@ const variantStyles = {
   danger: "bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger-hover)]",
   ghost: "text-[var(--color-text-secondary)] hover:bg-[var(--color-border)] hover:text-[var(--color-text-primary)]",
   outline: "border border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-[var(--color-border)]",
+  brand:
+    "bg-slate-900 text-white shadow-sm shadow-slate-900/20 hover:bg-slate-800 hover:shadow-md hover:shadow-slate-900/25",
 };
 
 const sizeStyles = {
