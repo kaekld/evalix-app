@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { BaseHeader } from "@/components/ui";
 import GroupSelector from "../components/exams/GroupSelector";
 import SubjectHeader from "../components/exams/SubjectHeader";
 import ExamSection from "../components/exams/ExamSection";
@@ -10,15 +9,6 @@ import ExamStartModal from "../components/exams/ExamStartModal";
 import ResultModal from "../components/exams/ResultModal";
 import { useAlumnoGrupos, type AlumnoGrupo } from "@/lib/hooks/useAlumnoGrupos";
 import { EvaluacionWithIntento } from "../components/exams/types";
-
-interface User {
-  id: string;
-  nombre_completo: string;
-  correo: string;
-  institucion: string | null;
-  institucion_id: string | null;
-  rol: string;
-}
 
 interface GroupWithExams extends AlumnoGrupo {
   examSummaries: ExamSummary[];
@@ -31,21 +21,12 @@ interface ExamSummary {
   estado: 'programada' | 'publicada' | 'en_curso' | 'finalizada' | 'cancelada';
 }
 
-const navigationLinks = [
-  { href: "/alumno/inicio", label: "Inicio" },
-  { href: "/alumno/evaluaciones", label: "Evaluaciones", active: true },
-];
-
-const years = [2026, 2025, 2024, 2023];
-
 export default function AlumnoExamenesPage() {
   const { grupos, fetchGrupos, loading: gruposLoading } = useAlumnoGrupos();
   const [selectedYear, setSelectedYear] = useState(2026);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [evaluaciones, setEvaluaciones] = useState<EvaluacionWithIntento[]>([]);
   const [evaluacionesLoading, setEvaluacionesLoading] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [userLoading, setUserLoading] = useState(true);
   const [selectedExam, setSelectedExam] = useState<EvaluacionWithIntento | null>(null);
   const [selectedResult, setSelectedResult] = useState<EvaluacionWithIntento | null>(null);
   const router = useRouter();
@@ -54,29 +35,6 @@ export default function AlumnoExamenesPage() {
   useEffect(() => {
     fetchGrupos();
   }, [fetchGrupos]);
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await fetch("/api/auth/me");
-        if (res.ok) {
-          const data = await res.json();
-          setUser({
-            id: data.id,
-            nombre_completo: data.nombre_completo || data.email,
-            correo: data.email,
-            institucion: data.institucion ?? null,
-            institucion_id: data.institucion_id ?? null,
-            rol: data.rol,
-          });
-        }
-      } catch {
-      } finally {
-        setUserLoading(false);
-      }
-    };
-    fetchUser();
-  }, []);
 
   const fetchEvaluaciones = useCallback(async (grupoId: string) => {
     setEvaluacionesLoading(true);
@@ -155,138 +113,99 @@ export default function AlumnoExamenesPage() {
     }
   };
 
-  const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  };
+  const years = [2026, 2025, 2024, 2023];
 
-  const handleProfile = () => {};
-  const handleChangePassword = () => {};
-
-  if (userLoading) {
+  if (gruposLoading) {
     return (
-      <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
-        <BaseHeader
-          user={null}
-          role="ALUMNO"
-          navigationLinks={navigationLinks}
-          onProfile={handleProfile}
-          onChangePassword={handleChangePassword}
-          onLogout={handleLogout}
-          brandColor="institutional"
-          isLoading={true}
-        />
-        <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex items-center justify-center">
-          <div className="animate-pulse space-y-4 w-full max-w-3xl">
-            <div className="h-8 bg-[var(--color-border)] rounded w-3/4" />
-            <div className="h-4 bg-[var(--color-border)] rounded w-1/2" />
-          </div>
-        </main>
-      </div>
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8 flex items-center justify-center">
+        <div className="animate-pulse space-y-4 w-full max-w-3xl">
+          <div className="h-8 bg-[var(--color-border)] rounded w-3/4" />
+          <div className="h-4 bg-[var(--color-border)] rounded w-1/2" />
+        </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
-      <BaseHeader
-        user={user}
-        role="ALUMNO"
-        navigationLinks={navigationLinks}
-        onProfile={handleProfile}
-        onChangePassword={handleChangePassword}
-        onLogout={handleLogout}
-        brandColor="institutional"
-        isLoading={userLoading}
-      />
+    <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8">
+      <div className="mb-8">
+        <h1 className="font-semibold text-4xl leading-relaxed text-[var(--color-text-primary)] tracking-tight">
+          Mis Evaluaciones
+        </h1>
+        <p className="font-normal text-base leading-relaxed text-[var(--color-text-secondary)] mt-1">
+          Consulta tus evaluaciones pendientes, en curso y realizadas por grupo
+        </p>
+      </div>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8">
-        {/* Title */}
-        <div className="mb-8">
-          <h1 className="font-semibold text-4xl leading-relaxed text-[var(--color-text-primary)] tracking-tight">
-            Mis Evaluaciones
-          </h1>
-          <p className="font-normal text-base leading-relaxed text-[var(--color-text-secondary)] mt-1">
-            Consulta tus evaluaciones pendientes, en curso y realizadas por grupo
-          </p>
-        </div>
+      <div className="flex gap-6">
+        <GroupSelector
+          groups={grupos as GroupWithExams[]}
+          selectedGroupId={selectedGroupId}
+          onSelectGroup={fetchEvaluaciones}
+          selectedYear={selectedYear}
+          onSelectYear={setSelectedYear}
+          years={years}
+        />
 
-        {/* Content Grid: Left panel (288px) + Right panel (flex-1) */}
-        <div className="flex gap-6">
-          {/* Left Panel: Periodo & Grupos */}
-          <GroupSelector
-            groups={grupos as GroupWithExams[]}
-            selectedGroupId={selectedGroupId}
-            onSelectGroup={fetchEvaluaciones}
-            selectedYear={selectedYear}
-            onSelectYear={setSelectedYear}
-            years={years}
+        <div className="flex-1 min-w-0 space-y-6">
+          <SubjectHeader
+            subject={selectedGroup ? {
+              id: Number(selectedGroup.id) || 1,
+              name: selectedGroup.nombre,
+              code: selectedGroup.codigo,
+              categoria: selectedGroup.categoria,
+            } : undefined}
+            completedCount={completedExams.length}
+            pendingCount={pendingExams.length}
+            cancelledCount={cancelledExams.length}
           />
 
-          {/* Right Panel: Exámenes */}
-          <div className="flex-1 min-w-0 space-y-6">
-            {/* Group Header */}
-            <SubjectHeader
-              subject={selectedGroup ? {
-                id: Number(selectedGroup.id) || 1,
-                name: selectedGroup.nombre,
-                code: selectedGroup.codigo,
-                categoria: selectedGroup.categoria,
-              } : undefined}
-              completedCount={completedExams.length}
-              pendingCount={pendingExams.length}
-              cancelledCount={cancelledExams.length}
-            />
+          {evaluacionesLoading && (
+            <div className="space-y-3" role="status" aria-label="Cargando evaluaciones">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="animate-pulse bg-white border border-[#dedee8] rounded-xl p-5">
+                  <div className="h-5 bg-[#dedee8] rounded w-1/3 mb-3" />
+                  <div className="h-4 bg-[#dedee8] rounded w-1/2" />
+                  <div className="h-4 bg-[#dedee8] rounded w-1/4 mt-2" />
+                </div>
+              ))}
+            </div>
+          )}
 
-            {evaluacionesLoading && (
-              <div className="space-y-3" role="status" aria-label="Cargando evaluaciones">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="animate-pulse bg-white border border-[#dedee8] rounded-xl p-5">
-                    <div className="h-5 bg-[#dedee8] rounded w-1/3 mb-3" />
-                    <div className="h-4 bg-[#dedee8] rounded w-1/2" />
-                    <div className="h-4 bg-[#dedee8] rounded w-1/4 mt-2" />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {!evaluacionesLoading && (
-              <div className="space-y-6">
-                <ExamSection
-                  title="Evaluaciones pendientes"
-                  exams={pendingExams}
-                  emptyMessage="No hay evaluaciones pendientes en este grupo."
-                  onExamClick={handleExamClick}
-                  onStartExam={handleStartExam}
-                  onViewResult={handleViewResult}
-                  showActions={true}
-                />
-                <ExamSection
-                  title="Evaluaciones realizadas"
-                  exams={completedExams}
-                  emptyMessage="No hay evaluaciones realizadas en este grupo."
-                  onExamClick={handleExamClick}
-                  onStartExam={handleStartExam}
-                  onViewResult={handleViewResult}
-                  showActions={true}
-                />
-                <ExamSection
-                  title="Evaluaciones canceladas"
-                  exams={cancelledExams}
-                  emptyMessage="No hay evaluaciones canceladas en este grupo."
-                  onExamClick={handleExamClick}
-                  onStartExam={handleStartExam}
-                  onViewResult={handleViewResult}
-                  showActions={false}
-                />
-              </div>
-            )}
-          </div>
+          {!evaluacionesLoading && (
+            <div className="space-y-6">
+              <ExamSection
+                title="Evaluaciones pendientes"
+                exams={pendingExams}
+                emptyMessage="No hay evaluaciones pendientes en este grupo."
+                onExamClick={handleExamClick}
+                onStartExam={handleStartExam}
+                onViewResult={handleViewResult}
+                showActions={true}
+              />
+              <ExamSection
+                title="Evaluaciones realizadas"
+                exams={completedExams}
+                emptyMessage="No hay evaluaciones realizadas en este grupo."
+                onExamClick={handleExamClick}
+                onStartExam={handleStartExam}
+                onViewResult={handleViewResult}
+                showActions={true}
+              />
+              <ExamSection
+                title="Evaluaciones canceladas"
+                exams={cancelledExams}
+                emptyMessage="No hay evaluaciones canceladas en este grupo."
+                onExamClick={handleExamClick}
+                onStartExam={handleStartExam}
+                onViewResult={handleViewResult}
+                showActions={false}
+              />
+            </div>
+          )}
         </div>
-      </main>
+      </div>
 
-      {/* Modal Iniciar Evaluación */}
       {selectedExam && (
         <ExamStartModal
           isOpen={true}
@@ -296,7 +215,6 @@ export default function AlumnoExamenesPage() {
         />
       )}
 
-      {/* Modal Ver Resultado */}
       {selectedResult && (
         <ResultModal
           isOpen={true}
@@ -304,6 +222,6 @@ export default function AlumnoExamenesPage() {
           exam={selectedResult}
         />
       )}
-    </div>
+    </main>
   );
 }

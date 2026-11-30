@@ -104,10 +104,7 @@ export default function LoginForm() {
                 {showPassword ? "Ocultar" : "Mostrar"}
               </button>
             </div>
-            <a href="#" className="text-sm font-medium text-blue-700 transition-colors hover:text-blue-800 hover:underline">
-              ¿Olvidaste tu contraseña?
-            </a>
-          </div>
+            </div>
 
           <Button
             type="submit"
