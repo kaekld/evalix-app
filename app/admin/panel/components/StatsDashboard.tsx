@@ -113,11 +113,11 @@ export default function StatsDashboard() {
 
   const statCards = [
     { label: "Total Usuarios", value: stats.usuarios.total, icon: Users, color: "bg-blue-50 text-blue-600", iconColor: "text-blue-600" },
-    { label: "Administradores", value: stats.usuarios.administradores, icon: Shield, color: "bg-purple-50 text-purple-600", iconColor: "text-purple-600" },
+    { label: "Administradores", value: stats.usuarios.administradores, icon: Shield, color: "bg-slate-50 text-slate-900", iconColor: "text-slate-900" },
     { label: "Docentes", value: stats.usuarios.docentes, icon: GraduationCap, color: "bg-green-50 text-green-600", iconColor: "text-green-600" },
     { label: "Alumnos", value: stats.usuarios.alumnos, icon: UserCheck, color: "bg-orange-50 text-orange-600", iconColor: "text-orange-600" },
-    { label: "Instituciones", value: stats.instituciones, icon: Building2, color: "bg-indigo-50 text-indigo-600", iconColor: "text-indigo-600" },
-    { label: "Grupos", value: stats.grupos, icon: FolderOpen, color: "bg-pink-50 text-pink-600", iconColor: "text-pink-600" },
+    { label: "Instituciones", value: stats.instituciones, icon: Building2, color: "bg-slate-50 text-slate-900", iconColor: "text-slate-900" },
+    { label: "Grupos", value: stats.grupos, icon: FolderOpen, color: "bg-slate-50 text-slate-900", iconColor: "text-slate-900" },
     { label: "Evaluaciones", value: stats.evaluaciones, icon: FileText, color: "bg-teal-50 text-teal-600", iconColor: "text-teal-600" },
     { label: "Intentos de Examen", value: stats.intentos.total, icon: TrendingUp, color: "bg-cyan-50 text-cyan-600", iconColor: "text-cyan-600" },
   ];

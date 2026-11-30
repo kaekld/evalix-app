@@ -174,7 +174,7 @@ export default function AlumnoExamenesPage() {
           onProfile={handleProfile}
           onChangePassword={handleChangePassword}
           onLogout={handleLogout}
-          brandColor="purple"
+          brandColor="institutional"
           isLoading={true}
         />
         <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex items-center justify-center">
@@ -196,7 +196,7 @@ export default function AlumnoExamenesPage() {
         onProfile={handleProfile}
         onChangePassword={handleChangePassword}
         onLogout={handleLogout}
-        brandColor="purple"
+        brandColor="institutional"
         isLoading={userLoading}
       />
 

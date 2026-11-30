@@ -10,8 +10,8 @@ interface StatusBadgeProps {
 export default function StatusBadge({ status, size = "md" }: StatusBadgeProps) {
   const styles = {
     pendiente: {
-      bg: "bg-[#f0eafb]",
-      text: "text-[#6543ab]",
+      bg: "bg-slate-100",
+      text: "text-slate-900",
       label: "Pendiente",
     },
     publicada: {

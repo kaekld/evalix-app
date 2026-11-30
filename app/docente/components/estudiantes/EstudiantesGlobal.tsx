@@ -142,7 +142,7 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
             <select
               value={selectedGrupoId}
               onChange={handleGrupoChange}
-              className="w-full pl-10 pr-10 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors appearance-none bg-white"
+              className="w-full pl-10 pr-10 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors appearance-none bg-white"
             >
               <option value="all">Todos los grupos</option>
               {grupos.map((g) => (
@@ -221,8 +221,8 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-[#f0eafb] flex items-center justify-center flex-shrink-0">
-                          <User className="h-5 w-5 text-[#6543ab]" />
+                        <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                          <User className="h-5 w-5 text-slate-900" />
                         </div>
                         <div className="min-w-0">
                           <p className="font-medium text-sm text-zinc-900 truncate">{estudiante.alumno.nombre_completo}</p>
@@ -245,7 +245,7 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
                           e.stopPropagation();
                           handleViewGroup(estudiante.grupo_id);
                         }}
-                        className="flex items-center gap-1 text-sm text-[#6543ab] hover:underline"
+                        className="flex items-center gap-1 text-sm text-slate-900 hover:underline"
                       >
                         <span className="font-medium">{estudiante.grupo_nombre}</span>
                         <span className="text-zinc-500">({estudiante.grupo_codigo})</span>
@@ -275,7 +275,7 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
                           e.stopPropagation();
                           handleViewStudent(estudiante);
                         }}
-                        className="p-1.5 rounded-lg text-zinc-500 hover:text-[#6543ab] hover:bg-[#f6f6fa] transition-colors"
+                        className="p-1.5 rounded-lg text-zinc-500 hover:text-slate-900 hover:bg-[#f6f6fa] transition-colors"
                         aria-label="Ver detalle"
                       >
                         <ExternalLink className="h-4 w-4" />
@@ -293,7 +293,7 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
           <div className="p-4 border-t border-[#dedee8]">
             <button
               onClick={() => fetchEstudiantes(false)}
-              className="w-full py-2 text-sm text-[#6543ab] hover:underline"
+              className="w-full py-2 text-sm text-slate-900 hover:underline"
             >
               Cargar más ({estudiantes.length} de {total})
             </button>

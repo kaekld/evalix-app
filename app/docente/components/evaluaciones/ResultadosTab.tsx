@@ -238,7 +238,7 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
               placeholder="Buscar por nombre o correo..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-[#dedee8] rounded-xl text-sm text-[#232334] placeholder-[#747487] focus:outline-none focus:ring-2 focus:ring-[#6543ab] focus:border-transparent transition-shadow"
+              className="w-full pl-10 pr-4 py-2 bg-white border border-[#dedee8] rounded-xl text-sm text-[#232334] placeholder-[#747487] focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-shadow"
             />
           </div>
         </div>
@@ -261,14 +261,14 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
                   <th
                     key={col.key}
                     scope="col"
-                    className={`px-4 py-3 text-left text-xs font-semibold text-[#747487] uppercase tracking-wider ${col.sortable ? "cursor-pointer hover:text-[#6543ab] select-none" : ""}`}
+                    className={`px-4 py-3 text-left text-xs font-semibold text-[#747487] uppercase tracking-wider ${col.sortable ? "cursor-pointer hover:text-slate-900 select-none" : ""}`}
                     onClick={() => col.sortable && handleSort(col.key as keyof IntentoResumen)}
                     style={{ width: col.key === "alumno_nombre" ? "280px" : undefined }}
                   >
                     <div className="flex items-center gap-1">
                       {col.label}
                       {col.sortable && sortField === col.key && (
-                        sortDir === "asc" ? <ChevronUp className="h-3.5 w-3.5 text-[#6543ab]" /> : <ChevronDown className="h-3.5 w-3.5 text-[#6543ab]" />
+                        sortDir === "asc" ? <ChevronUp className="h-3.5 w-3.5 text-slate-900" /> : <ChevronDown className="h-3.5 w-3.5 text-slate-900" />
                       )}
                     </div>
                   </th>
@@ -312,7 +312,7 @@ export default function ResultadosTab({ evaluacionId, preguntas, isLoading = fal
                               e.stopPropagation();
                               void handleReabrirIntento(intento.id, intento.alumno_nombre);
                             }}
-                            className="text-xs font-medium text-[#6543ab] hover:underline"
+                            className="text-xs font-medium text-slate-900 hover:underline"
                           >
                             Reabrir
                           </button>
@@ -361,7 +361,7 @@ function StatCard({ label, value, icon, color }: { label: string; value: number 
     blue: "bg-blue-50 text-blue-600",
     green: "bg-green-50 text-green-600",
     amber: "bg-amber-50 text-amber-600",
-    purple: "bg-purple-50 text-purple-600",
+    slate: "bg-slate-50 text-slate-900",
   };
   return (
     <div className="p-4 bg-white border border-[#dedee8] rounded-xl">
@@ -492,7 +492,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
                 className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
                   activeTab === tab.id
-                    ? "border-[#6543ab] text-[#6543ab]"
+                    ? "border-slate-900 text-slate-900"
                     : "border-transparent text-[#747487] hover:text-[#232334] hover:bg-[#f6f6fa]"
                 }`}
               >
@@ -571,7 +571,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
                   <div key={pregunta.id} className="bg-white border border-[#dedee8] rounded-xl overflow-hidden">
                     <div className="p-4 bg-[#fafafa] border-b border-[#dedee8] flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-3">
-                        <span className="px-2 py-1 bg-[#6543ab] text-white text-xs font-medium rounded">P{pregunta.orden}</span>
+                        <span className="px-2 py-1 bg-slate-900 text-white text-xs font-medium rounded">P{pregunta.orden}</span>
                         <span className="font-medium text-sm text-[#232334] max-w-[400px] truncate">{pregunta.enunciado}</span>
                       </div>
                       <div className="flex items-center gap-3 text-xs">
@@ -612,7 +612,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
                 <select
                   value={filters.tipo}
                   onChange={(e) => setFilters({ ...filters, tipo: e.target.value })}
-                  className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-[#6543ab]"
+                  className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-slate-900"
                 >
                   <option value="all">Todos los tipos</option>
                   {Object.entries(tipoLabels).map(([key, label]) => (
@@ -622,7 +622,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
                 <select
                   value={filters.severidad}
                   onChange={(e) => setFilters({ ...filters, severidad: e.target.value })}
-                  className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-[#6543ab]"
+                  className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-slate-900"
                 >
                   <option value="all">Todas las severidades</option>
                   <option value="alta">Alta</option>
@@ -632,7 +632,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
                 <select
                   value={filters.pregunta}
                   onChange={(e) => setFilters({ ...filters, pregunta: e.target.value })}
-                  className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-[#6543ab]"
+                  className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-slate-900"
                 >
                   <option value="all">Todas las preguntas</option>
                   {preguntas.map((p) => (
@@ -697,7 +697,7 @@ function TelemetryDetailModal({ isOpen, onClose, evaluacionId, intento, pregunta
                   <select
                     value={filters.pregunta}
                     onChange={(e) => setFilters({ ...filters, pregunta: e.target.value })}
-                    className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-[#6543ab]"
+                    className="px-3 py-2 bg-white border border-[#dedee8] rounded-lg text-sm text-[#232334] focus:outline-none focus:ring-2 focus:ring-slate-900"
                   >
                     <option value="all">Todas</option>
                     <option value="correcta">Correctas</option>
@@ -741,7 +741,7 @@ function SummaryCard({ label, value, color }: { label: string; value: number; co
     amber: "bg-amber-50 text-amber-600",
     gray: "bg-gray-50 text-gray-600",
     green: "bg-green-50 text-green-600",
-    purple: "bg-purple-50 text-purple-600",
+    slate: "bg-slate-50 text-slate-900",
   };
   const iconMap: Record<string, React.ReactNode> = {
     blue: <AlertTriangle className="h-5 w-5" />,
@@ -749,7 +749,7 @@ function SummaryCard({ label, value, color }: { label: string; value: number; co
     amber: <AlertTriangle className="h-5 w-5" />,
     gray: <AlertTriangle className="h-5 w-5" />,
     green: <CheckCircle className="h-5 w-5" />,
-    purple: <Clock className="h-5 w-5" />,
+    slate: <Clock className="h-5 w-5" />,
   };
   return (
     <div className="p-4 bg-white border border-[#dedee8] rounded-xl">

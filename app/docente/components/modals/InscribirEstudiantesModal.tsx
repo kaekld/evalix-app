@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { X, Search, Check, UserPlus, Loader2, UserCheck, UserCircle } from "lucide-react";
+import { Button } from "@/components/ui";
 
 interface Alumno {
   id: string;
@@ -226,7 +227,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
               onClick={() => setActiveTab(tab.id as Tab)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 activeTab === tab.id
-                  ? "border-[#6543ab] text-[#6543ab]"
+                  ? "border-slate-900 text-slate-900"
                   : "border-transparent text-[#747487] hover:text-[#232334] hover:bg-[#f6f6fa]"
               }`}
             >
@@ -253,7 +254,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                   placeholder="Buscar por nombre, matrícula o correo..."
                   value={search}
                   onChange={handleSearch}
-                  className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors"
+                  className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors"
                 />
               </div>
 
@@ -261,7 +262,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
               <div onScroll={handleScroll}>
                 {loading && alumnos.length === 0 ? (
                   <div className="flex items-center justify-center h-40">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#6543ab]" />
+                    <Loader2 className="h-8 w-8 animate-spin text-slate-900" />
                   </div>
                 ) : alumnos.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-40 text-zinc-500">
@@ -277,7 +278,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                         ref={selectAllRef}
                         type="checkbox"
                         onChange={toggleAll}
-                        className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-2 focus:ring-[#6543ab]/20"
+                        className="h-4 w-4 rounded border-[#dedee8] text-slate-900 focus:ring-2 focus:ring-slate-900/20"
                       />
                       <span className="text-sm font-medium text-zinc-700">
                         {selectedIds.length > 0 ? `${selectedIds.length} de ${alumnos.length} seleccionados` : "Seleccionar todos"}
@@ -289,7 +290,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                         key={alumno.id}
                         className={`flex items-center gap-3 px-3 py-2 rounded-lg border transition-colors cursor-pointer ${
                           selectedIds.includes(alumno.id)
-                            ? "bg-[#f0eafb] border-[#6543ab]"
+                            ? "bg-slate-100 border-slate-900"
                             : "border-transparent hover:bg-[#f6f6fa]"
                         }`}
                       >
@@ -297,14 +298,14 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                           type="checkbox"
                           checked={selectedIds.includes(alumno.id)}
                           onChange={() => toggleSelection(alumno.id)}
-                          className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-2 focus:ring-[#6543ab]/20"
+                          className="h-4 w-4 rounded border-[#dedee8] text-slate-900 focus:ring-2 focus:ring-slate-900/20"
                         />
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-sm text-zinc-900 truncate">{alumno.nombre_completo}</p>
                           <p className="text-xs text-zinc-500">{alumno.matricula} · {alumno.correo}</p>
                         </div>
                         {selectedIds.includes(alumno.id) && (
-                          <Check className="h-5 w-5 text-[#6543ab]" />
+                          <Check className="h-5 w-5 text-slate-900" />
                         )}
                       </label>
                     ))}
@@ -312,7 +313,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                     {hasMore && !loading && (
                       <button
                         onClick={() => fetchAlumnos(false)}
-                        className="w-full py-2 text-sm text-[#6543ab] hover:underline"
+                        className="w-full py-2 text-sm text-slate-900 hover:underline"
                       >
                         Cargar más...
                       </button>
@@ -343,20 +344,20 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                       setMatriculaResult(null);
                     }}
                     onKeyDown={(e) => e.key === "Enter" && handleMatriculaSearch()}
-                    className="w-full pl-4 pr-10 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors text-uppercase"
+                    className="w-full pl-4 pr-10 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors text-uppercase"
                     disabled={matriculaLoading}
                   />
                   {matriculaLoading && (
-                    <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-[#6543ab]" />
+                    <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-slate-900" />
                   )}
                 </div>
-                <button
+                <Button
+                  size="sm"
                   onClick={handleMatriculaSearch}
                   disabled={!matriculaInput.trim() || matriculaLoading}
-                  className="px-4 py-2 bg-[#6543AB] text-white font-medium text-sm rounded-lg hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Buscar
-                </button>
+                </Button>
               </div>
 
               {matriculaError && (
@@ -366,30 +367,25 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
               )}
 
               {matriculaResult && (
-                <div className="p-4 rounded-lg border border-[#6543ab] bg-[#f0eafb]">
+                <div className="p-4 rounded-lg border border-slate-900 bg-slate-100">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-[#6543AB]/10 flex items-center justify-center">
-                      <UserCheck className="h-6 w-6 text-[#6543ab]" />
+                    <div className="w-12 h-12 rounded-full bg-slate-900/10 flex items-center justify-center">
+                      <UserCheck className="h-6 w-6 text-slate-900" />
                     </div>
                     <div className="flex-1">
                       <p className="font-semibold text-zinc-900">{matriculaResult.nombre_completo}</p>
                       <p className="text-sm text-zinc-600">{matriculaResult.matricula} · {matriculaResult.correo}</p>
                     </div>
                   </div>
-                  <button
-                    onClick={handleMatriculaEnroll}
+                  <Button
+                    size="sm"
+                    className="mt-4 w-full"
+                    loading={enrolling}
                     disabled={enrolling}
-                    className="mt-4 w-full py-2 bg-[#6543AB] text-white font-semibold text-sm rounded-lg hover:bg-zinc-800 transition-colors disabled:opacity-50"
+                    onClick={handleMatriculaEnroll}
                   >
-                    {enrolling ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin inline-block mr-2" />
-                        Inscribiendo...
-                      </>
-                    ) : (
-                      "Inscribir a este alumno"
-                    )}
-                  </button>
+                    {enrolling ? "Inscribiendo..." : "Inscribir a este alumno"}
+                  </Button>
                 </div>
               )}
             </div>
@@ -399,27 +395,12 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
         {/* Footer for "buscar" tab */}
         {activeTab === "buscar" && selectedIds.length > 0 && (
           <div className="p-4 border-t border-[#dedee8] flex gap-3 justify-end">
-            <button
-              onClick={onClose}
-              disabled={enrolling}
-              className="h-11 px-6 rounded-lg border border-[#dedee8] font-semibold text-sm text-zinc-700 transition hover:bg-[#f6f6fa] focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 cursor-pointer disabled:opacity-50"
-            >
+            <Button variant="secondary" size="sm" onClick={onClose} disabled={enrolling}>
               Cancelar
-            </button>
-            <button
-              onClick={handleEnroll}
-              disabled={enrolling}
-              className="h-11 px-6 rounded-lg bg-[#6543AB] font-semibold text-sm text-white transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {enrolling ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  Inscribiendo...
-                </>
-              ) : (
-                `Inscribir ${selectedIds.length} estudiante${selectedIds.length !== 1 ? "s" : ""}`
-              )}
-            </button>
+            </Button>
+            <Button size="sm" onClick={handleEnroll} loading={enrolling} disabled={enrolling}>
+              {enrolling ? "Inscribiendo..." : `Inscribir ${selectedIds.length} estudiante${selectedIds.length !== 1 ? "s" : ""}`}
+            </Button>
           </div>
         )}
       </div>

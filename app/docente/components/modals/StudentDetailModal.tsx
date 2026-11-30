@@ -100,7 +100,7 @@ export default function StudentDetailModal({ isOpen, onClose, alumnoId, alumnoIn
   const getEstadoBadge = (estado: string) => {
     switch (estado) {
       case 'PROGRAMADA':
-        return { label: 'Programada', className: 'bg-[#eef2ff] text-[#4338ca]' };
+        return { label: 'Programada', className: 'bg-slate-100 text-slate-900' };
       case 'EN_CURSO':
         return { label: 'En curso', className: 'bg-[#fef3c7] text-[#b45309]' };
       case 'FINALIZADA':
@@ -155,8 +155,8 @@ export default function StudentDetailModal({ isOpen, onClose, alumnoId, alumnoIn
           {/* Student Info Card */}
           <div className="bg-[#fafafa] border border-[#dedee8] rounded-xl p-4">
             <div className="flex items-start gap-4">
-              <div className="w-16 h-16 rounded-full bg-[#f0eafb] flex items-center justify-center flex-shrink-0">
-                <User className="h-8 w-8 text-[#6543ab]" />
+              <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                <User className="h-8 w-8 text-slate-900" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-lg text-zinc-900 truncate">{alumnoInfo.nombre_completo}</h3>
@@ -210,7 +210,7 @@ export default function StudentDetailModal({ isOpen, onClose, alumnoId, alumnoIn
               <div className="relative">
                 <button
                   onClick={() => setShowMateriaDropdown(!showMateriaDropdown)}
-                  className="w-full pl-10 pr-10 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors bg-white text-left appearance-none"
+                  className="w-full pl-10 pr-10 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors bg-white text-left appearance-none"
                 >
                   <span className="text-sm text-zinc-700">
                     {materiaFilter ? materiaFilter : 'Filtrar por materia / grupo'}
@@ -221,7 +221,7 @@ export default function StudentDetailModal({ isOpen, onClose, alumnoId, alumnoIn
                   <div className="absolute z-10 mt-1 w-full bg-white border border-[#dedee8] rounded-lg shadow-lg max-h-48 overflow-y-auto">
                     <button
                       onClick={clearMateriaFilter}
-                      className={`w-full px-4 py-2 text-left text-sm ${materiaFilter === '' ? 'bg-[#f0eafb] text-[#6543ab]' : 'text-zinc-700 hover:bg-[#f6f6fa]'} transition-colors`}
+                      className={`w-full px-4 py-2 text-left text-sm ${materiaFilter === '' ? 'bg-slate-100 text-slate-900' : 'text-zinc-700 hover:bg-[#f6f6fa]'} transition-colors`}
                     >
                       Todas las materias
                     </button>
@@ -229,7 +229,7 @@ export default function StudentDetailModal({ isOpen, onClose, alumnoId, alumnoIn
                       <button
                         key={m}
                         onClick={() => handleMateriaChange(m)}
-                        className={`w-full px-4 py-2 text-left text-sm ${materiaFilter === m ? 'bg-[#f0eafb] text-[#6543ab]' : 'text-zinc-700 hover:bg-[#f6f6fa]'} transition-colors`}
+                        className={`w-full px-4 py-2 text-left text-sm ${materiaFilter === m ? 'bg-slate-100 text-slate-900' : 'text-zinc-700 hover:bg-[#f6f6fa]'} transition-colors`}
                       >
                         {m}
                       </button>

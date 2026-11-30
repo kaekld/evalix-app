@@ -7,6 +7,7 @@ import EvaluacionHeader from "@/app/docente/components/evaluaciones/EvaluacionHe
 import EvaluacionSection from "@/app/docente/components/evaluaciones/EvaluacionSection";
 import CrearEvaluacionModal from "@/app/docente/components/modals/CrearEvaluacionModal";
 import { Evaluacion, Grupo } from "@/app/docente/components/evaluaciones/types";
+import { Button } from "@/components/ui";
 
 interface ApiEvaluacion {
   id: string;
@@ -118,13 +119,13 @@ export default function GrupoEvaluacionesClient({ grupo, initialEvaluaciones }: 
             Evaluaciones
           </h1>
         </div>
-        <button
+        <Button
+          size="sm"
           onClick={() => setShowCrearEvaluacionModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-[#6543ab] text-white font-medium text-sm rounded-lg hover:bg-[#533a92] transition-colors"
+          icon={<Plus className="h-4 w-4" />}
         >
-          <Plus className="h-4 w-4" />
           Crear evaluación
-        </button>
+        </Button>
       </div>
 
       {/* Header with counts */}

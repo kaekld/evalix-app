@@ -3,9 +3,9 @@
 :root {
   --background: #f6f6fa;
   --foreground: #232334;
-  --color-primary: #6543ab;
-  --color-primary-light: #f0eafb;
-  --color-primary-hover: #523691;
+  --color-primary: #0f172a;
+  --color-primary-light: #f1f5f9;
+  --color-primary-hover: #1e293b;
   --color-text-primary: #232334;
   --color-text-secondary: #747487;
   --color-text-muted: #a0a0b0;
@@ -16,7 +16,7 @@
   --color-exam-btn-hover: #3a5a8a;
   --color-group-accent: #95c9a4;
   --color-user-btn-bg: #f6f6fa;
-  --color-nav-active: #f0eafb;
+  --color-nav-active: #f1f5f9;
   --color-divider: #dedee8;
   --color-danger: #ad3040;
   --color-danger-hover: #8b2635;

@@ -6,6 +6,7 @@ import { ArrowLeft, Search, Users, Trash2, UserPlus, Mail, User, Calendar } from
 import InscribirEstudiantesModal from "@/app/docente/components/modals/InscribirEstudiantesModal";
 import ConfirmDeleteModal from "@/app/docente/components/modals/ConfirmDeleteModal";
 import StudentDetailModal from "@/app/docente/components/modals/StudentDetailModal";
+import { Button } from "@/components/ui";
 
 interface Grupo {
   id: string;
@@ -128,13 +129,13 @@ export default function GrupoEstudiantes({ grupo }: GrupoEstudiantesProps) {
             Estudiantes
           </h1>
         </div>
-        <button
+        <Button
+          size="sm"
           onClick={() => setShowInscribirModal(true)}
-          className="flex items-center gap-2 h-11 px-5 rounded-lg bg-[#6543AB] font-semibold text-sm text-white transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 cursor-pointer"
+          icon={<UserPlus className="h-4 w-4" />}
         >
-          <UserPlus className="h-4 w-4" />
           Inscribir estudiantes
-        </button>
+        </Button>
       </div>
 
       {/* Stats */}
@@ -154,7 +155,7 @@ export default function GrupoEstudiantes({ grupo }: GrupoEstudiantesProps) {
               placeholder="Buscar por nombre, matrícula o correo..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors"
             />
           </div>
         </div>
@@ -192,8 +193,8 @@ export default function GrupoEstudiantes({ grupo }: GrupoEstudiantesProps) {
                   setShowDetailModal(true);
                 }}
               >
-                <div className="w-10 h-10 rounded-full bg-[#f0eafb] flex items-center justify-center flex-shrink-0">
-                  <User className="h-5 w-5 text-[#6543ab]" />
+                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                  <User className="h-5 w-5 text-slate-900" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm text-zinc-900 truncate">{estudiante.alumno.nombre_completo}</p>

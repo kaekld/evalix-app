@@ -64,7 +64,7 @@ export default function DocenteHeaderWrapper({ user, isLoading = false }: Docent
       onProfile={handleProfile}
       onChangePassword={handleChangePassword}
       onLogout={handleLogout}
-      brandColor="purple"
+      brandColor="institutional"
       isLoading={loading || !user}
     />
   );

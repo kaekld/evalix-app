@@ -362,7 +362,7 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 activeTab === tab.id
-                  ? "border-[#6543ab] text-[#6543ab]"
+                  ? "border-slate-900 text-slate-900"
                   : "border-transparent text-[#747487] hover:text-[#232334] hover:bg-[#f6f6fa]"
               }`}
             >

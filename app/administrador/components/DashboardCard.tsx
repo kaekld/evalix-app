@@ -27,7 +27,7 @@ export default function DashboardCard({
     <Link
       href={href}
       className={`group p-6 bg-white rounded-xl border border-zinc-200 hover:border-${hoverBorderColor} hover:shadow-lg transition-all ${
-        hoverBorderColor === "orange-300" ? "" : "hover:border-purple-300"
+        hoverBorderColor === "orange-300" ? "" : "hover:border-slate-300"
       }`}
     >
       <div className={`w-12 h-12 rounded-lg ${iconBgColor} group-hover:${iconHoverBgColor} transition-colors flex items-center justify-center mb-4`}>

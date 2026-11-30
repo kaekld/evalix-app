@@ -30,13 +30,13 @@ export interface BaseHeaderProps {
   onProfile: () => void;
   onChangePassword: () => void;
   onLogout: () => void;
-  brandColor?: "purple" | "orange";
+  brandColor?: "institutional" | "orange";
   isLoading?: boolean;
 }
 
 const brandColors = {
-  purple: {
-    logo: "text-[#6543ab]",
+  institutional: {
+    logo: "text-slate-900",
     activeTab: "text-slate-900 border-b-2 border-slate-900",
     inactiveTab: "text-slate-500 hover:text-slate-900",
   },
@@ -54,7 +54,7 @@ export function BaseHeader({
   onProfile,
   onChangePassword,
   onLogout,
-  brandColor = "purple",
+  brandColor = "institutional",
   isLoading = false,
 }: BaseHeaderProps) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -89,12 +89,12 @@ export function BaseHeader({
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
+    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-22 gap-4">
           {/* Left: Logo + Institution */}
           <div className="flex flex-col min-w-0 flex-1 lg:flex-none">
-            <Link href="/" className="font-bold text-2xl leading-relaxed truncate" style={{ color: colors.logo.replace("text-", "") }}>
+            <Link href="/" className={`font-bold text-2xl leading-relaxed truncate ${colors.logo}`}>
               Evalix
             </Link>
             <div className="h-4 flex items-center">

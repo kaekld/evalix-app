@@ -183,7 +183,7 @@ export default function DocenteInicioPage() {
         onProfile={handleProfile}
         onChangePassword={handleChangePassword}
         onLogout={handleLogout}
-        brandColor="purple"
+        brandColor="institutional"
         isLoading={userLoading}
       />
 

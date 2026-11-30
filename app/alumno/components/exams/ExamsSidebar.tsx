@@ -50,17 +50,19 @@ export default function ExamsSidebar({ exams }: ExamsSidebarProps) {
   if (upcomingExams.length === 0) {
     return (
       <aside className="w-64 flex-shrink-0">
-        <div className="bg-white border border-[var(--color-border)] rounded-xl h-[26.5rem] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--color-border)] flex items-center justify-between">
+        <div className="bg-white border border-[var(--color-border)] rounded-xl h-[26.5rem] overflow-hidden flex flex-col p-6">
+          <div className="pb-4 border-b border-[var(--color-border)] flex items-center justify-between">
             <h2 className="font-semibold text-sm leading-relaxed text-[var(--color-text-primary)]">
               Evaluaciones próximas
             </h2>
             <BookOpen className="h-5 w-5 text-[var(--color-text-muted)]" />
           </div>
-          <div className="flex flex-col items-center justify-center h-full p-6 text-center">
-            <BookOpen className="h-12 w-12 text-[var(--color-border)] mb-4" />
-            <p className="font-medium text-[var(--color-text-secondary)] mb-1">No hay evaluaciones próximas</p>
-            <p className="text-xs text-[var(--color-text-muted)]">Cuando se programen, aparecerán aquí</p>
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 py-12 text-center">
+            <BookOpen className="h-12 w-12 text-[var(--color-border)]" />
+            <div className="space-y-1">
+              <p className="font-medium text-[var(--color-text-secondary)]">No hay evaluaciones próximas</p>
+              <p className="text-xs text-[var(--color-text-muted)]">Cuando se programen, aparecerán aquí</p>
+            </div>
           </div>
         </div>
       </aside>
@@ -69,7 +71,7 @@ export default function ExamsSidebar({ exams }: ExamsSidebarProps) {
 
   return (
     <aside className="w-64 flex-shrink-0">
-      <div className="bg-white border border-[var(--color-border)] rounded-xl h-[26.5rem] overflow-hidden flex flex-col">
+      <div className="bg-white border border-[var(--color-border)] rounded-xl h-[26.5rem] overflow-hidden flex flex-col p-6">
         {/* Header */}
         <div className="px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-background)]">
           <div className="flex items-center justify-between">

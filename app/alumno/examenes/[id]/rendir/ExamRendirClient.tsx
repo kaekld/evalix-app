@@ -41,7 +41,7 @@ export function ExamRendirClient({ initialData, error, evaluacionId }: ExamRendi
           onProfile={() => {}}
           onChangePassword={() => {}}
           onLogout={handleLogout}
-          brandColor="purple"
+          brandColor="institutional"
           isLoading={false}
         />
         <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex items-center justify-center">
@@ -70,7 +70,7 @@ export function ExamRendirClient({ initialData, error, evaluacionId }: ExamRendi
           onProfile={() => {}}
           onChangePassword={() => {}}
           onLogout={handleLogout}
-          brandColor="purple"
+          brandColor="institutional"
           isLoading={true}
         />
         <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex items-center justify-center">

@@ -206,7 +206,7 @@ export default function ConfiguracionTab({
             checked={ordenAleatorio}
             onChange={(e) => setOrdenAleatorio(e.target.checked)}
             disabled={isLoading}
-            className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
+            className="h-4 w-4 rounded border-[#dedee8] text-slate-900 focus:ring-slate-900"
           />
           <label htmlFor="ordenAleatorio" className="font-medium text-sm text-[#232334] cursor-pointer">
             Orden aleatorio de preguntas

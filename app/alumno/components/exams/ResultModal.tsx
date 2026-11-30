@@ -172,7 +172,7 @@ export default function ResultModal({
 
         <div className="bg-white border border-[#dedee8] rounded-xl p-5 space-y-4">
           <h4 className="font-semibold text-base text-[#232334] flex items-center gap-2">
-            <svg className="w-5 h-5 text-[#6543ab]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             Detalles de la evaluación
@@ -194,13 +194,13 @@ export default function ResultModal({
         {/* Calificación Section */}
         <div className="bg-white border border-[#dedee8] rounded-xl p-5 space-y-4">
           <h4 className="font-semibold text-base text-[#232334] flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#6543ab]" />
+            <Award className="w-5 h-5 text-slate-900" />
             Calificación
           </h4>
 
           {loadingCalificaciones && (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#6543ab]" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-900" />
               <span className="ml-3 text-[#747487]">Cargando calificación...</span>
             </div>
           )}
@@ -262,7 +262,7 @@ export default function ResultModal({
               {detalle.length > 0 && (
                 <div>
                   <h5 className="font-medium text-sm text-[#232334] mb-3 flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-[#6543ab]" />
+                    <CheckCircle className="w-4 h-4 text-slate-900" />
                     Desglose por pregunta
                   </h5>
                   <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -279,7 +279,7 @@ export default function ResultModal({
                         >
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 bg-[#6543ab] text-white text-xs font-medium rounded">
+                              <span className="px-2 py-0.5 bg-slate-900 text-white text-xs font-medium rounded">
                                 P{calif.pregunta.orden}
                               </span>
                               <span className="font-medium text-sm text-[#232334]">

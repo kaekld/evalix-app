@@ -26,7 +26,7 @@ function getSortedExams(exams: EvaluacionWithIntento[]) {
 
 const statusColors = {
   completed: { bg: "bg-[#e5f2e8]", text: "text-[#336647]", dot: "bg-[#336647]" },
-  pending: { bg: "bg-[#f0eafb]", text: "text-[#6543ab]", dot: "bg-[#6543ab]" },
+  pending: { bg: "bg-slate-100", text: "text-slate-900", dot: "bg-slate-900" },
   cancelled: { bg: "bg-[#fef2f2]", text: "text-[#cc3333]", dot: "bg-[#cc3333]" },
 };
 

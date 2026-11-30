@@ -62,7 +62,7 @@ export default function GroupSelector({
           <select
             value={selectedYear}
             onChange={(e) => onSelectYear(Number(e.target.value))}
-            className="w-full px-3 py-2 border border-[#dedee8] rounded-lg text-sm font-medium text-[#232334] bg-white focus:outline-none focus:ring-2 focus:ring-[#6543ab] focus:border-transparent appearance-none cursor-pointer"
+            className="w-full px-3 py-2 border border-[#dedee8] rounded-lg text-sm font-medium text-[#232334] bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent appearance-none cursor-pointer"
             aria-label="Seleccionar año académico"
           >
             {years.map((year) => (
@@ -106,7 +106,7 @@ export default function GroupSelector({
                     onClick={() => onSelectGroup(group.id)}
                     className={`w-full px-4 py-4 rounded-xl text-left transition-all duration-200 ${
                       isSelected
-                        ? "bg-[#f0eafb] border-2 border-[#6543ab] shadow-sm"
+                        ? "bg-slate-100 border-2 border-slate-900 shadow-sm"
                         : "border border-transparent hover:bg-[#f6f6fa] hover:border-[#dedee8]"
                     }`}
                     aria-pressed={isSelected}
@@ -114,7 +114,7 @@ export default function GroupSelector({
                   >
                     <div className="flex items-start gap-3">
                       <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? "bg-[#6543ab] text-white" : "bg-[#f6f6fa] text-[#747487]"
+                        isSelected ? "bg-slate-900 text-white" : "bg-[#f6f6fa] text-[#747487]"
                       }`}>
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -122,19 +122,19 @@ export default function GroupSelector({
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={`font-semibold text-sm leading-relaxed truncate ${
-                          isSelected ? "text-[#6543ab]" : "text-[#232334]"
+                          isSelected ? "text-slate-900" : "text-[#232334]"
                         }`}>
                           {group.nombre}
                         </p>
                         <p className={`font-normal text-xs leading-relaxed mt-0.5 truncate ${
-                          isSelected ? "text-[#6543ab]/80" : "text-[#747487]"
+                          isSelected ? "text-slate-900/80" : "text-[#747487]"
                         }`}>
                           {group.codigo} · {group.categoria}
                         </p>
                         <div className="flex flex-wrap items-center gap-1.5 mt-2">
                           {pending > 0 && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#f0eafb] text-[#6543ab]">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#6543ab] mr-1" aria-hidden="true"></span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-900">
+                              <span className="w-1.5 h-1.5 rounded-full bg-slate-900 mr-1" aria-hidden="true"></span>
                               {pending} pendiente{pending > 1 ? 's' : ''}
                             </span>
                           )}
@@ -164,7 +164,7 @@ export default function GroupSelector({
                         </div>
                       </div>
                       {isSelected && (
-                        <svg className="w-5 h-5 text-[#6543ab] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg className="w-5 h-5 text-slate-900 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
                       )}

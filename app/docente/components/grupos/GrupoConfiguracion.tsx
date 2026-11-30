@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, Loader2, AlertCircle, CheckCircle } from "lucide-react";
-import { Select } from "@/components/ui";
+import { ArrowLeft, Save, AlertCircle, CheckCircle } from "lucide-react";
+import { Select, Button } from "@/components/ui";
 
 interface Grupo {
   id: string;
@@ -186,7 +186,7 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
                 onChange={handleChange}
                 required
                 maxLength={100}
-                className="w-full max-w-md px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors"
+                className="w-full max-w-md px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors"
               />
             </div>
           </div>
@@ -206,7 +206,7 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
                 onChange={handleChange}
                 required
                 maxLength={20}
-                className="w-full max-w-xs px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors uppercase"
+                className="w-full max-w-xs px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors uppercase"
               />
             </div>
           </div>
@@ -238,7 +238,7 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
                 value={formData.descripcion}
                 onChange={handleChange}
                 rows={3}
-                className="w-full max-w-2xl px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors resize-y"
+                className="w-full max-w-2xl px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors resize-y"
                 placeholder="Descripción opcional del grupo..."
               />
             </div>
@@ -260,7 +260,7 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
                 onChange={handleChange}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#6543ab]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#6543ab]"></div>
+              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-slate-900/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-900"></div>
             </label>
           </div>
         </div>
@@ -286,7 +286,7 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
                 onChange={handleChange}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#6543ab]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#6543ab]"></div>
+              <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-slate-900/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-900"></div>
             </label>
           </div>
 
@@ -304,7 +304,7 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
                 name="nivel_estricto"
                 value={formData.nivel_estricto}
                 onChange={handleChange}
-                className="w-full max-w-xs px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-[#6543ab]/20 focus:border-[#6543ab] transition-colors"
+                className="w-full max-w-xs px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors"
               >
                 <option value="permisivo">Permisivo — Solo alertas básicas (cambio de pestaña prolongado)</option>
                 <option value="estricto">Estricto — Detección agresiva (patrones de pegado, inactividad, ritmo anómalo)</option>
@@ -323,23 +323,15 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
           >
             Cancelar
           </button>
-          <button
+          <Button
             type="submit"
+            size="sm"
+            loading={saving}
             disabled={saving}
-            className="h-11 px-6 rounded-lg bg-[#6543AB] font-semibold text-sm text-white transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            icon={<Save className="h-4 w-4" />}
           >
-            {saving ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Guardando...
-              </>
-            ) : (
-              <>
-                <Save className="h-4 w-4" />
-                Guardar cambios
-              </>
-            )}
-          </button>
+            {saving ? "Guardando..." : "Guardar cambios"}
+          </Button>
         </div>
       </form>
     </div>

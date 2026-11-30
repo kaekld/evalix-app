@@ -1,6 +1,7 @@
 "use client";
 
 import { EvaluacionWithIntento } from "./types";
+import { Button } from "@/components/ui";
 
 interface ExamCardProps {
   exam: EvaluacionWithIntento;
@@ -45,12 +46,12 @@ export default function ExamCard({
           };
         }
         return {
-          bg: "bg-[#f0eafb]",
-          border: "border-[#c5b3e8]",
+          bg: "bg-slate-100",
+          border: "border-slate-200",
           badgeBg: "bg-white",
-          badgeText: "text-[#6543ab]",
+          badgeText: "text-slate-900",
           badgeLabel: "Pendiente",
-          iconColor: "text-[#6543ab]",
+          iconColor: "text-slate-900",
         };
       case "completed":
         return {
@@ -168,12 +169,12 @@ export default function ExamCard({
           {showActions && (
             <div className="flex items-center gap-2">
               {canStart && (
-                <button
+                <Button
+                  size="sm"
                   onClick={(e) => { e.stopPropagation(); onStart?.(); }}
-                  className="px-4 py-2 bg-[#6543ab] text-white text-sm font-medium rounded-lg hover:bg-[#533591] transition-colors focus:outline-none focus:ring-2 focus:ring-[#6543ab] focus:ring-offset-2"
                 >
                   Empezar
-                </button>
+                </Button>
               )}
               {canContinue && (
                 <button
@@ -186,7 +187,7 @@ export default function ExamCard({
               {canViewResult && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onViewResult?.(); }}
-                  className="px-4 py-2 border border-[#dedee8] text-[#232334] text-sm font-medium rounded-lg hover:bg-[#f6f6fa] transition-colors focus:outline-none focus:ring-2 focus:ring-[#6543ab] focus:ring-offset-2"
+                  className="px-4 py-2 border border-[#dedee8] text-[#232334] text-sm font-medium rounded-lg hover:bg-[#f6f6fa] transition-colors focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
                 >
                   Ver resultado
                 </button>

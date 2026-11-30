@@ -133,7 +133,7 @@ export default function UsuariosSection() {
 
   const getRolIcon = (rol: string) => {
     switch (rol) {
-      case "ADMINISTRADOR": return <Shield className="w-4 h-4 text-purple-600" />;
+      case "ADMINISTRADOR": return <Shield className="w-4 h-4 text-slate-900" />;
       case "DOCENTE": return <GraduationCap className="w-4 h-4 text-green-600" />;
       case "ALUMNO": return <User className="w-4 h-4 text-blue-600" />;
       default: return <UserCog className="w-4 h-4 text-gray-600" />;
@@ -142,7 +142,7 @@ export default function UsuariosSection() {
 
   const getRolBadge = (rol: string) => {
     switch (rol) {
-      case "ADMINISTRADOR": return <Badge variant="default" className="bg-purple-100 text-purple-700">{rol}</Badge>;
+      case "ADMINISTRADOR": return <Badge variant="default" className="bg-slate-100 text-slate-900">{rol}</Badge>;
       case "DOCENTE": return <Badge variant="default" className="bg-green-100 text-green-700">{rol}</Badge>;
       case "ALUMNO": return <Badge variant="default" className="bg-blue-100 text-blue-700">{rol}</Badge>;
       default: return <Badge variant="default">{rol}</Badge>;

@@ -24,8 +24,8 @@ export default function StatsCards({ groups }: StatsCardsProps) {
       label: "Total Grupos",
       value: groups.length,
       icon: Users,
-      iconColor: "text-[#6543ab]",
-      bgColor: "bg-[#f0eafb]",
+      iconColor: "text-slate-900",
+      bgColor: "bg-slate-100",
     },
     {
       label: "Total Estudiantes",

@@ -26,13 +26,13 @@ export default function GrupoSelector({
               onClick={() => onSelectGrupo("all")}
               className={`w-full px-4 py-3 rounded-lg text-left transition-all duration-200 ${
                 selectedGrupoId === "all" || selectedGrupoId === null
-                  ? "bg-[#f0eafb] border border-[#6543ab]"
+                  ? "bg-slate-100 border border-slate-900"
                   : "border border-transparent hover:bg-[#f6f6fa] hover:border-[#dedee8]"
               }`}
             >
               <p className={`font-semibold text-sm leading-relaxed truncate ${
                 selectedGrupoId === "all" || selectedGrupoId === null
-                  ? "text-[#6543ab]"
+                  ? "text-slate-900"
                   : "text-[#232334]"
               }`}>
                 Todos los grupos
@@ -44,20 +44,20 @@ export default function GrupoSelector({
                 onClick={() => onSelectGrupo(grupo.id)}
                 className={`w-full px-4 py-3 rounded-lg text-left transition-all duration-200 ${
                   selectedGrupoId === grupo.id
-                    ? "bg-[#f0eafb] border border-[#6543ab]"
+                    ? "bg-slate-100 border border-slate-900"
                     : "border border-transparent hover:bg-[#f6f6fa] hover:border-[#dedee8]"
                 }`}
               >
                 <p className={`font-semibold text-sm leading-relaxed truncate ${
                   selectedGrupoId === grupo.id
-                    ? "text-[#6543ab]"
+                    ? "text-slate-900"
                     : "text-[#232334]"
                 }`}>
                   {grupo.nombre}
                 </p>
                 <p className={`font-normal text-xs leading-relaxed mt-1 truncate ${
                   selectedGrupoId === grupo.id
-                    ? "text-[#6543ab]/80"
+                    ? "text-slate-900/80"
                     : "text-[#747487]"
                 }`}>
                   {grupo.codigo}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { BaseHeader } from "@/components/ui";
+import { BaseHeader, Button } from "@/components/ui";
 import { Plus } from "lucide-react";
 import GrupoSelector from "../components/evaluaciones/GrupoSelector";
 import EvaluacionHeader from "../components/evaluaciones/EvaluacionHeader";
@@ -204,7 +204,7 @@ export default function DocenteEvaluacionesPage() {
         onProfile={() => {}}
         onChangePassword={() => {}}
         onLogout={handleLogout}
-        brandColor="purple"
+        brandColor="institutional"
         isLoading={userLoading}
       />
 
@@ -220,13 +220,13 @@ export default function DocenteEvaluacionesPage() {
               Gestiona las evaluaciones de tus grupos
             </p>
           </div>
-          <button
+          <Button
+            size="sm"
             onClick={() => setShowCrearEvaluacionModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-[#6543ab] text-white font-medium text-sm rounded-lg hover:bg-[#533a92] transition-colors"
+            icon={<Plus className="h-4 w-4" />}
           >
-            <Plus className="h-4 w-4" />
             Crear evaluación
-          </button>
+          </Button>
         </div>
 
         {/* Error messages */}

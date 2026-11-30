@@ -18,8 +18,8 @@ Design tokens are defined in **CSS custom properties** within `app/globals.css` 
 :root {
   --background: #f6f6fa;
   --foreground: #232334;
-  --color-primary: #6543ab;
-  --color-primary-light: #f0eafb;
+  --color-primary: #0f172a;
+  --color-primary-light: #f1f5f9;
   --color-text-primary: #232334;
   --color-text-secondary: #747487;
   --color-border: #dedee8;
@@ -28,7 +28,7 @@ Design tokens are defined in **CSS custom properties** within `app/globals.css` 
   --color-exam-btn-bg: #44689e;
   --color-group-accent: #95c9a4;
   --color-user-btn-bg: #f6f6fa;
-  --color-nav-active: #f0eafb;
+  --color-nav-active: #f1f5f9;
   --color-divider: #dedee8;
 }
 
@@ -79,14 +79,14 @@ body {
 | Category | Tokens | Usage |
 |----------|--------|-------|
 | **Background** | `--background` (`#f6f6fa`), `--foreground` (`#232334`) | Page base colors |
-| **Primary Brand** | `--color-primary` (`#6543AB`), `--color-primary-light` (`#f0eafb`) | Primary buttons, active states, links |
+| **Primary Brand** | `--color-primary` (`#0f172a`), `--color-primary-light` (`#f1f5f9`) | Primary buttons, active states, links |
 | **Semantic Text** | `--color-text-primary` (`#232334`), `--color-text-secondary` (`#747487`) | Headings, body text, muted text |
 | **UI Elements** | `--color-border` (`#dedee8`), `--color-divider` (`#dedee8`) | Borders, dividers |
 | **Cards** | `--color-card-bg` (`#ffffff`) | Card backgrounds |
 | **Student/Exam** | `--color-exam-card-bg` (`#e4f7fb`), `--color-exam-btn-bg` (`#44689e`) | Exam cards, exam CTA buttons |
 | **Groups** | `--color-group-accent` (`#95c9a4`) | Group sidebar accent bar |
-| **Navigation** | `--color-nav-active` (`#f0eafb`), `--color-user-btn-bg` (`#f6f6fa`) | Active nav tabs, user menu button |
-| **Role Accents** | Admin: `orange-600`/`orange-100`, Teacher: `purple-600`/`purple-100`, Student: `blue-600`/`blue-100` | Role-specific theming |
+| **Navigation** | `--color-nav-active` (`#f1f5f9`), `--color-user-btn-bg` (`#f6f6fa`) | Active nav tabs, user menu button |
+| **Role Accents** | Admin: `orange-600`/`orange-100`, Teacher: `slate-900`/`slate-100`, Student: `blue-600`/`blue-100` | Role-specific theming |
 
 ### Spacing & Typography
 - **Spacing**: Tailwind default scale (4px base unit)
@@ -100,7 +100,7 @@ body {
 - No separate token files (e.g., no `tokens.json` or Style Dictionary)
 - CSS custom properties act as the single source of truth
 - Dark mode handled via `prefers-color-scheme` media query on `:root` (minimal — only background/foreground)
-- Custom colors accessed via arbitrary values: `bg-[#6543AB]`, `text-[#232334]`, etc.
+- Custom colors accessed via arbitrary values: `bg-[#0f172a]`, `text-[#232334]`, etc.
 
 ---
 
@@ -400,7 +400,7 @@ className={`
 ##### 4. **Role-Based Theming**
 Each role has a distinct accent color applied consistently:
 - **Admin**: `orange-600` / `orange-100` / `orange-50`
-- **Teacher**: `purple-600` / `purple-100` / `purple-50`
+- **Teacher**: `slate-900` / `slate-100` / `slate-50`
 - **Student**: `blue-600` / `blue-100` / `blue-50` (plus custom CSS vars)
 
 ```tsx
@@ -421,7 +421,7 @@ Each role has a distinct accent color applied consistently:
 ##### 6. **Custom Color Usage**
 Custom CSS variables used via arbitrary values:
 ```tsx
-bg-[#6543AB] text-[#232334] border-[#dedee8] bg-[#f0eafb] text-[#6543ab]
+bg-[#0f172a] text-[#232334] border-[#dedee8] bg-[#f1f5f9] text-[#0f172a]
 ```
 
 ### No CSS Modules / Styled Components
@@ -499,8 +499,8 @@ When importing Figma designs, map tokens to existing system:
 
 | Figma Token | Code Equivalent |
 |-------------|-----------------|
-| Primary Purple | `#6543AB` / `bg-[#6543AB]` |
-| Primary Light | `#f0eafb` / `bg-[#f0eafb]` |
+| Primary Slate | `#0f172a` / `bg-[#0f172a]` |
+| Primary Light | `#f1f5f9` / `bg-[#f1f5f9]` |
 | Text Primary | `#232334` / `text-[#232334]` |
 | Text Secondary | `#747487` / `text-[#747487]` |
 | Border/Divider | `#dedee8` / `border-[#dedee8]` |
@@ -510,7 +510,7 @@ When importing Figma designs, map tokens to existing system:
 | Exam Button BG | `#44689e` / `bg-[#44689e]` |
 | Group Accent | `#95c9a4` / `bg-[#95c9a4]` |
 | Admin Orange | `orange-600` / `orange-100` |
-| Teacher Purple | `purple-600` / `purple-100` |
+| Teacher Slate | `slate-900` / `slate-100` |
 | Student Blue | `blue-600` / `blue-100` |
 | Font Sans | `font-sans` (Inter) |
 | Font Mono | `font-mono` (Geist Mono) |
@@ -531,7 +531,7 @@ When importing Figma designs, map tokens to existing system:
 - Follow responsive patterns: mobile-first, `lg:`/`xl:` breakpoints
 - Match interactive states: `focus:ring-2 focus:ring-zinc-900/10`
 - Use role-based theming for role-specific features
-- Use arbitrary values for custom colors: `bg-[#6543AB]`
+- Use arbitrary values for custom colors: `bg-[#0f172a]`
 - Apply consistent transitions: `transition`, `transition-colors`, `transition-all`
 
 #### 4. **Asset Handling**
@@ -573,7 +573,7 @@ When pushing code changes to Figma via MCP:
 | **Fonts** | `font-sans` (Inter) / `font-mono` (Geist Mono) |
 | **Animations** | `.animate-fade-in` only (custom) |
 | **Form Inputs** | `h-11` or `h-12`, `rounded-lg`, consistent focus rings |
-| **Buttons Primary** | `bg-[#6543AB]` / `hover:bg-zinc-800`, `h-11`/`h-12`, `rounded-lg` |
+| **Buttons Primary** | `bg-[#0f172a]` / `hover:bg-zinc-800`, `h-11`/`h-12`, `rounded-lg` |
 | **Cards** | `bg-white rounded-xl border border-zinc-200` + hover variants |
 | **Role Cards** | `group` + `group-hover:` for coordinated transitions |
 

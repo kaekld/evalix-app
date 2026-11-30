@@ -76,9 +76,9 @@ export const getEvaluacionStatusStyles = (status: Evaluacion["status"]) => {
   switch (status) {
     case "pendiente":
       return {
-        bg: "bg-[#f0eafb]",
+        bg: "bg-slate-100",
         badgeBg: "bg-white",
-        badgeText: "text-[#6543ab]",
+        badgeText: "text-slate-900",
         badgeLabel: "Pendiente",
         datePrefix: "",
       };

@@ -222,7 +222,7 @@ export default function AlumnoInicioPage() {
           onProfile={handleProfile}
           onChangePassword={handleChangePassword}
           onLogout={handleLogout}
-          brandColor="purple"
+          brandColor="institutional"
           isLoading={true}
         />
         <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex items-center justify-center">
@@ -251,18 +251,15 @@ export default function AlumnoInicioPage() {
           onProfile={handleProfile}
           onChangePassword={handleChangePassword}
           onLogout={handleLogout}
-          brandColor="purple"
+          brandColor="institutional"
           isLoading={false}
         />
         <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex items-center justify-center">
           <div className="text-center text-[var(--color-danger)]">
             <p>Error al cargar grupos: {gruposError}</p>
-            <button
-              onClick={() => fetchGrupos()}
-              className="mt-4 px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg hover:opacity-90"
-            >
+            <Button size="sm" className="mt-4" onClick={() => fetchGrupos()}>
               Reintentar
-            </button>
+            </Button>
           </div>
         </main>
       </div>
@@ -278,7 +275,7 @@ export default function AlumnoInicioPage() {
         onProfile={handleProfile}
         onChangePassword={handleChangePassword}
         onLogout={handleLogout}
-        brandColor="purple"
+        brandColor="institutional"
         isLoading={userLoading}
       />
 

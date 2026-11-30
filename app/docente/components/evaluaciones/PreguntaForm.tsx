@@ -269,7 +269,7 @@ export default function PreguntaForm({
               checked={conEditor || tipo === "codigo"}
               onChange={(e) => handleConEditorChange(e.target.checked)}
               disabled={isLoading || tipo === "codigo"}
-              className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
+              className="h-4 w-4 rounded border-[#dedee8] text-slate-900 focus:ring-slate-900"
             />
             <span className="text-sm font-medium text-[#232334]">
               {tipo === "codigo" ? "Editor de código (requerido para preguntas de solo código)" : "Incluir editor de código"}
@@ -307,7 +307,7 @@ export default function PreguntaForm({
                       checked={editorEditable}
                       onChange={(e) => setEditorEditable(e.target.checked)}
                       disabled={isLoading}
-                      className="h-4 w-4 rounded border-[#dedee8] text-[#6543ab] focus:ring-[#6543ab]"
+                      className="h-4 w-4 rounded border-[#dedee8] text-slate-900 focus:ring-slate-900"
                     />
                     <span className="text-sm font-medium text-[#232334]">Editable por el alumno</span>
                   </label>
@@ -372,7 +372,7 @@ export default function PreguntaForm({
                   name="correcta"
                   checked={opcion.es_correcta}
                   onChange={() => handleOpcionChange(index, "es_correcta", true)}
-                  className="h-4 w-4 text-[#6543ab] focus:ring-[#6543ab] cursor-pointer"
+                  className="h-4 w-4 text-slate-900 focus:ring-slate-900 cursor-pointer"
                   disabled={isLoading}
                 />
                 <Input

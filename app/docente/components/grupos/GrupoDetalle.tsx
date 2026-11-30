@@ -186,8 +186,8 @@ export default function GrupoDetalle({ grupo }: GrupoDetalleProps) {
           href={`/docente/grupos/${grupo.id}/configuracion`}
           className="flex items-center gap-4 p-6 rounded-xl bg-white border border-gray-200 shadow-sm hover:border-slate-400 hover:bg-gray-50 transition-colors"
         >
-          <div className="w-12 h-12 rounded-xl bg-[#f0eafb] flex items-center justify-center">
-            <Settings className="h-6 w-6 text-[#6543ab]" />
+          <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center">
+            <Settings className="h-6 w-6 text-slate-900" />
           </div>
           <div>
             <p className="font-medium text-sm text-zinc-900">Configuración</p>

@@ -27,7 +27,7 @@ export default function EvaluacionHeader({
           )}
         </div>
         <div className="flex items-center gap-2 text-sm text-[#747487]">
-          <span className="font-medium text-[#6543ab]">{pendientesCount} pendientes</span>
+          <span className="font-medium text-slate-900">{pendientesCount} pendientes</span>
           <span className="font-medium text-[#0369a1]">{publicadasCount} publicadas</span>
           <span className="font-medium text-[#336647]">{finalizadasCount} finalizadas</span>
         </div>
