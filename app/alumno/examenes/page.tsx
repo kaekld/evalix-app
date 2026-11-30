@@ -8,6 +8,8 @@ import SubjectHeader from "../components/exams/SubjectHeader";
 import ExamSection from "../components/exams/ExamSection";
 import ExamStartModal from "../components/exams/ExamStartModal";
 import ResultModal from "../components/exams/ResultModal";
+import PerfilModal from "../components/modals/PerfilModal";
+import CambiarPasswordModal from "../components/modals/CambiarPasswordModal";
 import { useAlumnoGrupos, type AlumnoGrupo } from "@/lib/hooks/useAlumnoGrupos";
 import { EvaluacionWithIntento } from "../components/exams/types";
 
@@ -48,6 +50,8 @@ export default function AlumnoExamenesPage() {
   const [userLoading, setUserLoading] = useState(true);
   const [selectedExam, setSelectedExam] = useState<EvaluacionWithIntento | null>(null);
   const [selectedResult, setSelectedResult] = useState<EvaluacionWithIntento | null>(null);
+  const [showPerfilModal, setShowPerfilModal] = useState(false);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
   const router = useRouter();
   const initialFetchDone = useRef(false);
 
@@ -76,6 +80,15 @@ export default function AlumnoExamenesPage() {
       }
     };
     fetchUser();
+
+    const handleOpenPerfil = () => setShowPerfilModal(true);
+    const handleOpenPassword = () => setShowPasswordModal(true);
+    window.addEventListener("open-perfil-modal", handleOpenPerfil);
+    window.addEventListener("open-password-modal", handleOpenPassword);
+    return () => {
+      window.removeEventListener("open-perfil-modal", handleOpenPerfil);
+      window.removeEventListener("open-password-modal", handleOpenPassword);
+    };
   }, []);
 
   const fetchEvaluaciones = useCallback(async (grupoId: string) => {
@@ -161,8 +174,12 @@ export default function AlumnoExamenesPage() {
     router.refresh();
   };
 
-  const handleProfile = () => {};
-  const handleChangePassword = () => {};
+  const handleProfile = () => {
+    setShowPerfilModal(true);
+  };
+  const handleChangePassword = () => {
+    setShowPasswordModal(true);
+  };
 
   if (userLoading) {
     return (
@@ -304,6 +321,17 @@ export default function AlumnoExamenesPage() {
           exam={selectedResult}
         />
       )}
+
+      {/* Modales de perfil y contraseña */}
+      <PerfilModal
+        isOpen={showPerfilModal}
+        onClose={() => setShowPerfilModal(false)}
+        user={user}
+      />
+      <CambiarPasswordModal
+        isOpen={showPasswordModal}
+        onClose={() => setShowPasswordModal(false)}
+      />
     </div>
   );
 }

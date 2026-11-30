@@ -44,6 +44,10 @@ export async function PUT(req: Request) {
       return NextResponse.json({ message: 'La nueva contraseña debe tener al menos 8 caracteres' }, { status: 400 });
     }
 
+    if (currentPassword === newPassword) {
+      return NextResponse.json({ message: 'La nueva contraseña debe ser diferente a la actual' }, { status: 400 });
+    }
+
     // Obtener usuario actual con password_hash
     const { data: user, error: userError } = await supabase
       .from('usuario')

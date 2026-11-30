@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, User, Mail, Calendar, Clock, Users, FileText, CheckCircle, AlertCircle, Clock as ClockIcon, ArrowRight, BookOpen } from "lucide-react";
+import { X, User, Mail, Calendar, Clock, Users, FileText, CheckCircle, AlertCircle, Clock as ClockIcon, ArrowRight, BookOpen, LogOut } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useGrupoDetalle } from "@/lib/hooks/useGrupoDetalle";
 import { Exam } from "@/components/ui/GroupCard";
@@ -82,7 +82,30 @@ export default function GroupDetailModal({
   onExamClick,
 }: GroupDetailModalProps) {
   const [activeTab, setActiveTab] = useState<Tab>("info");
+  const [leavingGroup, setLeavingGroup] = useState(false);
   const { data, loading, error, fetchDetalle, clear } = useGrupoDetalle();
+
+  const handleLeaveGroup = async () => {
+    if (!confirm(`¿Estás seguro de que quieres salir del grupo "${data?.grupo?.nombre}"? Perderás acceso a todas las evaluaciones de este grupo.`)) return;
+    setLeavingGroup(true);
+    try {
+      const res = await fetch(`/api/alumno/grupos/${grupoId}/salir`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Error al salir del grupo");
+      }
+      onClose();
+      // Dispatch event to refresh groups list
+      window.dispatchEvent(new CustomEvent("groups-updated"));
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Error al salir del grupo";
+      alert(message);
+    } finally {
+      setLeavingGroup(false);
+    }
+  };
 
   useEffect(() => {
     if (isOpen && grupoId) {
@@ -261,6 +284,23 @@ export default function GroupDetailModal({
                       </div>
                     </div>
                   </div>
+
+                  {/* Salir del grupo */}
+                  <div className="pt-4">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleLeaveGroup}
+                      disabled={leavingGroup}
+                      className="w-full"
+                      icon={<LogOut className="h-4 w-4" />}
+                    >
+                      {leavingGroup ? "Saliendo..." : "Salir del grupo"}
+                    </Button>
+                    <p className="text-xs text-[var(--color-text-secondary)] text-center mt-2">
+                      Perderás acceso a todas las evaluaciones de este grupo.
+                    </p>
+                  </div>
                 </div>
               )}
 
@@ -306,7 +346,10 @@ export default function GroupDetailModal({
                                   <div
                                     key={evalItem.id}
                                     className="group bg-white border border-[var(--color-border)] rounded-lg p-4 hover:border-[var(--color-primary)] hover:shadow-sm transition-all cursor-pointer"
-                                    onClick={() => onExamClick?.(exam)}
+                                    onClick={() => {
+                                      onClose();
+                                      onExamClick?.(exam);
+                                    }}
                                   >
                                     <div className="flex items-start justify-between gap-4">
                                       <div className="flex-1 min-w-0">

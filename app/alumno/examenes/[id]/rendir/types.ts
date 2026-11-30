@@ -46,6 +46,7 @@ export interface EvaluacionRendir {
   orden_aleatorio: boolean;
   grupo_id: string;
   grupo_nombre: string;
+  baneo_automatico?: boolean;
 }
 
 export interface IniciarResponse {

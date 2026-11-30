@@ -17,13 +17,13 @@ interface Grupo {
   institucion_id: string;
 }
 
-type NivelEstricto = 'permisivo' | 'estricto' | 'desactivado';
+type BaneoAutomatico = 'activado' | 'desactivado';
 
 interface Configuracion {
   id: string;
   grupo_id: string;
   permitir_autoinscripcion: boolean;
-  nivel_estricto: NivelEstricto;
+  baneo_automatico: BaneoAutomatico;
   creado_en: string;
   actualizado_en: string;
 }
@@ -50,7 +50,7 @@ const defaultConfig: Configuracion = {
   id: "",
   grupo_id: "",
   permitir_autoinscripcion: false,
-  nivel_estricto: 'permisivo',
+  baneo_automatico: 'desactivado',
   creado_en: "",
   actualizado_en: "",
 };
@@ -64,7 +64,7 @@ interface FormData {
   activo: boolean;
   // Configuracion fields
   permitir_autoinscripcion: boolean;
-  nivel_estricto: NivelEstricto;
+  baneo_automatico: BaneoAutomatico;
 }
 
 export default function GrupoConfiguracion({ grupo, configuracion: serverConfig }: GrupoConfiguracionProps) {
@@ -79,7 +79,7 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
     activo: grupo.activo,
     // Configuracion fields
     permitir_autoinscripcion: config.permitir_autoinscripcion,
-    nivel_estricto: config.nivel_estricto,
+    baneo_automatico: config.baneo_automatico,
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -109,7 +109,7 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
         activo: formData.activo,
         // Configuracion fields
         permitir_autoinscripcion: formData.permitir_autoinscripcion,
-        nivel_estricto: formData.nivel_estricto,
+        baneo_automatico: formData.baneo_automatico,
       };
 
       const res = await fetch(`/api/docente/grupos/${grupo.id}/configuracion`, {
@@ -290,27 +290,26 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
             </label>
           </div>
 
-          {/* Nivel de estrictez (antitrampa) */}
+          {/* Baneo automático de exámenes */}
           <div className="py-3 border-b border-[#dedee8]">
-            <label htmlFor="nivel_estricto" className="block">
-              <p className="font-medium text-zinc-900">Nivel de estrictez antitrampa</p>
-              <p className="text-sm text-zinc-500">
-                Controla la sensibilidad del sistema de detección de conductas sospechosas durante el examen
-              </p>
+            <label className="flex items-center justify-between cursor-pointer">
+              <div>
+                <p className="font-medium text-zinc-900">Baneo automático de exámenes</p>
+                <p className="text-sm text-zinc-500">
+                  Si está activado, el examen se cancela inmediatamente al detectar conductas sospechosas (cambio de pestaña, salida de pantalla completa, pérdida de conexión, etc.) sin periodo de gracia
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="baneo_automatico"
+                  checked={formData.baneo_automatico === 'activado'}
+                  onChange={(e) => handleChange({ target: { name: 'baneo_automatico', value: e.target.checked ? 'activado' : 'desactivado', type: 'checkbox' } } as React.ChangeEvent<HTMLInputElement>)}
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-slate-900/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-900"></div>
+              </label>
             </label>
-            <div className="mt-2">
-              <select
-                id="nivel_estricto"
-                name="nivel_estricto"
-                value={formData.nivel_estricto}
-                onChange={handleChange}
-                className="w-full max-w-xs px-3 py-2 rounded-lg border border-[#dedee8] focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-colors"
-              >
-                <option value="permisivo">Permisivo — Solo alertas básicas (cambio de pestaña prolongado)</option>
-                <option value="estricto">Estricto — Detección agresiva (patrones de pegado, inactividad, ritmo anómalo)</option>
-                <option value="desactivado">Desactivado — Sin monitoreo antifraude</option>
-              </select>
-            </div>
           </div>
         </div>
 

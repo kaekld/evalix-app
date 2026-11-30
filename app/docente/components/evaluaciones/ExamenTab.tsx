@@ -127,11 +127,8 @@ export default function ExamenTab({
       {preguntas.length === 0 ? (
         <div className="bg-white border border-[#dedee8] rounded-xl p-8 text-center">
           <p className="font-normal text-sm text-[#747487] mb-4">
-            No hay preguntas configuradas. Añade la primera pregunta para comenzar.
+            No hay preguntas configuradas. Haz clic en "Añadir pregunta" para comenzar.
           </p>
-          <Button onClick={handleOpenAdd} disabled={isLoading} icon={<Plus className="h-4 w-4" />}>
-            Crear primera pregunta
-          </Button>
         </div>
       ) : (
         <div className="space-y-3">

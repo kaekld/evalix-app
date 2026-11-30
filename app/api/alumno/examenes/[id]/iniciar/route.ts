@@ -86,6 +86,15 @@ export async function POST(
       .eq('activo', true)
       .maybeSingle();
 
+    // Obtener configuración del grupo (baneo_automatico)
+    const { data: grupoConfig } = await supabase
+      .from('grupo_configuracion')
+      .select('baneo_automatico')
+      .eq('grupo_id', evaluacion.grupo_id)
+      .maybeSingle();
+
+    const baneoAutomatico = grupoConfig?.baneo_automatico === 'activado';
+
     if (geError || !grupoEstudiante) {
       return NextResponse.json({ message: 'No estás inscrito en esta evaluación' }, { status: 403 });
     }
@@ -219,6 +228,7 @@ export async function POST(
         orden_aleatorio: evaluacion.orden_aleatorio,
         grupo_id: evaluacion.grupo_id,
         grupo_nombre: evaluacion.grupo?.[0]?.nombre || '',
+        baneo_automatico: baneoAutomatico,
       },
       preguntas: preguntasFinales,
       tiempo_restante_segundos: tiempoRestante,

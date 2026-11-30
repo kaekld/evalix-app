@@ -8,6 +8,7 @@ import { type Role } from "./RoleSelector";
 type RegisterModalProps = {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
 };
 
 type Institucion = {
@@ -33,6 +34,7 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
   const [apiError, setApiError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingInstituciones, setIsLoadingInstituciones] = useState(true);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const router = useRouter();
 
   const cargarInstituciones = useCallback(async () => {
@@ -112,16 +114,22 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      onClose();
-      // Redirigir según el rol
-      const redirectPath = role === "docente" ? "/docente" : "/alumno";
-      router.push(redirectPath);
-      router.refresh();
+      // Mostrar modal de confirmación
+      setShowSuccessModal(true);
+      setIsLoading(false);
     } catch {
       setApiError("Error de conexión. Intenta de nuevo.");
-    } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSuccessConfirm = () => {
+    onClose();
+    setShowSuccessModal(false);
+    // Redirigir según el rol
+    const redirectPath = role === "docente" ? "/docente" : "/alumno";
+    router.push(redirectPath);
+    router.refresh();
   };
 
   const handleChange = useCallback(
@@ -161,24 +169,25 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
   const institucionOptions = instituciones.map((inst) => ({ value: inst.id, label: inst.nombre }));
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="CREAR CUENTA"
-      description="Completa tus datos para registrarte"
-      size="md"
-      footer={
-        <>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={isLoading}>
-            Cancelar
-          </Button>
-          <Button type="submit" form="register-form" loading={isLoading} disabled={isLoading}>
-            {isLoading ? "Registrando..." : "Registrarse"}
-          </Button>
-        </>
-      }
-    >
-      <form id="register-form" onSubmit={handleSubmit} className="space-y-4">
+    <>
+      <Modal
+        isOpen={isOpen && !showSuccessModal}
+        onClose={onClose}
+        title="CREAR CUENTA"
+        description="Completa tus datos para registrarte"
+        size="md"
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={onClose} disabled={isLoading}>
+              Cancelar
+            </Button>
+            <Button type="submit" form="register-form" loading={isLoading} disabled={isLoading}>
+              {isLoading ? "Registrando..." : "Registrarse"}
+            </Button>
+          </>
+        }
+      >
+        <form id="register-form" onSubmit={handleSubmit} className="space-y-4">
         {/* Role Selector */}
         <div className="space-y-2">
           <div className="flex gap-2">
@@ -325,5 +334,30 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
         />
       </form>
     </Modal>
+
+      {/* Success Modal */}
+      <Modal
+        isOpen={showSuccessModal}
+        onClose={handleSuccessConfirm}
+        title="¡CUENTA CREADA!"
+        description="Tu cuenta ha sido creada correctamente"
+        size="sm"
+        footer={
+          <Button type="button" onClick={handleSuccessConfirm} className="w-full">
+            Continuar
+          </Button>
+        }
+      >
+        <div className="text-center py-4 space-y-3">
+          <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
+            <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p className="font-medium text-zinc-900">Tu cuenta ha sido creada exitosamente</p>
+          <p className="text-sm text-zinc-500">Serás redirigido a tu panel automáticamente</p>
+        </div>
+      </Modal>
+    </>
   );
 }

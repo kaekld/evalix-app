@@ -92,7 +92,7 @@ export function ExamRendirClient({ initialData, error, evaluacionId }: ExamRendi
       initialTiempoRestante={initialData.tiempo_restante_segundos}
     >
       <TelemetryProvider evaluacionId={evaluacionId}>
-        <ExamGuard evaluacionId={evaluacionId}>
+        <ExamGuard evaluacionId={evaluacionId} baneoAutomatico={initialData.evaluacion.baneo_automatico}>
           <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
             <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
               <ExamHeader />

@@ -95,7 +95,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       activo,
       // Grupo configuracion fields
       permitir_autoinscripcion,
-      nivel_estricto,
+      baneo_automatico,
     } = body;
 
     const { grupo, error } = await verifyGrupoOwnership(id, docenteId);
@@ -148,7 +148,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     // Upsert grupo_configuracion
     const configUpdates: Record<string, boolean | string | null> = {};
     if (permitir_autoinscripcion !== undefined) configUpdates.permitir_autoinscripcion = permitir_autoinscripcion;
-    if (nivel_estricto !== undefined) configUpdates.nivel_estricto = nivel_estricto;
+    if (baneo_automatico !== undefined) configUpdates.baneo_automatico = baneo_automatico;
 
     let configuracion = null;
     if (Object.keys(configUpdates).length > 0) {

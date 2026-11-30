@@ -84,18 +84,20 @@ export function Modal({
   return (
     <Fragment>
       <div
-        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm animate-fade-in"
+        className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm animate-fade-in"
         onClick={closeOnOverlayClick ? onClose : undefined}
         aria-hidden="true"
+        style={{ width: '100vw', height: '100vh', top: 0, left: 0 }}
       />
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in"
+        className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fade-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby={description ? undefined : "modal-title"}
         aria-describedby={description ? "modal-description" : undefined}
+        style={{ overflow: 'auto' }}
       >
         <div
           className={`w-full ${sizeStyles[size]} rounded-2xl bg-white shadow-2xl max-h-[95vh] overflow-y-auto`}

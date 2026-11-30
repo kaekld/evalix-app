@@ -116,9 +116,16 @@ export default function AlumnoInicioPage() {
     const handleUserUpdated = (e: CustomEvent<User>) => {
       setUser(e.detail);
     };
+    const handleGroupsUpdated = () => {
+      fetchGrupos();
+    };
     window.addEventListener("user-updated", handleUserUpdated as EventListener);
-    return () => window.removeEventListener("user-updated", handleUserUpdated as EventListener);
-  }, []);
+    window.addEventListener("groups-updated", handleGroupsUpdated);
+    return () => {
+      window.removeEventListener("user-updated", handleUserUpdated as EventListener);
+      window.removeEventListener("groups-updated", handleGroupsUpdated);
+    };
+  }, [fetchGrupos]);
 
   const getSortedExams = (exams: Exam[]) => {
     return [...exams].sort((a, b) => {

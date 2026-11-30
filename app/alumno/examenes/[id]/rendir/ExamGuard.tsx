@@ -11,6 +11,7 @@ const GRACE_MS = 3000;
 
 interface ExamGuardProps {
   evaluacionId: string;
+  baneoAutomatico?: boolean;
   children: ReactNode;
 }
 
@@ -29,7 +30,7 @@ function esDispositivoMovil(): boolean {
   return mobileKeywords.some((kw) => ua.includes(kw)) || (navigator.maxTouchPoints > 0 && !navigator.userAgent.includes("Macintosh"));
 }
 
-export function ExamGuard({ evaluacionId, children }: ExamGuardProps) {
+export function ExamGuard({ evaluacionId, baneoAutomatico = false, children }: ExamGuardProps) {
   const router = useRouter();
   const { isFinalizing, currentIndex, preguntas } = useExamContext();
   const { addEvent: addTelemetryEvent } = useTelemetryContext();
@@ -104,6 +105,17 @@ export function ExamGuard({ evaluacionId, children }: ExamGuardProps) {
 
     const programar = (motivo: string, telemetryType?: TelemetryEvent["type"]) => {
       if (expulsadoRef.current || graceRef.current) return;
+      
+      // Si el baneo automático está activado, expulsar inmediatamente sin periodo de gracia
+      if (baneoAutomatico) {
+        if (telemetryType && preguntaId) {
+          addTelemetryEvent({ type: telemetryType, timestamp: new Date().toISOString(), pregunta_id: preguntaId });
+        }
+        expulsar(motivo);
+        return;
+      }
+      
+      // Comportamiento normal con periodo de gracia
       setAviso(motivo);
       if (telemetryType && preguntaId) {
         addTelemetryEvent({ type: telemetryType, timestamp: new Date().toISOString(), pregunta_id: preguntaId });
@@ -241,7 +253,7 @@ export function ExamGuard({ evaluacionId, children }: ExamGuardProps) {
       window.removeEventListener("pagehide", onPageHide);
       cancelarAviso();
     };
-  }, [started, isFinalizing, expulsar, enviarCancelacion, evaluacionId, bloqueadoMovil]);
+  }, [started, isFinalizing, expulsar, enviarCancelacion, evaluacionId, bloqueadoMovil, baneoAutomatico, preguntaId]);
 
   if (expulsado) {
     return (

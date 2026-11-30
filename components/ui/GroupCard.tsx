@@ -244,7 +244,7 @@ export function GroupCard({
               </DropdownMenu>
             }
             align="right"
-            width={200}
+            width={220}
           />
         </div>
       </div>
