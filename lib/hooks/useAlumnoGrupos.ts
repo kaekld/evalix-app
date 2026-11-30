@@ -10,6 +10,7 @@ export interface AlumnoExamen {
   estado: 'programada' | 'publicada' | 'en_curso' | 'finalizada' | 'cancelada';
   tiempo_examen: number;
   intento_estado?: 'en_curso' | 'completado' | 'incidencia' | 'cancelado' | null;
+  calificacion?: number;
 }
 
 export interface AlumnoGrupo {

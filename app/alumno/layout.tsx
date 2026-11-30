@@ -29,6 +29,9 @@ export default function AlumnoLayout({ children }: { children: React.ReactNode }
   const [showPerfilModal, setShowPerfilModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
 
+  // Skip header on exam route (fullscreen experience)
+  const isExamRoute = pathname.startsWith("/alumno/examenes/") && pathname.includes("/rendir");
+
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -77,16 +80,18 @@ export default function AlumnoLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="min-h-screen bg-[var(--color-background)] flex flex-col font-sans">
-      <BaseHeader
-        user={user}
-        role="ALUMNO"
-        navigationLinks={activeLinks}
-        onProfile={handleProfile}
-        onChangePassword={handleChangePassword}
-        onLogout={handleLogout}
-        brandColor="institutional"
-        isLoading={userLoading}
-      />
+      {!isExamRoute && (
+        <BaseHeader
+          user={user}
+          role="ALUMNO"
+          navigationLinks={activeLinks}
+          onProfile={handleProfile}
+          onChangePassword={handleChangePassword}
+          onLogout={handleLogout}
+          brandColor="institutional"
+          isLoading={userLoading}
+        />
+      )}
       <main className="flex-1">{children}</main>
       <PerfilModal
         isOpen={showPerfilModal}

@@ -118,6 +118,11 @@ export function ExamProvider({
     setIsFinalizing(true);
     cancelAutoSave();
 
+    // Salir de pantalla completa antes de navegar
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+    }
+
     try {
       const respuestasActualizadas = { ...intentoRef.current.respuestas };
       const preguntaActual = preguntas[currentIndexRef.current];

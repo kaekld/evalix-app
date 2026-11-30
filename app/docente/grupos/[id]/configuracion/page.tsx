@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
-import DocenteHeaderWrapper from "@/app/docente/components/DocenteHeaderWrapper";
 import GrupoConfiguracion from "@/app/docente/components/grupos/GrupoConfiguracion";
 
 async function getGrupo(id: string, docenteId: string) {
@@ -60,7 +59,7 @@ async function getConfiguracion(grupoId: string) {
     .eq("grupo_id", grupoId)
     .single();
 
-  if (error && error.code !== "PGRST116") return null; // PGRST116 = no rows found
+  if (error && error.code !== "PGRST116") return null;
   return data;
 }
 
@@ -116,20 +115,8 @@ export default async function GrupoConfiguracionPage({ params }: { params: Promi
   const configuracion = await getConfiguracion(id);
 
   return (
-    <div className="min-h-screen bg-[#f6f6fa] flex flex-col font-sans">
-      <DocenteHeaderWrapper
-        user={{
-          id: user.id,
-          nombre_completo: user.user_metadata?.nombre_completo || user.email || "Docente",
-          correo: user.email || "",
-          institucion: user.user_metadata?.institucion || null,
-          institucion_id: user.user_metadata?.institucion_id || null,
-          rol: user.user_metadata?.rol || "DOCENTE",
-        }}
-      />
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8">
-        <GrupoConfiguracion grupo={grupo} configuracion={configuracion} />
-      </main>
-    </div>
+    <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-8">
+      <GrupoConfiguracion grupo={grupo} configuracion={configuracion} />
+    </main>
   );
 }

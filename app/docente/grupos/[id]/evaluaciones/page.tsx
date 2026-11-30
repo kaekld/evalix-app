@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
-import DocenteHeaderWrapper from "@/app/docente/components/DocenteHeaderWrapper";
 import GrupoEvaluacionesClient from "@/app/docente/components/grupos/GrupoEvaluacionesClient";
 
 async function getGrupo(id: string, docenteId: string) {
@@ -128,8 +127,8 @@ async function getEvaluaciones(grupoId: string): Promise<ApiEvaluacion[]> {
     creado_en: e.creado_en,
     actualizado_en: e.actualizado_en,
     grupo_id: e.grupo_id,
-    grupoNombre: "", // Will be filled by parent
-    grupoCodigo: "", // Will be filled by parent
+    grupoNombre: "",
+    grupoCodigo: "",
     preguntas: e.pregunta?.map((p: PreguntaRow) => ({
       id: p.id,
       tipo: p.tipo,
@@ -226,7 +225,6 @@ export default async function GrupoEvaluacionesPage({ params }: { params: Promis
     notFound();
   }
 
-  // Add group info to each evaluation
   const evaluacionesConGrupo = evaluaciones.map((e) => ({
     ...e,
     grupoNombre: grupo.nombre,
@@ -234,23 +232,11 @@ export default async function GrupoEvaluacionesPage({ params }: { params: Promis
   }));
 
   return (
-    <div className="min-h-screen bg-[#f6f6fa] flex flex-col font-sans">
-      <DocenteHeaderWrapper
-        user={{
-          id: user.id,
-          nombre_completo: user.user_metadata?.nombre_completo || user.email || "Docente",
-          correo: user.email || "",
-          institucion: user.user_metadata?.institucion || null,
-          institucion_id: user.user_metadata?.institucion_id || null,
-          rol: user.user_metadata?.rol || "DOCENTE",
-        }}
+    <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8">
+      <GrupoEvaluacionesClient
+        grupo={grupo}
+        initialEvaluaciones={evaluacionesConGrupo}
       />
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8">
-        <GrupoEvaluacionesClient
-          grupo={grupo}
-          initialEvaluaciones={evaluacionesConGrupo}
-        />
-      </main>
-    </div>
+    </main>
   );
 }

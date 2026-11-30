@@ -8,6 +8,7 @@ import { GroupCard, type AlumnoGroup, type Exam } from "@/components/ui";
 import UpcomingExamCard from "../components/exams/UpcomingExamCard";
 import ExamsSidebar from "../components/exams/ExamsSidebar";
 import ExamConfirmModal from "../components/exams/ExamConfirmModal";
+import ExamAlreadyAnsweredModal from "../components/exams/ExamAlreadyAnsweredModal";
 import GroupDetailModal from "../components/exams/GroupDetailModal";
 import { useAlumnoGrupos, type AlumnoGrupo, type AlumnoExamen } from "@/lib/hooks/useAlumnoGrupos";
 
@@ -62,8 +63,10 @@ export default function AlumnoInicioPage() {
     fecha_inicio: string;
     fecha_fin: string;
     tiempo_examen: number;
+    calificacion?: number;
   } | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showAlreadyAnsweredModal, setShowAlreadyAnsweredModal] = useState(false);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [showGroupDetailModal, setShowGroupDetailModal] = useState(false);
   const router = useRouter();
@@ -93,14 +96,21 @@ export default function AlumnoInicioPage() {
       const grupoOriginal = grupos.find(g => g.id === grupo?.id);
       const evalOriginal = grupoOriginal?.examenes.find(e => e.id === exam.id);
       if (evalOriginal) {
-        setSelectedExam({
+        const examData = {
           id: evalOriginal.id,
           titulo: evalOriginal.titulo,
           fecha_inicio: evalOriginal.fecha_inicio,
           fecha_fin: evalOriginal.fecha_fin,
           tiempo_examen: evalOriginal.tiempo_examen,
-        });
-        setShowConfirmModal(true);
+          calificacion: evalOriginal.calificacion,
+        };
+        setSelectedExam(examData);
+        // Check if exam is already completed
+        if (exam.status === "completed" || evalOriginal.intento_estado === "completado") {
+          setShowAlreadyAnsweredModal(true);
+        } else {
+          setShowConfirmModal(true);
+        }
       }
     }
   };
@@ -251,6 +261,14 @@ export default function AlumnoInicioPage() {
         }}
         exam={selectedExam!}
         onConfirm={handleConfirmExam}
+      />
+      <ExamAlreadyAnsweredModal
+        isOpen={showAlreadyAnsweredModal}
+        onClose={() => {
+          setShowAlreadyAnsweredModal(false);
+          setSelectedExam(null);
+        }}
+        exam={selectedExam!}
       />
       <GroupDetailModal
         isOpen={showGroupDetailModal}

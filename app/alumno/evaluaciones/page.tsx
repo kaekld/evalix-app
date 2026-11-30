@@ -6,6 +6,7 @@ import GroupSelector from "../components/exams/GroupSelector";
 import SubjectHeader from "../components/exams/SubjectHeader";
 import ExamSection from "../components/exams/ExamSection";
 import ExamStartModal from "../components/exams/ExamStartModal";
+import ExamAlreadyAnsweredModal from "../components/exams/ExamAlreadyAnsweredModal";
 import ResultModal from "../components/exams/ResultModal";
 import { useAlumnoGrupos, type AlumnoGrupo } from "@/lib/hooks/useAlumnoGrupos";
 import { EvaluacionWithIntento } from "../components/exams/types";
@@ -29,6 +30,7 @@ export default function AlumnoExamenesPage() {
   const [evaluacionesLoading, setEvaluacionesLoading] = useState(false);
   const [selectedExam, setSelectedExam] = useState<EvaluacionWithIntento | null>(null);
   const [selectedResult, setSelectedResult] = useState<EvaluacionWithIntento | null>(null);
+  const [showAlreadyAnsweredModal, setShowAlreadyAnsweredModal] = useState(false);
   const router = useRouter();
   const initialFetchDone = useRef(false);
 
@@ -85,6 +87,10 @@ export default function AlumnoExamenesPage() {
 
   const handleExamClick = (exam: EvaluacionWithIntento) => {
     setSelectedExam(exam);
+    // Check if exam is already completed
+    if (exam.status === "completed" || exam.intento?.estado === "completado") {
+      setShowAlreadyAnsweredModal(true);
+    }
   };
 
   const handleStartExam = async (evaluacionId: string) => {
@@ -212,6 +218,23 @@ export default function AlumnoExamenesPage() {
           onClose={() => setSelectedExam(null)}
           exam={selectedExam.evaluacion}
           onStart={handleStartExam}
+        />
+      )}
+
+      {showAlreadyAnsweredModal && selectedExam && (
+        <ExamAlreadyAnsweredModal
+          isOpen={true}
+          onClose={() => {
+            setShowAlreadyAnsweredModal(false);
+            setSelectedExam(null);
+          }}
+          exam={{
+            id: selectedExam.evaluacion.id,
+            titulo: selectedExam.evaluacion.titulo,
+            fecha_inicio: selectedExam.evaluacion.fecha_inicio,
+            fecha_fin: selectedExam.evaluacion.fecha_fin,
+            tiempo_examen: selectedExam.evaluacion.tiempo_examen,
+          }}
         />
       )}
 
