@@ -15,9 +15,9 @@ export default function GrupoSelector({
 }: GrupoSelectorProps) {
   return (
     <aside className="w-70 flex-shrink-0">
-      <div className="bg-white border border-[#dedee8] rounded-xl h-full min-h-[37.5rem] overflow-hidden flex flex-col">
+      <div className="bg-white border border-gray-200 rounded-xl shadow-sm h-full min-h-[37.5rem] overflow-hidden flex flex-col">
         {/* Grupos List */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-6">
           <p className="font-semibold text-xs leading-relaxed text-[#747487] mb-3 uppercase tracking-wide">
             Grupos
           </p>

@@ -124,7 +124,7 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
       </div>
 
       {/* Stats & Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-white border border-[#dedee8] rounded-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 bg-white border border-gray-200 rounded-xl shadow-sm">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-[#e5f2e8] flex items-center justify-center">
             <Users className="h-6 w-6 text-[#336647]" />
@@ -168,7 +168,7 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
       </div>
 
       {/* Students Table */}
-      <div className="bg-white border border-[#dedee8] rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden p-6">
         {loading && estudiantes.length === 0 ? (
           <div className="p-8 space-y-4">
             {[1, 2, 3].map((i) => (
@@ -183,9 +183,9 @@ export default function EstudiantesGlobal({ grupos, initialEstudiantes, initialT
             ))}
           </div>
         ) : filteredEstudiantes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-zinc-500">
-            <Users className="h-16 w-16 mb-4 opacity-50" />
-            <p className="text-lg">No hay estudiantes</p>
+          <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center text-gray-500">
+            <Users className="h-16 w-16 mb-4 text-gray-400" />
+            <p className="text-lg font-medium text-gray-700">No hay estudiantes</p>
             <p className="text-sm">{search ? "Intenta con otra búsqueda" : "No hay estudiantes inscritos en tus grupos"}</p>
           </div>
         ) : (

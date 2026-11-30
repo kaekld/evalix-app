@@ -9,7 +9,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const variantStyles = {
   default: "bg-white",
-  bordered: "bg-white border border-[var(--color-border)]",
+  bordered: "bg-white border border-gray-200 shadow-sm",
   elevated: "bg-white shadow-lg",
 };
 

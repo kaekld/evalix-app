@@ -158,7 +158,7 @@ export default function GrupoDetalle({ grupo }: GrupoDetalleProps) {
       <div className="grid gap-4 sm:grid-cols-3">
         <Link
           href={`/docente/grupos/${grupo.id}/estudiantes`}
-          className="flex items-center gap-4 p-4 rounded-xl bg-white border border-[#dedee8] hover:border-[#6543ab] hover:bg-[#f0eafb] transition-colors"
+          className="flex items-center gap-4 p-6 rounded-xl bg-white border border-gray-200 shadow-sm hover:border-slate-400 hover:bg-gray-50 transition-colors"
         >
           <div className="w-12 h-12 rounded-xl bg-[#e5f2e8] flex items-center justify-center">
             <Users className="h-6 w-6 text-[#336647]" />
@@ -171,7 +171,7 @@ export default function GrupoDetalle({ grupo }: GrupoDetalleProps) {
 
         <Link
           href={`/docente/grupos/${grupo.id}/evaluaciones`}
-          className="flex items-center gap-4 p-4 rounded-xl bg-white border border-[#dedee8] hover:border-[#6543ab] hover:bg-[#f0eafb] transition-colors"
+          className="flex items-center gap-4 p-6 rounded-xl bg-white border border-gray-200 shadow-sm hover:border-slate-400 hover:bg-gray-50 transition-colors"
         >
           <div className="w-12 h-12 rounded-xl bg-[#fef3c7] flex items-center justify-center">
             <FileText className="h-6 w-6 text-[#b45309]" />
@@ -184,7 +184,7 @@ export default function GrupoDetalle({ grupo }: GrupoDetalleProps) {
 
         <Link
           href={`/docente/grupos/${grupo.id}/configuracion`}
-          className="flex items-center gap-4 p-4 rounded-xl bg-white border border-[#dedee8] hover:border-[#6543ab] hover:bg-[#f0eafb] transition-colors"
+          className="flex items-center gap-4 p-6 rounded-xl bg-white border border-gray-200 shadow-sm hover:border-slate-400 hover:bg-gray-50 transition-colors"
         >
           <div className="w-12 h-12 rounded-xl bg-[#f0eafb] flex items-center justify-center">
             <Settings className="h-6 w-6 text-[#6543ab]" />
@@ -197,11 +197,11 @@ export default function GrupoDetalle({ grupo }: GrupoDetalleProps) {
       </div>
 
       {/* Group info card */}
-      <div className="bg-white border border-[#dedee8] rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-[#dedee8] bg-[#f6f6fa]">
+      <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-gray-200 bg-gray-50">
           <h2 className="font-semibold text-zinc-900">Información del grupo</h2>
         </div>
-        <div className="p-4 space-y-4">
+        <div className="p-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Código</p>

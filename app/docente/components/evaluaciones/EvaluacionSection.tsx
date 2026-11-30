@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ClipboardList } from "lucide-react";
 import { Evaluacion, getEvaluacionStatusStyles, getSortedEvaluaciones } from "./types";
 
 interface EvaluacionSectionProps {
@@ -22,8 +23,9 @@ export default function EvaluacionSection({
         {title} ({evaluaciones.length})
       </h3>
       {sortedEvaluaciones.length === 0 ? (
-        <div className="bg-white border border-[#dedee8] rounded-xl p-8 text-center">
-          <p className="font-normal text-sm leading-normal text-[#747487]">
+        <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center">
+          <ClipboardList className="h-12 w-12 text-gray-400" />
+          <p className="mt-4 font-normal text-sm leading-normal text-gray-500">
             {emptyMessage}
           </p>
         </div>
@@ -37,7 +39,7 @@ export default function EvaluacionSection({
                 href={`/docente/evaluaciones/${evaluacion.id}`}
                 className="block"
               >
-                <div className={`rounded-lg p-4 ${styles.bg} border border-[#dedee8] transition-shadow hover:shadow-md hover:border-[#6543ab]`}>
+                <div className={`rounded-xl p-4 ${styles.bg} border border-gray-200 shadow-sm transition-shadow hover:shadow-md hover:border-slate-400`}>
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-base leading-normal text-[#232334]">

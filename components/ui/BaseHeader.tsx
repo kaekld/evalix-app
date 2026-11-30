@@ -37,8 +37,8 @@ export interface BaseHeaderProps {
 const brandColors = {
   purple: {
     logo: "text-[#6543ab]",
-    activeTab: "bg-[#f0eafb] text-[#6543ab]",
-    inactiveTab: "text-[#747487] hover:bg-[#f6f6fa]",
+    activeTab: "text-slate-900 border-b-2 border-slate-900",
+    inactiveTab: "text-slate-500 hover:text-slate-900",
   },
   orange: {
     logo: "text-orange-600",
@@ -89,7 +89,7 @@ export function BaseHeader({
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-[var(--color-border)]">
+    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-22 gap-4">
           {/* Left: Logo + Institution */}

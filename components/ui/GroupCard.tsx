@@ -125,7 +125,7 @@ export function GroupCard({
         {/* Header */}
         <div className="relative">
           <div className="absolute left-0 top-0 w-1 h-full bg-[var(--color-group-accent)]" />
-          <div className="p-4">
+          <div className="p-6">
             <div className="flex-1 min-w-0 cursor-pointer" onClick={handleHeaderClick} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") handleHeaderClick(); }}>
               <p className="font-semibold text-base text-[var(--color-text-primary)] truncate">
                 {group.nombre}
@@ -142,7 +142,7 @@ export function GroupCard({
         </div>
 
         {/* Stats */}
-        <div className="px-4 pb-4 space-y-3 border-t border-[var(--color-border)]">
+        <div className="px-6 pb-6 space-y-3 border-t border-[var(--color-border)]">
           {/* Stats row */}
           <div className="flex items-center gap-4 text-xs text-[var(--color-text-secondary)]">
             <span className="flex items-center gap-1">
@@ -157,7 +157,7 @@ export function GroupCard({
         </div>
 
         {/* Footer - Ver detalles */}
-        <div className="px-4 py-3 bg-[var(--color-background)] border-t border-[var(--color-border)]">
+        <div className="px-6 py-4 bg-[var(--color-background)] border-t border-[var(--color-border)]">
           <button
             onClick={handleViewDetails}
             className="w-full flex items-center justify-center gap-2 text-sm font-medium text-[var(--color-primary)] hover:text-[var(--color-primary)]/80 transition-colors cursor-pointer"
@@ -176,7 +176,7 @@ export function GroupCard({
   return (
     <Card variant="bordered" padding="none" className="overflow-hidden hover:shadow-lg transition-shadow duration-200">
       {/* Group Header */}
-      <div className="relative h-14 bg-[var(--color-background)] border-b border-[var(--color-border)] px-4 flex items-center justify-between">
+      <div className="relative h-14 bg-[var(--color-background)] border-b border-[var(--color-border)] px-6 flex items-center justify-between">
         <div className="absolute left-0 top-0 w-1 h-full bg-[var(--color-group-accent)]" />
         <div 
           className="pl-4 flex-1 min-w-0 text-left cursor-pointer hover:bg-[var(--color-background)] transition-colors"
@@ -250,7 +250,7 @@ export function GroupCard({
       </div>
 
       {/* Group Content */}
-      <div className="p-4 space-y-4" id={`group-content-${group.id}`}>
+      <div className="p-6 space-y-5" id={`group-content-${group.id}`}>
         {/* Info Row */}
         <div className="flex items-center gap-4 text-xs text-[var(--color-text-secondary)]">
           <span className="flex items-center gap-1">
@@ -281,7 +281,7 @@ export function GroupCard({
 
       {/* Expanded Content (Docente only) */}
       {expanded && isDocente && (
-        <div className="border-t border-[var(--color-border)] bg-[var(--color-background)] p-4 animate-fade-in">
+        <div className="border-t border-[var(--color-border)] bg-[var(--color-background)] p-6 animate-fade-in">
           <div className="grid gap-3 sm:grid-cols-2">
             <Link
               href={`/docente/grupos/${group.id}/estudiantes`}

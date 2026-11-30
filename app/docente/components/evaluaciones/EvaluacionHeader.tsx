@@ -14,7 +14,7 @@ export default function EvaluacionHeader({
   finalizadasCount,
 }: EvaluacionHeaderProps) {
   return (
-    <div className="bg-white border border-[#dedee8] rounded-xl p-6">
+    <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-semibold text-xl leading-relaxed text-[#232334]">
