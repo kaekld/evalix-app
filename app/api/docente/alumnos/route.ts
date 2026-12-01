@@ -77,7 +77,6 @@ export async function GET(req: Request) {
     const limit = Math.min(parseInt(searchParams.get('limit') || '50'), 100);
     const offset = parseInt(searchParams.get('offset') || '0');
 
-    // Build base query for active alumnos in the same institution
     let query = supabase
       .from('alumno')
       .select(`
@@ -89,7 +88,24 @@ export async function GET(req: Request) {
       .eq('usuario.institucion_id', auth.institucionId);
 
     if (search) {
-      query = query.ilike('matricula', `%${search}%`);
+      // Search by matricula OR by user name/email (requires two-step query due to Supabase or() limitation with relationships)
+      // Step 1: Find user IDs matching name/email
+      const { data: matchingUsers } = await supabase
+        .from('usuario')
+        .select('id')
+        .or(`nombre_completo.ilike.%${search}%,correo.ilike.%${search}%`)
+        .eq('institucion_id', auth.institucionId)
+        .eq('activo', true);
+
+      const userIds = (matchingUsers || []).map((u: { id: string }) => u.id);
+
+      // Step 2: Build combined filter: matricula ILIKE OR usuario.id IN (...)
+      // alumno.id = usuario.id (shared primary key), so filter on 'id' directly
+      const matriculaFilter = `matricula.ilike.%${search}%`;
+      const userFilter = userIds.length > 0 ? `id.in.(${userIds.join(',')})` : null;
+      
+      const orFilter = userFilter ? `${matriculaFilter},${userFilter}` : matriculaFilter;
+      query = query.or(orFilter);
     }
 
     // Exclude already enrolled in this grupo
@@ -113,6 +129,7 @@ export async function GET(req: Request) {
     const { data: alumnos, error, count } = await query;
 
     if (error) {
+      console.error('Supabase error:', error);
       return NextResponse.json({ message: error.message }, { status: 400 });
     }
 

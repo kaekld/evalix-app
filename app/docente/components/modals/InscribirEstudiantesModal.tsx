@@ -31,7 +31,6 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const LIMIT = 20;
-  const selectAllRef = useRef<HTMLInputElement>(null);
 
   // Matrícula direct input state
   const [matriculaInput, setMatriculaInput] = useState("");
@@ -39,21 +38,13 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
   const [matriculaLoading, setMatriculaLoading] = useState(false);
   const [matriculaError, setMatriculaError] = useState("");
 
-  // Sync indeterminate state
-  useEffect(() => {
-    if (selectAllRef.current) {
-      selectAllRef.current.indeterminate = selectedIds.length > 0 && selectedIds.length < alumnos.length;
-      selectAllRef.current.checked = selectedIds.length > 0 && selectedIds.length === alumnos.length;
-    }
-  }, [selectedIds, alumnos.length]);
-
-  const fetchAlumnos = useCallback(async (reset = false) => {
+  const fetchAlumnos = useCallback(async (reset = false, currentSearch = search) => {
     if (reset) setLoading(true);
     setError("");
 
     try {
       const offset = reset ? 0 : page * LIMIT;
-      const res = await fetch(`/api/docente/alumnos?grupo_id=${grupoId}&limit=${LIMIT}&offset=${offset}&search=${encodeURIComponent(search)}`);
+      const res = await fetch(`/api/docente/alumnos?grupo_id=${grupoId}&limit=${LIMIT}&offset=${offset}&search=${encodeURIComponent(currentSearch)}`);
       if (!res.ok) throw new Error("Error al cargar alumnos");
       const data = await res.json();
       
@@ -69,7 +60,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
     } finally {
       setLoading(false);
     }
-  }, [grupoId, search, page, LIMIT]);
+  }, [grupoId, page, LIMIT]);
 
   // Reset and fetch when modal opens or grupoId changes
   useEffect(() => {
@@ -91,26 +82,19 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
       setMatriculaError("");
       // fetchAlumnos calls setState internally - intentional for data fetching
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      fetchAlumnos(true);
+      fetchAlumnos(true, "");
     }
-  }, [isOpen, grupoId, fetchAlumnos]);
+  }, [isOpen, grupoId]);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
+    const value = e.target.value;
+    setSearch(value);
     setPage(0);
-    fetchAlumnos(true);
+    fetchAlumnos(true, value);
   };
 
   const toggleSelection = (id: string) => {
     setSelectedIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
-  };
-
-  const toggleAll = () => {
-    if (selectedIds.length === alumnos.length) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(alumnos.map((a) => a.id));
-    }
   };
 
   const handleMatriculaSearch = async () => {
@@ -193,7 +177,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
     if (scrollHeight - scrollTop - clientHeight < 100 && hasMore && !loading) {
-      fetchAlumnos(false);
+      fetchAlumnos(false, search);
     }
   };
 
@@ -272,19 +256,6 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {/* Select all header */}
-                    <label className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f6f6fa] cursor-pointer">
-                      <input
-                        ref={selectAllRef}
-                        type="checkbox"
-                        onChange={toggleAll}
-                        className="h-4 w-4 rounded border-[#dedee8] text-slate-900 focus:ring-2 focus:ring-slate-900/20"
-                      />
-                      <span className="text-sm font-medium text-zinc-700">
-                        {selectedIds.length > 0 ? `${selectedIds.length} de ${alumnos.length} seleccionados` : "Seleccionar todos"}
-                      </span>
-                    </label>
-
                     {alumnos.map((alumno) => (
                       <label
                         key={alumno.id}
@@ -312,7 +283,7 @@ export default function InscribirEstudiantesModal({ isOpen, onClose, onEnroll, g
 
                     {hasMore && !loading && (
                       <button
-                        onClick={() => fetchAlumnos(false)}
+                        onClick={() => fetchAlumnos(false, search)}
                         className="w-full py-2 text-sm text-slate-900 hover:underline"
                       >
                         Cargar más...
