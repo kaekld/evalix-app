@@ -107,6 +107,7 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
 
       if (!res.ok) {
         setApiError(data.message || "Error al registrar usuario");
+        setIsLoading(false);
         return;
       }
 
