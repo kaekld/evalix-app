@@ -2,14 +2,13 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, AlertCircle, Trash2, Send } from "lucide-react";
+import { ArrowLeft, Save, AlertCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Evaluacion, Grupo, Pregunta, PreguntaInput } from "./types";
 import ConfiguracionTab from "./ConfiguracionTab";
 import ExamenTab from "./ExamenTab";
 import ResultadosTab from "./ResultadosTab";
 import StatusBadge from "./StatusBadge";
-import ConfirmActionModal from "@/app/docente/components/modals/ConfirmActionModal";
 import ConfirmDeleteModal from "@/app/docente/components/modals/ConfirmDeleteModal";
 
 interface EvaluacionDetailProps {
@@ -29,11 +28,10 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
   const [evaluacion, setEvaluacion] = useState<Evaluacion>(initialEvaluacion);
   const [activeTab, setActiveTab] = useState<"configuracion" | "examen" | "resultados">("configuracion");
   const [isSaving, setIsSaving] = useState(false);
-  const [showPublishModal, setShowPublishModal] = useState(false);
-  const [showFinalizeModal, setShowFinalizeModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [calificacionesPublicadas, setCalificacionesPublicadas] = useState(false);
   const [publicandoCalificaciones, setPublicandoCalificaciones] = useState(false);
+  const [headerStatus, setHeaderStatus] = useState<Evaluacion["status"]>(initialEvaluacion.status);
 
   const apiBase = `/api/docente/evaluaciones/${evaluacion.id}`;
 
@@ -285,23 +283,12 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
     router.back();
   };
 
-  const handlePublish = useCallback(() => {
-    setShowPublishModal(true);
+  const nextStatus = (s: Evaluacion["status"]): Evaluacion["status"] =>
+    s === "pendiente" ? "publicada" : s === "publicada" ? "finalizada" : "pendiente";
+
+  const handleStatusChange = useCallback(() => {
+    setHeaderStatus((prev) => nextStatus(prev));
   }, []);
-
-  const handleConfirmPublish = useCallback(async () => {
-    await handleSaveConfig({ estado: "publicada" });
-    setShowPublishModal(false);
-  }, [handleSaveConfig]);
-
-  const handleFinalize = useCallback(() => {
-    setShowFinalizeModal(true);
-  }, []);
-
-  const handleConfirmFinalize = useCallback(async () => {
-    await handleSaveConfig({ estado: "finalizada" });
-    setShowFinalizeModal(false);
-  }, [handleSaveConfig]);
 
   return (
     <div className="space-y-6">
@@ -321,28 +308,14 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
           </h1>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
-          <StatusBadge status={evaluacion.status} size="lg" />
-          {evaluacion.status !== "pendiente" && (
-            <Button
-              variant={calificacionesPublicadas ? "outline" : "primary"}
-              onClick={handlePublicarCalificaciones}
-              disabled={isSaving}
-              loading={publicandoCalificaciones}
-              icon={<Send className="h-4 w-4" />}
-            >
-              {calificacionesPublicadas ? "Actualizar calificaciones" : "Publicar calificaciones"}
-            </Button>
-          )}
-          {evaluacion.status === "pendiente" && (
-            <Button variant="primary" onClick={handlePublish} disabled={isSaving} icon={<Save className="h-4 w-4" />}>
-              Publicar
-            </Button>
-          )}
-          {evaluacion.status === "publicada" && (
-            <Button variant="danger" onClick={handleFinalize} disabled={isSaving} icon={<AlertCircle className="h-4 w-4" />}>
-              Finalizar
-            </Button>
-          )}
+          <StatusBadge
+            status={headerStatus}
+            size="lg"
+            onClick={handleStatusChange}
+          />
+          <Button variant="primary" onClick={() => handleSaveConfig({ estado: headerStatus })} disabled={isSaving} loading={isSaving} icon={<Save className="h-4 w-4" />}>
+            Guardar cambios
+          </Button>
           <Button variant="ghost" onClick={() => setShowDeleteModal(true)} disabled={isSaving} icon={<Trash2 className="h-4 w-4" />} aria-label="Eliminar evaluación" />
         </div>
       </div>
@@ -403,26 +376,6 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
       </div>
 
       {/* Confirmation Modals */}
-      <ConfirmActionModal
-        isOpen={showPublishModal}
-        onClose={() => setShowPublishModal(false)}
-        onConfirm={handleConfirmPublish}
-        title="Publicar evaluación"
-        message="¿Estás seguro de que quieres publicar esta evaluación? Los alumnos podrán verla y responderla en el horario indicado (desde la fecha y hora de inicio hasta la fecha y hora de fin)."
-        confirmText="Publicar"
-        variant="info"
-        isLoading={isSaving}
-      />
-      <ConfirmActionModal
-        isOpen={showFinalizeModal}
-        onClose={() => setShowFinalizeModal(false)}
-        onConfirm={handleConfirmFinalize}
-        title="Finalizar evaluación"
-        message="¿Estás seguro de que quieres finalizar esta evaluación? Una vez finalizada, ya no se podrán enviar respuestas y los alumnos no podrán acceder al examen. Esta acción no se puede deshacer."
-        confirmText="Finalizar"
-        variant="danger"
-        isLoading={isSaving}
-      />
       <ConfirmDeleteModal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}

@@ -3,7 +3,6 @@
 import { useState, useCallback } from "react";
 import { Evaluacion, Grupo } from "./types";
 import { Input, Select, Textarea, Button } from "@/components/ui";
-import { Save } from "lucide-react";
 
 interface ConfiguracionTabProps {
   evaluacion: Evaluacion;
@@ -13,7 +12,6 @@ interface ConfiguracionTabProps {
     grupo_id?: string;
     fecha_inicio?: string;
     fecha_fin?: string;
-    estado?: "pendiente" | "publicada" | "finalizada";
     descripcion?: string;
     tiempo_examen?: number;
     orden_aleatorio?: boolean;
@@ -31,7 +29,6 @@ export default function ConfiguracionTab({
   const [grupoId, setGrupoId] = useState(evaluacion.grupoId);
   const [fecha, setFecha] = useState(evaluacion.fecha);
   const [hora, setHora] = useState(evaluacion.hora || "");
-  const [status, setStatus] = useState(evaluacion.status);
   const [descripcion, setDescripcion] = useState(evaluacion.descripcion || "");
   const [tiempoExamen, setTiempoExamen] = useState(evaluacion.tiempoExamen || 60);
   const [ordenAleatorio, setOrdenAleatorio] = useState(evaluacion.ordenAleatorio || false);
@@ -81,7 +78,6 @@ export default function ConfiguracionTab({
           grupo_id: grupoId,
           fecha_inicio: fechaInicio,
           fecha_fin: fechaFin.toISOString(),
-          estado: status,
           descripcion: descripcion.trim() || undefined,
           tiempo_examen: tiempoExamen,
           orden_aleatorio: ordenAleatorio,
@@ -91,7 +87,7 @@ export default function ConfiguracionTab({
         setApiError("Error al guardar la configuración. Intenta de nuevo.");
       }
     },
-    [titulo, grupoId, fecha, hora, status, descripcion, tiempoExamen, ordenAleatorio, onSave, validate]
+    [titulo, grupoId, fecha, hora, descripcion, tiempoExamen, ordenAleatorio, onSave, validate]
   );
 
   return (
@@ -165,19 +161,6 @@ export default function ConfiguracionTab({
             error={errors.hora}
           />
         </div>
-
-        <Select
-          label="Estado"
-          id="status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as Evaluacion["status"])}
-          disabled={isLoading}
-          options={[
-            { value: "pendiente", label: "Pendiente (borrador, no visible para alumnos)" },
-            { value: "publicada", label: "Publicada (visible para alumnos en horario)" },
-            { value: "finalizada", label: "Finalizada (cerrada, solo revisión)" },
-          ]}
-        />
       </section>
 
       <section className="space-y-4 pt-6 border-t border-[#dedee8]">
@@ -227,12 +210,6 @@ export default function ConfiguracionTab({
           disabled={isLoading}
         />
       </section>
-
-      <div className="flex justify-end pt-4 border-t border-[#dedee8]">
-        <Button type="submit" loading={isLoading} disabled={isLoading} icon={<Save className="h-4 w-4" />}>
-          {isLoading ? "Guardando..." : "Guardar cambios"}
-        </Button>
-      </div>
     </form>
   );
 }

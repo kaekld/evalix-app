@@ -5,13 +5,14 @@ import { Evaluacion } from "./types";
 interface StatusBadgeProps {
   status: Evaluacion["status"];
   size?: "sm" | "md" | "lg";
+  onClick?: () => void;
 }
 
-export default function StatusBadge({ status, size = "md" }: StatusBadgeProps) {
+export default function StatusBadge({ status, size = "md", onClick }: StatusBadgeProps) {
   const styles = {
     pendiente: {
-      bg: "bg-slate-100",
-      text: "text-slate-900",
+      bg: "bg-amber-100",
+      text: "text-amber-800",
       label: "Pendiente",
     },
     publicada: {
@@ -35,8 +36,13 @@ export default function StatusBadge({ status, size = "md" }: StatusBadgeProps) {
   const s = styles[status];
 
   return (
-    <span className={`inline-flex items-center rounded-full font-medium ${s.bg} ${s.text} ${sizeClasses[size]}`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center rounded-full font-medium ${s.bg} ${s.text} ${sizeClasses[size]} ${onClick ? "cursor-pointer hover:opacity-80 transition-opacity" : ""}`}
+      disabled={!onClick}
+    >
       {s.label}
-    </span>
+    </button>
   );
 }
