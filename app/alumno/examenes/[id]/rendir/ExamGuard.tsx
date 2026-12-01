@@ -104,7 +104,7 @@ export function ExamGuard({ evaluacionId, baneoAutomatico = false, children }: E
     };
 
     const programar = (motivo: string, telemetryType?: TelemetryEvent["type"]) => {
-      if (expulsadoRef.current || graceRef.current) return;
+      if (expulsadoRef.current) return;
       
       // Si el baneo automático está activado, expulsar inmediatamente sin periodo de gracia
       if (baneoAutomatico) {
@@ -115,15 +115,13 @@ export function ExamGuard({ evaluacionId, baneoAutomatico = false, children }: E
         return;
       }
       
-      // Comportamiento normal con periodo de gracia
-      setAviso(motivo);
+      // Baneo automático DESACTIVADO: solo registrar telemetría, NO cancelar examen
       if (telemetryType && preguntaId) {
         addTelemetryEvent({ type: telemetryType, timestamp: new Date().toISOString(), pregunta_id: preguntaId });
       }
-      graceRef.current = setTimeout(() => {
-        graceRef.current = null;
-        expulsar(motivo);
-      }, GRACE_MS);
+      // Opcional: mostrar aviso visual sin consecuencias (para que el alumno sepa que se detectó)
+      setAviso(motivo);
+      // NO programar expulsión
     };
 
     const onVisibilityChange = () => {
@@ -148,11 +146,17 @@ export function ExamGuard({ evaluacionId, baneoAutomatico = false, children }: E
 
     const onOffline = () => {
       if (preguntaId) addTelemetryEvent({ type: "connection_lost", timestamp: new Date().toISOString(), pregunta_id: preguntaId });
-      expulsar("Se perdió la conexión a internet durante el examen.");
+      if (baneoAutomatico) {
+        expulsar("Se perdió la conexión a internet durante el examen.");
+      } else {
+        setAviso("Se perdió la conexión a internet. Se registró el evento.");
+      }
     };
     const onOnline = () => {
       if (preguntaId) addTelemetryEvent({ type: "network_error", timestamp: new Date().toISOString(), pregunta_id: preguntaId, data: { online: true } });
-      void enviarCancelacion();
+      if (baneoAutomatico) {
+        void enviarCancelacion();
+      }
     };
 
     // Bloquear atajos de teclado peligrosos
@@ -219,12 +223,14 @@ export function ExamGuard({ evaluacionId, baneoAutomatico = false, children }: E
     const onPageHide = () => {
       if (expulsadoRef.current) return;
       if (preguntaId) addTelemetryEvent({ type: "connection_lost", timestamp: new Date().toISOString(), pregunta_id: preguntaId, data: { pagehide: true } });
-      navigator.sendBeacon(
-        `/api/alumno/examenes/${evaluacionId}/cancelar`,
-        new Blob([JSON.stringify({ motivo: "El alumno abandonó el examen." })], {
-          type: "application/json",
-        })
-      );
+      if (baneoAutomatico) {
+        navigator.sendBeacon(
+          `/api/alumno/examenes/${evaluacionId}/cancelar`,
+          new Blob([JSON.stringify({ motivo: "El alumno abandonó el examen." })], {
+            type: "application/json",
+          })
+        );
+      }
     };
 
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -317,10 +323,18 @@ export function ExamGuard({ evaluacionId, baneoAutomatico = false, children }: E
             <li>No hagas capturas de pantalla (Print Screen).</li>
             <li>No uses clic derecho / menú contextual.</li>
             <li>El examen es <strong>solo para PC/escritorio</strong> (no móviles ni tablets).</li>
-            <li>
-              Si incumples alguna regla por más de {GRACE_MS / 1000} segundos o pierdes la conexión, el examen se
-              cancelará y se notificará al docente.
-            </li>
+            {baneoAutomatico && (
+              <li>
+                Si incumples alguna regla por más de {GRACE_MS / 1000} segundos o pierdes la conexión, el examen se
+                cancelará y se notificará al docente.
+              </li>
+            )}
+            {!baneoAutomatico && (
+              <li>
+                Las infracciones se registrarán en la telemetría pero <strong>no cancelarán el examen</strong>
+                (baneo automático desactivado).
+              </li>
+            )}
           </ul>
           <button
             onClick={comenzar}
@@ -340,7 +354,8 @@ export function ExamGuard({ evaluacionId, baneoAutomatico = false, children }: E
           role="alert"
           className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[calc(100%-2rem)] rounded-xl border border-[var(--color-danger)] bg-[var(--color-danger-bg)] px-4 py-3 text-sm text-[var(--color-danger)] shadow-lg"
         >
-          {aviso} Regresa al examen antes de {GRACE_MS / 1000} segundos o se cancelará.
+          {aviso}
+          {baneoAutomatico ? ` Regresa al examen antes de {GRACE_MS / 1000} segundos o se cancelará.` : ' Evento registrado en telemetría.'}
         </div>
       )}
       {children}
