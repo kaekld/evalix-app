@@ -1,6 +1,7 @@
 "use client";
 
 import { Evaluacion } from "./types";
+import { ChevronDown } from "lucide-react";
 
 interface StatusBadgeProps {
   status: Evaluacion["status"];
@@ -28,21 +29,32 @@ export default function StatusBadge({ status, size = "md", onClick }: StatusBadg
   };
 
   const sizeClasses = {
-    sm: "px-2 py-0.5 text-xs",
-    md: "px-3 py-1 text-sm",
-    lg: "px-4 py-1.5 text-base",
+    sm: "px-3 h-9 text-sm gap-1.5",
+    md: "px-4 h-11 text-base gap-2",
+    lg: "px-6 h-12 text-lg gap-2",
+  };
+
+  const iconSize = {
+    sm: "h-3 w-3",
+    md: "h-4 w-4",
+    lg: "h-5 w-5",
   };
 
   const s = styles[status];
+  const isInteractive = !!onClick;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center rounded-full font-medium ${s.bg} ${s.text} ${sizeClasses[size]} ${onClick ? "cursor-pointer hover:opacity-80 transition-opacity" : ""}`}
       disabled={!onClick}
+      className={`inline-flex items-center justify-center font-semibold rounded-lg transition-colors border-0 ${s.bg} ${s.text} ${sizeClasses[size]} 
+        ${isInteractive 
+          ? "cursor-pointer hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed" 
+          : ""}`}
     >
       {s.label}
+      {isInteractive && <ChevronDown className={iconSize[size]} aria-hidden="true" />}
     </button>
   );
 }
