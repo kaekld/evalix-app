@@ -304,7 +304,13 @@ export default function GrupoConfiguracion({ grupo, configuracion: serverConfig 
                   type="checkbox"
                   name="baneo_automatico"
                   checked={formData.baneo_automatico === 'activado'}
-                  onChange={(e) => handleChange({ target: { name: 'baneo_automatico', value: e.target.checked ? 'activado' : 'desactivado', type: 'checkbox' } } as React.ChangeEvent<HTMLInputElement>)}
+                  onChange={(e) => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      baneo_automatico: e.target.checked ? 'activado' : 'desactivado',
+                    }));
+                    setMessage(null);
+                  }}
                   className="sr-only peer"
                 />
                 <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-slate-900/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-900"></div>
