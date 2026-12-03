@@ -2,16 +2,18 @@
 
 import { useState, useCallback } from "react";
 import { Evaluacion, Grupo } from "./types";
-import { Input, Select, Textarea, Button } from "@/components/ui";
+import { Input, Select, Textarea } from "@/components/ui";
 
 interface ConfiguracionTabProps {
   evaluacion: Evaluacion;
   grupos: Grupo[];
+  estado?: Evaluacion["status"];
   onSave: (data: {
     titulo?: string;
     grupo_id?: string;
     fecha_inicio?: string;
     fecha_fin?: string;
+    estado?: Evaluacion["status"];
     descripcion?: string;
     tiempo_examen?: number;
     orden_aleatorio?: boolean;
@@ -22,6 +24,7 @@ interface ConfiguracionTabProps {
 export default function ConfiguracionTab({
   evaluacion,
   grupos,
+  estado,
   onSave,
   isLoading = false,
 }: ConfiguracionTabProps) {
@@ -78,6 +81,7 @@ export default function ConfiguracionTab({
           grupo_id: grupoId,
           fecha_inicio: fechaInicio,
           fecha_fin: fechaFin.toISOString(),
+          estado,
           descripcion: descripcion.trim() || undefined,
           tiempo_examen: tiempoExamen,
           orden_aleatorio: ordenAleatorio,
@@ -87,11 +91,11 @@ export default function ConfiguracionTab({
         setApiError("Error al guardar la configuración. Intenta de nuevo.");
       }
     },
-    [titulo, grupoId, fecha, hora, descripcion, tiempoExamen, ordenAleatorio, onSave, validate]
+    [titulo, grupoId, fecha, hora, descripcion, tiempoExamen, ordenAleatorio, estado, onSave, validate]
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form id="configuracion-form" onSubmit={handleSubmit} className="space-y-6">
       {apiError && (
         <div className="p-3 rounded-lg bg-red-50 text-red-600 text-sm text-center" role="alert">
           {apiError}

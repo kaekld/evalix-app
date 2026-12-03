@@ -313,7 +313,15 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
             size="lg"
             onClick={handleStatusChange}
           />
-          <Button variant="primary" onClick={() => handleSaveConfig({ estado: headerStatus })} disabled={isSaving} loading={isSaving} icon={<Save className="h-4 w-4" />}>
+          <Button
+            variant="primary"
+            {...(activeTab === "configuracion"
+              ? { type: "submit" as const, form: "configuracion-form" }
+              : { onClick: () => handleSaveConfig({ estado: headerStatus }) })}
+            disabled={isSaving}
+            loading={isSaving}
+            icon={<Save className="h-4 w-4" />}
+          >
             Guardar cambios
           </Button>
           <Button variant="ghost" onClick={() => setShowDeleteModal(true)} disabled={isSaving} icon={<Trash2 className="h-4 w-4" />} aria-label="Eliminar evaluación" />
@@ -349,6 +357,7 @@ export default function EvaluacionDetail({ initialEvaluacion, grupos }: Evaluaci
             <ConfiguracionTab
               evaluacion={evaluacion}
               grupos={grupos}
+              estado={headerStatus}
               onSave={handleSaveConfig}
               isLoading={isSaving}
             />
